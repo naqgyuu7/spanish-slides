@@ -1,8 +1,9 @@
 {
-  "nextNumber": 2,
-  "themeIndex": 1,
+  "nextNumber": 3,
+  "themeIndex": 2,
   "usedTopics": [
-    "بدائل ذكية للكلمات الشائعة"
+    "بدائل ذكية للكلمات الشائعة",
+    "كلمات المشاعر والوصف المتقدمة"
   ],
   "usedWords": [
     "Essential",
@@ -11,6 +12,13 @@
     "Hilarious",
     "Enormous",
     "Awful",
-    "Thrilled"
+    "Thrilled",
+    "Anxious",
+    "Grateful",
+    "Frustrated",
+    "Curious",
+    "Relieved",
+    "Overwhelmed",
+    "Confident"
   ]
 }
