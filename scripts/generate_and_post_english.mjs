@@ -492,7 +492,7 @@ async function main() {
 
   gitPush([outDir], `Add English slides for ${lessonId}`);
 
-const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/slides-english/${lessonId}/${f}`);  await waitForGitHubPages(imageUrls[0]);
+const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/slides/${lessonId}/${f}`);  await waitForGitHubPages(imageUrls[0]);
 
   const accessToken = await refreshTikTokToken();
   await sendDraftToTikTok(accessToken, lesson.title, lesson.description, imageUrls);
