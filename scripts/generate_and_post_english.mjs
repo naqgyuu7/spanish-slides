@@ -220,25 +220,26 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد كلمات ساب
   let lastError = '';
   for (const modelName of candidates) {
     console.log(`Trying Gemini model: ${modelName}`);
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
-        }),
-      }
-    );
-
-    if (!res.ok) {
-      lastError = `${modelName} -> ${res.status}: ${await res.text()}`;
-      console.warn(`Skipping ${lastError}`);
-      continue;
-    }
-
     try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        lastError = `${modelName} -> ${res.status}: ${await res.text()}`;
+        console.warn(`Skipping ${lastError}`);
+        continue;
+      }
+
       const data = await res.json();
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const cleanJson = rawText.replace(/^\u0060{3}(?:json)?\s*|\s*\u0060{3}$/g, '').trim();
@@ -259,7 +260,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد كلمات ساب
       }
       lastError = `${modelName} returned fewer than 7 words`;
     } catch (err) {
-      lastError = `${modelName} JSON parse error: ${err.message}`;
+      lastError = `${modelName} request/parse error: ${err.message}`;
       console.warn(`Skipping ${lastError}`);
     }
   }
