@@ -1,9 +1,10 @@
 {
-  "nextNumber": 3,
-  "themeIndex": 2,
+  "nextNumber": 4,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
-    "كلمات المشاعر والوصف المتقدمة"
+    "كلمات المشاعر والوصف المتقدمة",
+    "كلمات العمل والدراسة"
   ],
   "usedWords": [
     "Essential",
@@ -19,6 +20,13 @@
     "Curious",
     "Relieved",
     "Overwhelmed",
-    "Confident"
+    "Confident",
+    "Deadline",
+    "Prioritize",
+    "Collaborate",
+    "Schedule",
+    "Feedback",
+    "Achieve",
+    "Efficient"
   ]
 }
