@@ -1,11 +1,12 @@
 {
-  "nextNumber": 5,
-  "themeIndex": 4,
+  "nextNumber": 6,
+  "themeIndex": 5,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
     "كلمات العمل والدراسة",
-    "كلمات السفر والمطار"
+    "كلمات السفر والمطار",
+    "أفعال يومية أساسية"
   ],
   "usedWords": [
     "Essential",
@@ -35,6 +36,13 @@
     "Destination",
     "Delay",
     "Confirm",
-    "Customs"
+    "Customs",
+    "Achieve",
+    "Manage",
+    "Improve",
+    "Gather",
+    "Notice",
+    "Prepare",
+    "Replace"
   ]
 }
