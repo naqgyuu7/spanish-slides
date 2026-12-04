@@ -1,12 +1,13 @@
 {
-  "nextNumber": 6,
-  "themeIndex": 5,
+  "nextNumber": 7,
+  "themeIndex": 6,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
     "كلمات العمل والدراسة",
     "كلمات السفر والمطار",
-    "أفعال يومية أساسية"
+    "أفعال يومية أساسية",
+    "كلمات شائعة في المحادثات والأفلام"
   ],
   "usedWords": [
     "Essential",
@@ -43,6 +44,13 @@
     "Gather",
     "Notice",
     "Prepare",
-    "Replace"
+    "Replace",
+    "Actually",
+    "Definitely",
+    "Awkward",
+    "Mention",
+    "Guess",
+    "Expect",
+    "Suppose"
   ]
 }
