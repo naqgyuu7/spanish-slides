@@ -1,13 +1,14 @@
 {
-  "nextNumber": 7,
-  "themeIndex": 6,
+  "nextNumber": 8,
+  "themeIndex": 7,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
     "كلمات العمل والدراسة",
     "كلمات السفر والمطار",
     "أفعال يومية أساسية",
-    "كلمات شائعة في المحادثات والأفلام"
+    "كلمات شائعة في المحادثات والأفلام",
+    "كلمات تُحسّن الطلاقة وتجعل لغتك عفوية"
   ],
   "usedWords": [
     "Essential",
@@ -51,6 +52,13 @@
     "Mention",
     "Guess",
     "Expect",
-    "Suppose"
+    "Suppose",
+    "Basically",
+    "Honestly",
+    "Anyway",
+    "Literally",
+    "Obviously",
+    "Suddenly",
+    "Particularly"
   ]
 }
