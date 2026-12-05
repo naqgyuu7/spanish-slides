@@ -1,6 +1,6 @@
 {
-  "nextNumber": 9,
-  "themeIndex": 8,
+  "nextNumber": 10,
+  "themeIndex": 0,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -9,7 +9,8 @@
     "أفعال يومية أساسية",
     "كلمات شائعة في المحادثات والأفلام",
     "كلمات تُحسّن الطلاقة وتجعل لغتك عفوية",
-    "كلمات المطاعم والتسوق"
+    "كلمات المطاعم والتسوق",
+    "كلمات وصف الشخصية والطباع"
   ],
   "usedWords": [
     "Essential",
@@ -67,6 +68,13 @@
     "Discount",
     "Refund",
     "Order",
-    "Option"
+    "Option",
+    "Generous",
+    "Stubborn",
+    "Patient",
+    "Ambitious",
+    "Polite",
+    "Reliable",
+    "Sincere"
   ]
 }
