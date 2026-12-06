@@ -1,6 +1,6 @@
 {
-  "nextNumber": 10,
-  "themeIndex": 0,
+  "nextNumber": 11,
+  "themeIndex": 1,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -10,7 +10,8 @@
     "كلمات شائعة في المحادثات والأفلام",
     "كلمات تُحسّن الطلاقة وتجعل لغتك عفوية",
     "كلمات المطاعم والتسوق",
-    "كلمات وصف الشخصية والطباع"
+    "كلمات وصف الشخصية والطباع",
+    "كلمات الصحة والعافية اليومية"
   ],
   "usedWords": [
     "Essential",
@@ -75,6 +76,13 @@
     "Ambitious",
     "Polite",
     "Reliable",
-    "Sincere"
+    "Sincere",
+    "Symptom",
+    "Dizzy",
+    "Prescription",
+    "Recover",
+    "Allergy",
+    "Painkiller",
+    "Injure"
   ]
 }
