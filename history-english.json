@@ -1,6 +1,6 @@
 {
-  "nextNumber": 11,
-  "themeIndex": 1,
+  "nextNumber": 12,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -11,7 +11,8 @@
     "كلمات تُحسّن الطلاقة وتجعل لغتك عفوية",
     "كلمات المطاعم والتسوق",
     "كلمات وصف الشخصية والطباع",
-    "كلمات الصحة والعافية اليومية"
+    "كلمات الصحة والعافية اليومية",
+    "كلمات التكنولوجيا والهاتف اليومية"
   ],
   "usedWords": [
     "Essential",
@@ -83,6 +84,13 @@
     "Recover",
     "Allergy",
     "Painkiller",
-    "Injure"
+    "Injure",
+    "Notification",
+    "Install",
+    "Browse",
+    "Mute",
+    "Attachment",
+    "Verify",
+    "Glitch"
   ]
 }
