@@ -14,6 +14,9 @@ const GITHUB_PAGES_BASE = 'https://naqgyuu7.github.io/spanish-slides';
 const WATERMARK = '@mr.spanish1229';
 const HASHTAGS = '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
 
+// التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
+const FONTS = ['Tajawal', 'Cairo'];
+
 // الـ 9 خلفيات المعتمدة (بالتناوب بين الفاتح والداكن)
 const APPROVED_THEMES = [
   'easynotes',
@@ -27,25 +30,25 @@ const APPROVED_THEMES = [
   'paper-warm',
 ];
 
-// 10 قوالب هوك متنوعة للغلاف (لمنع التكرار)
+// 10 قوالب هوك عملية ومباشرة (بدون كلمات مبتذلة مثل سحرية وغيرها)
 const HOOK_STYLES = [
-  'لا تخلط بين (كلمة1) و (كلمة2) بعد اليوم! السر البسيط للتفريق بينهما في دقيقة 🧠🇪🇸',
+  'خطأ بسيط يفضح أنك مبتدئ! الفرق الكامل بين (كلمة1) و (كلمة2) حتى لا تخلط بينهما أبداً 🔥🧠',
+  'لا تخلط بين (كلمة1) و (كلمة2) بعد اليوم! القاعدة الواضحة للتفريق بينهما في دقيقة 🧠🇪🇸',
   'كلمتان صغيرتان تستخدمان يومياً في إسبانيا.. متى تقول (كلمة1) ومتى تقول (كلمة2)؟ ✨🇪🇸',
-  'خطأ شائع يجعلك تبدو كمبتدئ: متى تستخدم (كلمة1) ومتى تستخدم (كلمة2)؟ 🤔🇪🇸',
-  'كيف تقول "..." بالإسبانية بدون تفكير؟ السر الذي يغيّر مستواك فوراً 🔥🇪🇸',
-  'سر إتقان (...) في أسرع وقت: 3 قوالب سحرية تغنيك عن الحفظ المعقد 🚀🇪🇸',
+  'كيف تقول "..." بالإسبانية بدون تردد؟ القاعدة التي تختصر عليك الطريق 🔥🇪🇸',
+  'دليلك العملي لإتقان (...) في أسرع وقت: قواعد واضحة تغنيك عن الحفظ المعقد 🚀🇪🇸',
   'هل تعرف الفرق الحقيقي بين (...)؟ الشرح الأبسط الذي لن تنساه أبداً 💡🇪🇸',
-  'لسه بتبدأ في الإسبانية؟ احفظ هذه القاعدة الذهبية وهتقدر تتكلم بثقة في أي موقف 🇪🇸✨',
-  'تفصيلة صغيرة في الإسبانية يقع فيها الجميع.. كيف تتجنبها بذكاء؟ 👇🇪🇸',
-  'أهم درس للمبتدئين بعد الأساسيات: كيف تستخدم (...) في حياتك اليومية بسهولة 📚🇪🇸',
-  'لماذا يرتبك المتعلمون عند استخدام (...)؟ القاعدة المختصرة في 6 شرائح فقط ✅🇪🇸',
+  'تبدأ في الإسبانية؟ افهم هذه القاعدة الأساسية وستتكلم بثقة في أي موقف 🇪🇸✨',
+  'تفصيلة صغيرة في الإسبانية يخطئ فيها أغلب المبتدئين.. كيف تتجنبها بسهولة؟ 👇🇪🇸',
+  'أهم درس للمبتدئين بعد الأساسيات: كيف تستخدم (...) في حياتك اليومية بشكل صحيح 📚🇪🇸',
+  'لماذا يرتبك المتعلمون عند استخدام (...)؟ القاعدة المختصرة والواضحة في دقيقة ✅🇪🇸',
 ];
 
 const THEMES_CSS = `
-  .theme-easynotes { background-color:#e6ecf6; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#0f1f38; }
-  .theme-paper-warm { background-color:#eceae5; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
-  .theme-dots-gray { background-color:#ffffff; background-image:radial-gradient(rgba(148,163,184,.35) 3px,transparent 3px); background-size:36px 36px; background-position:0 0,18px 18px; color:#0f172a; }
-  .theme-lined-blue { background-color:#ffffff; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(147,197,253,.55) 33px,rgba(147,197,253,.55) 34.5px); color:#0f172a; }
+  .theme-easynotes { background-color:#e9eff7; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#182232; }
+  .theme-paper-warm { background-color:#eeece7; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
+  .theme-dots-gray { background-color:#ffffff; background-image:radial-gradient(rgba(148,163,184,.35) 3px,transparent 3px); background-size:36px 36px; background-position:0 0,18px 18px; color:#182232; }
+  .theme-lined-blue { background-color:#ffffff; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(147,197,253,.55) 33px,rgba(147,197,253,.55) 34.5px); color:#182232; }
   .theme-lined-cream { background-color:#fffaf0; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(217,188,145,.45) 33px,rgba(217,188,145,.45) 34.5px); color:#23190f; }
   .theme-dark { background-color:#111827; background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 0); background-size:20px 20px; color:#f8fafc; }
   .theme-dark-dots { background-color:#141518; background-image:radial-gradient(rgba(255,255,255,.16) 1.25px,transparent 1.25px); background-size:26px 26px; color:#f8fafc; }
@@ -109,6 +112,7 @@ function fixArabicConjunctionSpacing(text) {
 
 function cleanSlideText(text) {
   return fixArabicConjunctionSpacing(text)
+    .replace(/`/g, '')
     .replace(/[ \t]*[-–—|]?[ \t]*\b(?:Nivel|Level)[ \t]+[A-C][12]\b/gi, '')
     .replace(/\([ \t]*\)/g, '')
     .replace(/[ \t]+\)/g, ')')
@@ -128,7 +132,7 @@ function loadBookCoverDataUri(baseName) {
   return '';
 }
 
-// الشريحة 1: الغلاف الأصلي بدون Pexels
+// الشريحة 1: مطابقة لغلافك المرجعي تماماً
 function buildCoverSlide(coverHook) {
   const cleanHook = cleanSlideText(
     String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').trim()
@@ -138,13 +142,13 @@ function buildCoverSlide(coverHook) {
     '',
     `# ${cleanHook}`,
     '',
-    '~~اسحب لليسار لتفهم القاعدة بسهولة 👈~~',
+    '~~اسحب لليسار لتفهم القاعدة في دقيقة 👈~~',
   ].join('\n');
 }
 
 // الشريحة 7: التصويت والتفاعل فقط
 function buildVotingSlide(lesson) {
-  const category = (lesson.nextCategory || 'درس القواعد').trim();
+  const category = (lesson.nextCategory || 'الدرس').trim();
   const opt1 = fixArabicConjunctionSpacing(
     (lesson.nextOption1 || 'ضمائر المفعول به المباشر: الفرق بين Lo / La / Los / Las في الجمل اليومية').trim()
   );
@@ -155,9 +159,9 @@ function buildVotingSlide(lesson) {
   return [
     `# ==💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟==`,
     '',
-    `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ 🔗`,
+    `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
     '',
-    `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⚡`,
+    `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⏳`,
     '',
     'مستني كومنتاتكم تحت! 👇',
     '',
@@ -240,56 +244,120 @@ async function generateLessonWithGemini(usedTopics, hookStyle) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
 
   const prompt = `أنت معلم لغة إسبانية محترف لحساب تيك توك عربي (${WATERMARK}).
-اختر موضوعاً تعليمياً جديداً وعملياً جداً للمبتدئين (فروقات شائعة في الأفعال والكلمات، أدوات الربط، ضمائر المفعول به، الأفعال الانعكاسية، التعبير عن المشاعر، طلب الطعام، السفر والمطار، الزمن الماضي القريب Pretérito Perfecto، الفعل Gustar، المقارنة Más/Menos/Tan، إلخ) بشرط ألا يكون مكرراً أو مشابهاً لأي موضوع في هذه القائمة:
+اختر موضوعاً تعليمياً جديداً وعملياً جداً للمبتدئين (فروقات شائعة في الأفعال والكلمات، أدوات الربط، ضمائر المفعول به، الأفعال الانعكاسية، التعبير عن المشاعر، طلب الطعام، السفر والمطار، الزمن الماضي القريب Pretérito Perfecto، المقارنة Más/Menos/Tan، حروف الجر، إلخ) بشرط ألا يكون مكرراً أو مشابهاً لأي موضوع في هذه القائمة:
 ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
   "topic": "اسم الموضوع باختصار",
-  "title": "عنوان هوك قوي ومشوّق لتيك توك (أقل من 85 حرفاً مع إيموجي)",
+  "title": "عنوان هوك قوي ومباشر لتيك توك (أقل من 85 حرفاً مع إيموجي)",
   "coverHook": "نص الهوك للغلاف في سطرين إلى 3 أسطر قصيرة (بدون رموز == أو ~~ أو #)",
   "description": "وصف قصير مشوّق بالعربية يشجع على الحفظ والتعليق (سطران كحد أقصى، بدون هاشتاغات)",
-  "nextCategory": "نوع الدرس القادم (مثل: درس القواعد أو درس المحادثة أو درس المفردات)",
+  "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
   "nextOption1": "وصف مشوّق لموضوع درس قادم أول بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "slides": [
-    "نص الشريحة 2 (مقدمة + أولاً: الخريطة السريعة)",
-    "نص الشريحة 3 (ثانياً: القسم الأول مع أمثلة)",
-    "نص الشريحة 4 (ثالثاً: القسم الثاني مع أمثلة)",
-    "نص الشريحة 5 (رابعاً: السرّ الذي يخطئ فيه المبتدئون + قاعدة ذهبية)",
-    "نص الشريحة 6 (خامساً: محادثة واقعية Diálogo real)"
+    "الشريحة 2",
+    "الشريحة 3",
+    "الشريحة 4",
+    "الشريحة 5",
+    "الشريحة 6"
   ]
 }
 
-قواعد صارمة للهوك (coverHook):
+قواعد صارمة للهوك والأسلوب اللغوي:
 - استوحِ صياغة coverHook من هذا الأسلوب بالتحديد: "${hookStyle}"
-- ممنوع نهائياً استخدام عبارة "أكبر خطأ يقع فيه 90% من مبتدئي الإسبانية".
-- ضع الكلمات الإسبانية بين أقواس فقط بدون أي رموز تظليل == أو ~~.
+- ممنوع نهائياً استخدام أي كلمات مبالغة أو مبتذلة مثل: (سحرية، سحري، مذهلة، خيالية، أسطورية، معجزة، لا تصدق، رهيبة) في أي شريحة أو عنوان.
+- ممنوع استخدام عبارة "أكبر خطأ يقع فيه 90% من مبتدئي الإسبانية".
+- في coverHook ضع الكلمات الإسبانية بين أقواس فقط بدون أي رموز تظليل == أو ~~.
+- ممنوع نهائياً استخدام علامة النجمة المفردة أو علامة \` (backtick) حول أي كلمة.
 
-قواعد صارمة لتنسيق الشرائح الداخلية الـ 5 (لا تكتب الغلاف ولا شريحة التصويت ولا الإعلان داخل slides لأنها تُركّب تلقائياً):
-- استخدم فقط التظليل الأصفر ==...== للعناوين والتظليل السماوي ~~...~~ للكلمات المفتاحية القصيرة فقط (لا تستخدم التظليل الوردي نهائياً).
-- اترك دائماً مسافة واضحة بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس (مثال: Gustar و Encantar وليس Gustar وEncantar).
-- ممنوع نهائياً كتابة كلمة "Nivel A1" أو "Nivel A2" أو أي رمز مستوى داخل عنوان الشريحة الثانية.
-- العنصر 1 في slides (الشريحة 2):
-  تبدأ بـ # ~~عنوان الدرس بالعربية (Spanish Title):~~ بدون كتابة Nivel A1
-  ثم سطر مقدمة قصيرة تشرح الفكرة ببساطة، ثم سطر فارغ، ثم ==🔑 أولاً: الخريطة السريعة ...:==
-  ثم 3 نقاط مرقّمة (1. و 2. و 3.) تظلّل فيها الكلمات الإسبانية بـ ~~...~~ وتكتب النطق العربي بالتشكيل بين قوسين بعدها.
-- العنصر 2 في slides (الشريحة 3):
-  تبدأ بـ ==👇 ثانياً: [عنوان القسم الأول]:==
-  ثم جملة شرح سريعة، ثم 3 أمثلة مرقّمة (1. و 2. و 3.)، لكل مثال:
-  سطر العنوان (1. ...)، ثم سطر الجملة الإسبانية وحدها، ثم سطر "الترجمة: ..." ثم سطر "النطق: (النطق العربي بالتشكيل الكامل)."
-- العنصر 3 في slides (الشريحة 4):
-  تبدأ بـ ==👉 ثالثاً: [عنوان القسم الثاني أو المقارنة]:==
-  وتتضمن نقطتين مرقّمتين (1. و 2.) مع جملتين إسبانيتين لكل نقطة، وبنفس التنسيق (الجملة الإسبانية ثم "الترجمة:" ثم "النطق: (...).").
-- العنصر 4 في slides (الشريحة 5):
-  تبدأ بـ ==🤯 رابعاً: السرّ الذي يخطئ فيه المبتدئون (...):==
-  شرح مختصر للخطأ الشائع، ثم مثالان مرقّمان (1. و 2.) بالترجمة والنطق، ثم "3. قاعدة ذهبية:" مختصرة وواضحة تظلّل فيها الكلمة الصحيحة فقط بـ ~~...~~.
-- العنصر 5 في slides (الشريحة 6):
-  تبدأ بـ ==🗣️ خامساً: محادثة [الموقف الواقعي] تطبق الدرس (Diálogo real):==
-  محادثة واقعية من 4 أدوار قصيرة (مثل أنت / البائع أو أنت / صديقك)، لكل دور:
-  الشخص: [الجملة الإسبانية]
-  الترجمة: [الترجمة العربية]
-  النطق: ([النطق العربي بالتشكيل الكامل]).`;
+قواعد صارمة لبنية الشرائح الداخلية الـ 5 (طابق هذا القالب حرفياً من حيث الكثافة والتنظيم والتلوين حتى تملأ الشريحة بتوازن تام بدون مساحات فارغة):
+- استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية في كل شريحة (لا تستخدم التظليل الوردي نهائياً).
+- اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس (مثال: Muy و Mucho).
+- ممنوع نهائياً كتابة "Nivel A1" أو "Nivel A2" في أي مكان.
+- تأكد أن النطق العربي بالتشكيل الكامل يطابق تصريف الكلمة الإسبانية المكتوبة حرفياً.
+
+1) العنصر 1 في slides (الشريحة 2 - المقدمة والخريطة):
+# ~~[عنوان الدرس بالعربية مع الكلمات الإسبانية بدون أقواس وبدون Nivel A1]:~~
+[مقدمة من سطرين تشرح الفكرة بأسلوب مباشر مثل: في الإسبانية، الاثنتان تدلّان على... لكن لكل واحدة مكانها الدقيق في الجملة. افهم القاعدة الذهبية ولن تخطئ بينهما مجدداً!]
+
+==🔑 أولاً: القاعدة الذهبية في سطرين:==
+كلمة ~~[الكلمة/الأداة 1]~~ ([النطق] – معناها: [المعنى]):
+[سطر شرح قاعدتها بدقة].
+كلمة ~~[الكلمة/الأداة 2]~~ ([النطق] – معناها: [المعنى]):
+[سطر شرح قاعدتها بدقة].
+
+مثال سريع يوضح الفرق فوراً:
+• [جملة إسبانية قصيرة 1] ([النطق بالتشكيل]) ← [الترجمة العربية] ([السبب باختصار]).
+• [جملة إسبانية قصيرة 2] ([النطق بالتشكيل]) ← [الترجمة العربية] ([السبب باختصار]).
+
+2) العنصر 2 في slides (الشريحة 3 - القسم الأول بالتفصيل):
+==✨ ثانياً: متى نستخدم ([الكلمة/القسم 1])؟ ([وصف مختصر]):==
+نستخدم ~~[الكلمة/الأداة 1]~~ [شرح الاستخدام في سطر واحد]:
+
+1. [الحالة الأولى]:
+[الجملة الإسبانية وحدها في سطر]
+الترجمة: [الترجمة العربية].
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+2. [الحالة الثانية]:
+[الجملة الإسبانية وحدها في سطر]
+الترجمة: [الترجمة العربية].
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+3. قاعدة مهمة:
+[ملحوظة نحوية أو إملائية مهمة مع تظليل الكلمة الإسبانية بـ ~~...~~].
+
+3) العنصر 3 في slides (الشريحة 4 - القسم الثاني بالتفصيل و4 أمثلة):
+==📦 ثالثاً: متى نستخدم ([الكلمة/القسم 2])؟ ([وصف مختصر]):==
+1. [الاستخدام الأول مع تظليل الكلمة بـ ~~...~~]:
+[جملتان إسبانيتان مفصولتان بـ / ]
+الترجمة: [الترجمة العربية].
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+2. [الاستخدام الثاني / الحالات المتعددة]:
+• [الحالة 1]: ~~[الكلمة الإسبانية]~~ [التكملة] ([المعنى العربي] – [النطق بالتشكيل]).
+• [الحالة 2]: ~~[الكلمة الإسبانية]~~ [التكملة] ([المعنى العربي] – [النطق بالتشكيل]).
+• [الحالة 3]: ~~[الكلمة الإسبانية]~~ [التكملة] ([المعنى العربي] – [النطق بالتشكيل]).
+• [الحالة 4]: ~~[الكلمة الإسبانية]~~ [التكملة] ([المعنى العربي] – [النطق بالتشكيل]).
+
+4) العنصر 4 في slides (الشريحة 5 - الأخطاء الشائعة بصيغة ❌ ← ✅):
+==🤯 رابعاً: 4 أخطاء قاتلة يقع فيها المبتدئون!:==
+انتبه لهذه الفخاخ الأربعة – [ملخص القاعدة الصحيحة مع تظليل ~~...~~]!
+
+1. [عنوان الخطأ 1]:
+❌ [الجملة الخاطئة] ← ✅ ~~[الجملة الصحيحة]~~ ([الترجمة العربية]).
+النطق: ([نطق الجملة الصحيحة بالتشكيل]).
+
+2. [عنوان الخطأ 2]:
+❌ [الجملة الخاطئة] ← ✅ ~~[الجملة الصحيحة]~~ ([الترجمة العربية]).
+النطق: ([نطق الجملة الصحيحة بالتشكيل]).
+
+3. [عنوان الخطأ 3]:
+❌ [الجملة الخاطئة] ← ✅ ~~[الجملة الصحيحة]~~ ([الترجمة العربية]).
+النطق: ([نطق الجملة الصحيحة بالتشكيل]).
+
+4. [نصيحة سريعة أو خطأ رابع]:
+❌ [الجملة الخاطئة] ← ✅ ~~[الجملة الصحيحة]~~ ([الترجمة العربية]).
+
+5) العنصر 5 في slides (الشريحة 6 - محادثة واقعية من 4 أدوار):
+==🗣️ خامساً: محادثة قصيرة تطبق الفرق عملياً (Diálogo real):==
+صديقك: [الجملة الإسبانية 1]
+الترجمة: [الترجمة العربية] ([توضيح القاعدة المستخدمة])
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+أنت: [الجملة الإسبانية 2]
+الترجمة: [الترجمة العربية] ([توضيح القاعدة المستخدمة])
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+صديقك: [الجملة الإسبانية 3]
+الترجمة: [الترجمة العربية] ([توضيح القاعدة المستخدمة])
+النطق: ([النطق العربي بالتشكيل الكامل]).
+
+أنت: [الجملة الإسبانية 4]
+الترجمة: [الترجمة العربية]
+النطق: ([النطق العربي بالتشكيل الكامل]).`;
 
   const candidates = await getAvailableGeminiModels();
   console.log('Available Gemini models:', candidates.slice(0, 8));
@@ -309,7 +377,7 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
           signal: AbortSignal.timeout(45000),
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.85 },
           }),
         }
       );
@@ -347,33 +415,86 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
   throw new Error(`All Gemini models failed. Last error: ${lastError}`);
 }
 
-function buildRenderHtml(slides, theme, promoConfig) {
+function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   const isDark = theme.startsWith('dark');
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Tajawal', sans-serif; }
+  body { font-family: '${fontFamily}', 'Tajawal', 'Cairo', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ${THEMES_CSS}
-  .hl-yellow { background: linear-gradient(180deg, transparent 18%, #f6ec7e 18%, #f6ec7e 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .is-dark-theme .hl-yellow { background: linear-gradient(180deg, transparent 18%, rgba(250,204,21,.34) 18%, rgba(250,204,21,.34) 86%, transparent 86%); color: #fef08a; }
-  .hl-cyan { background: linear-gradient(180deg, transparent 18%, #c2f2e4 18%, #c2f2e4 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .is-dark-theme .hl-cyan { background: linear-gradient(180deg, transparent 18%, rgba(45,212,191,.30) 18%, rgba(45,212,191,.30) 86%, transparent 86%); color: #99f6e4; }
-  .hl-pink { background: linear-gradient(180deg, transparent 18%, #fecdd3 18%, #fecdd3 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .is-dark-theme .hl-pink { background: linear-gradient(180deg, transparent 18%, rgba(251,113,133,.32) 18%, rgba(251,113,133,.32) 86%, transparent 86%); color: #fecdd3; }
+
+  /* نفس ألوان الماركر في شرائحك المرجعية بالضبط */
+  .hl-yellow {
+    background: linear-gradient(180deg, transparent 16%, #f7ed7c 16%, #f7ed7c 86%, transparent 86%);
+    padding: 0 5px;
+    margin: 0 2px;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .is-dark-theme .hl-yellow {
+    background: linear-gradient(180deg, transparent 16%, rgba(250,204,21,.34) 16%, rgba(250,204,21,.34) 86%, transparent 86%);
+    color: #fef08a;
+  }
+  .hl-cyan {
+    background: linear-gradient(180deg, transparent 16%, #c5f3e5 16%, #c5f3e5 86%, transparent 86%);
+    padding: 0 5px;
+    margin: 0 2px;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .is-dark-theme .hl-cyan {
+    background: linear-gradient(180deg, transparent 16%, rgba(45,212,191,.30) 16%, rgba(45,212,191,.30) 86%, transparent 86%);
+    color: #99f6e4;
+  }
+    .hl-pink {
+    background: linear-gradient(180deg, transparent 16%, #fecdd3 16%, #fecdd3 86%, transparent 86%);
+    padding: 0 5px;
+    margin: 0 2px;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .is-dark-theme .hl-pink {
+    background: linear-gradient(180deg, transparent 16%, rgba(251,113,133,.32) 16%, rgba(251,113,133,.32) 86%, transparent 86%);
+    color: #fecdd3;
+  }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
 
-  .slide-canvas-inner { width: 540px; height: 675px; padding: 28px 28px 20px 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 21px; line-height: 1.55; font-weight: 700; word-wrap: break-word; }
-  .slide-body-content { display: flex; flex-direction: column; gap: 6px; }
-  .slide-voting-mode .slide-body-content { margin: auto 0; gap: 10px; }
-  .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 20px; }
+  .slide-canvas-inner {
+    width: 540px;
+    height: 675px;
+    padding: 32px 32px 22px 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    font-size: 22.5px;
+    line-height: 1.56;
+    font-weight: 700;
+    word-wrap: break-word;
+  }
+  .slide-body-content { display: flex; flex-direction: column; gap: 5px; }
+  .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
+  .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 22px; }
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
   .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; }
-  .slide-line-spacer { height: 0.5em; }
-  .slide-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: auto; opacity: 0.65; font-size: 14px; font-weight: 700; }
+  .slide-line-spacer { height: 0.48em; }
+  .slide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    margin-top: auto;
+    opacity: 0.65;
+    font-size: 14px;
+    font-weight: 700;
+  }
 
   /* الشريحة 8: بطاقة إعلان الكتب المستقلة */
   .promo-body {
@@ -384,72 +505,38 @@ function buildRenderHtml(slides, theme, promoConfig) {
     text-align: center;
     gap: 14px;
   }
-  .promo-headline {
-    font-size: 21px;
-    font-weight: 800;
-    line-height: 1.5;
-  }
-  .promo-stage-single {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 4px 0;
-  }
+  .promo-headline { font-size: 21.5px; font-weight: 800; line-height: 1.5; }
+  .promo-stage-single { display: flex; justify-content: center; align-items: center; padding: 4px 0; }
   .promo-stage-single img {
-    max-height: 270px;
-    max-width: 440px;
+    max-height: 265px;
+    max-width: 430px;
     width: auto;
     height: auto;
     object-fit: contain;
     border-radius: 14px;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
     border: 2px solid rgba(255, 255, 255, 0.65);
-  }
-  .promo-stage-fan {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 256px;
-    padding: 4px 0;
-  }
-  .promo-stage-fan img {
-    height: 215px;
-    width: auto;
-    object-fit: cover;
-    border-radius: 12px;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
-    border: 2px solid rgba(255, 255, 255, 0.7);
-  }
+    }
   .promo-stage-fan img:first-child { transform: rotate(7deg) translateX(-18px) translateY(8px); z-index: 1; }
-  .promo-stage-fan img:nth-child(2) { height: 244px; z-index: 3; }
+  .promo-stage-fan img:nth-child(2) { height: 240px; z-index: 3; }
   .promo-stage-fan img:last-child { transform: rotate(-7deg) translateX(18px) translateY(8px); z-index: 2; }
-  .promo-desc {
-    font-size: 18.5px;
-    line-height: 1.55;
-    font-weight: 700;
-    max-width: 96%;
-  }
-  .promo-subline {
-    font-size: 16px;
-    line-height: 1.5;
-    opacity: 0.85;
-    font-weight: 700;
-  }
+  .promo-desc { font-size: 19px; line-height: 1.55; font-weight: 700; max-width: 96%; }
+  .promo-subline { font-size: 16.5px; line-height: 1.5; opacity: 0.86; font-weight: 700; }
   .promo-cta-pill {
     display: inline-block;
     margin-top: 2px;
-    background: #c2f2e4;
-    color: #0f1f38;
-    font-size: 19px;
+    background: #c5f3e5;
+    color: #182232;
+    font-size: 19.5px;
     font-weight: 800;
     padding: 8px 22px;
     border-radius: 999px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   }
   .is-dark-theme .promo-cta-pill {
-    background: rgba(45, 212, 191, 0.26);
+    background: rgba(45, 212, 191, 0.28);
     color: #99f6e4;
-    border: 1.5px solid rgba(45, 212, 191, 0.5);
+    border: 1.5px solid rgba(45, 212, 191, 0.55);
   }
 </style>
 </head>
@@ -526,33 +613,36 @@ function buildRenderHtml(slides, theme, promoConfig) {
 
       const footer = document.createElement('div');
       footer.className = 'slide-footer';
-      footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + ' / ' + SLIDES.length + '</span>';
+      footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + '/' + SLIDES.length + '</span>';
 
       el.appendChild(body);
       el.appendChild(footer);
       mount.appendChild(el);
 
-      const maxAllowedH = 675 - 48 - footer.offsetHeight - 8;
+      const maxAllowedH = 675 - 54 - footer.offsetHeight - 8;
       let scale = 1;
       while (body.scrollHeight > maxAllowedH && scale > 0.78) {
         scale = Math.round((scale - 0.04) * 100) / 100;
         body.style.gap = Math.max(8, Math.round(14 * scale)) + 'px';
-        hl.style.fontSize = Math.round(21 * scale) + 'px';
-        desc.style.fontSize = Math.round(18.5 * scale) + 'px';
-        cta.style.fontSize = Math.round(19 * scale) + 'px';
-        body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.maxHeight = Math.round(270 * scale) + 'px');
+        hl.style.fontSize = Math.round(21.5 * scale) + 'px';
+        desc.style.fontSize = Math.round(19 * scale) + 'px';
+        cta.style.fontSize = Math.round(19.5 * scale) + 'px';
+        body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.maxHeight = Math.round(265 * scale) + 'px');
       }
       return;
     }
 
-    // الشرائح 1 إلى 7 (الغلاف الأصلي + الشرح + شريحة التصويت)
+    // الشرائح 1 إلى 7 (الغلاف + الشرح + التصويت)
     const text = SLIDES[idx];
     const lines = text.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
     const isVoting = idx === SLIDES.length - 2;
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
-    let currentSize = 21;
+
+    let currentSize = isCover ? 24 : 22.5;
+    el.style.fontSize = currentSize + 'px';
+    el.style.lineHeight = '1.56';
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
@@ -569,11 +659,9 @@ function buildRenderHtml(slides, theme, promoConfig) {
       const clean = isCoverTitle ? tr.slice(3) : (isTitle ? tr.slice(2) : tr);
       if (isCoverTitle) {
         p.className = 'slide-line-cover';
-        p.style.fontSize = Math.round(currentSize * 1.9) + 'px';
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
       } else if (isTitle) {
         p.className = 'slide-line-title';
-        p.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : 1.1)) + 'px';
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
@@ -585,19 +673,29 @@ function buildRenderHtml(slides, theme, promoConfig) {
 
     const footer = document.createElement('div');
     footer.className = 'slide-footer';
-    footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + ' / ' + SLIDES.length + '</span>';
+    footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + '/' + SLIDES.length + '</span>';
 
     el.appendChild(body);
     el.appendChild(footer);
     mount.appendChild(el);
 
-    const maxAllowedH = 675 - 48 - footer.offsetHeight - 8;
-    while (body.scrollHeight > maxAllowedH && currentSize > 12) {
+    function applyHeadingSizes(sz) {
+      el.querySelectorAll('.slide-line-cover').forEach(t => t.style.fontSize = Math.round(sz * 1.82) + 'px');
+      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.24 : 1.08)) + 'px');
+    }
+    applyHeadingSizes(currentSize);
+
+    const maxAllowedH = 675 - 54 - footer.offsetHeight - 6;
+    while (body.scrollHeight > maxAllowedH && currentSize > 14.5) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 16 ? '1.48' : '1.55';
-      el.querySelectorAll('.slide-line-cover').forEach(t => t.style.fontSize = Math.round(currentSize * 1.9) + 'px');
-      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : 1.1)) + 'px');
+      el.style.lineHeight = currentSize <= 17 ? '1.48' : '1.56';
+      applyHeadingSizes(currentSize);
+    }
+
+    if (!isCover && !isVoting && body.scrollHeight < maxAllowedH * 0.78) {
+      body.style.margin = 'auto 0';
+      body.style.gap = '8px';
     }
   };
 </script>
@@ -605,7 +703,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
 </html>`;
 }
 
-async function renderSlidesToJpg(slides, theme, promoConfig, outDir) {
+async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch();
   const context = await browser.newContext({
@@ -613,14 +711,14 @@ async function renderSlidesToJpg(slides, theme, promoConfig, outDir) {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.setContent(buildRenderHtml(slides, theme, promoConfig), { waitUntil: 'networkidle' });
+  await page.setContent(buildRenderHtml(slides, theme, fontFamily, promoConfig), { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
   const files = [];
   for (let i = 0; i < slides.length; i++) {
     await page.evaluate(idx => window.renderSlide(idx), i);
     const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
-    await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 92 });
+    await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
     files.push(filename);
   }
   await browser.close();
@@ -705,14 +803,15 @@ async function main() {
   const history = loadHistory();
   const lessonId = `Lesson_${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
+  const fontFamily = FONTS[history.nextNumber % FONTS.length];
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
   const promoConfig = buildPromoConfig(history.nextNumber);
 
-  console.log(`Generating ${lessonId} with theme: ${theme}`);
+  console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle);
 
   const outDir = path.join('slides', lessonId);
-  const files = await renderSlidesToJpg(lesson.slides, theme, promoConfig, outDir);
+  const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
   gitPush([outDir], `Add slides for ${lessonId}`);
 
