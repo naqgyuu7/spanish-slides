@@ -1,10 +1,9 @@
 name: Auto Generate & Send TikTok Spanish Drafts
 
 on:
-  schedule:
-    # 12:00 و 17:00 و 21:00 بتوقيت المغرب (UTC+1)
-    - cron: '0 11,16,20 * * *'
   workflow_dispatch:
+  schedule:
+    - cron: '0 8,10,13 * * *'
 
 permissions:
   contents: write
@@ -19,12 +18,13 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Playwright & Chromium
         run: |
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npm init -y
+          npm install playwright
+          npx playwright install chromium
 
       - name: Generate lesson, render slides & send TikTok draft
         env:
@@ -33,4 +33,3 @@ jobs:
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
         run: node scripts/generate_and_post.mjs
-        
