@@ -14,7 +14,7 @@ const GITHUB_PAGES_BASE = 'https://naqgyuu7.github.io/spanish-slides';
 const WATERMARK = '@mr.spanish1229';
 const HASHTAGS = '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
 
-// الـ 9 خلفيات المعتمدة نفسها (بالتناوب بين الفاتح والداكن)
+// الـ 9 خلفيات المعتمدة (بالتناوب بين الفاتح والداكن)
 const APPROVED_THEMES = [
   'easynotes',
   'dark-grid',
@@ -128,7 +128,7 @@ function loadBookCoverDataUri(baseName) {
   return '';
 }
 
-// الشريحة 1: نفس تصميم الغلاف الأول بدون Pexels
+// الشريحة 1: الغلاف الأصلي بدون Pexels
 function buildCoverSlide(coverHook) {
   const cleanHook = cleanSlideText(
     String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').trim()
@@ -353,10 +353,10 @@ function buildRenderHtml(slides, theme, promoConfig) {
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: 'Tajawal', sans-serif; }
+  body { font-family: 'Tajawal', sans-serif; }
   ${THEMES_CSS}
   .hl-yellow { background: linear-gradient(180deg, transparent 18%, #f6ec7e 18%, #f6ec7e 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .is-dark-theme .hl-yellow { background: linear-gradient(180deg, transparent 18%, rgba(250,204,21,.34) 18%, rgba(250,204,21,.34) 86%, transparent 86%); color: #fef08a; }
@@ -366,12 +366,12 @@ body { font-family: 'Tajawal', sans-serif; }
   .is-dark-theme .hl-pink { background: linear-gradient(180deg, transparent 18%, rgba(251,113,133,.32) 18%, rgba(251,113,133,.32) 86%, transparent 86%); color: #fecdd3; }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
 
-  .slide-canvas-inner { width: 540px; height: 675px; padding: 28px 28px 20px 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 21px; line-height: 1.7; font-weight: 700; word-wrap: break-word; }
+  .slide-canvas-inner { width: 540px; height: 675px; padding: 28px 28px 20px 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 21px; line-height: 1.55; font-weight: 700; word-wrap: break-word; }
   .slide-body-content { display: flex; flex-direction: column; gap: 6px; }
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 10px; }
   .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 20px; }
-  .slide-line-title { text-align: center; font-weight: 800; line-height: 1.62; }
-  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
+  .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
+  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; }
   .slide-line-spacer { height: 0.5em; }
   .slide-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: auto; opacity: 0.65; font-size: 14px; font-weight: 700; }
 
@@ -387,7 +387,7 @@ body { font-family: 'Tajawal', sans-serif; }
   .promo-headline {
     font-size: 21px;
     font-weight: 800;
-    line-height: 1.55;
+    line-height: 1.5;
   }
   .promo-stage-single {
     display: flex;
@@ -396,10 +396,11 @@ body { font-family: 'Tajawal', sans-serif; }
     padding: 4px 0;
   }
   .promo-stage-single img {
-    height: 272px;
+    max-height: 270px;
+    max-width: 440px;
     width: auto;
-    max-width: 245px;
-    object-fit: cover;
+    height: auto;
+    object-fit: contain;
     border-radius: 14px;
     box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
     border: 2px solid rgba(255, 255, 255, 0.65);
@@ -411,29 +412,26 @@ body { font-family: 'Tajawal', sans-serif; }
     height: 256px;
     padding: 4px 0;
   }
-.promo-stage-single img {
-  max-height: 270px;
-  max-width: 440px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 14px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
-  border: 2px solid rgba(255, 255, 255, 0.65);
-}
+  .promo-stage-fan img {
+    height: 215px;
+    width: auto;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+    border: 2px solid rgba(255, 255, 255, 0.7);
   }
-.promo-stage-fan img:first-child { transform: rotate(7deg) translateX(-18px) translateY(8px); z-index: 1; }
+  .promo-stage-fan img:first-child { transform: rotate(7deg) translateX(-18px) translateY(8px); z-index: 1; }
   .promo-stage-fan img:nth-child(2) { height: 244px; z-index: 3; }
   .promo-stage-fan img:last-child { transform: rotate(-7deg) translateX(18px) translateY(8px); z-index: 2; }
   .promo-desc {
     font-size: 18.5px;
-    line-height: 1.65;
+    line-height: 1.55;
     font-weight: 700;
     max-width: 96%;
   }
   .promo-subline {
     font-size: 16px;
-    line-height: 1.55;
+    line-height: 1.5;
     opacity: 0.85;
     font-weight: 700;
   }
@@ -543,6 +541,7 @@ body { font-family: 'Tajawal', sans-serif; }
         desc.style.fontSize = Math.round(18.5 * scale) + 'px';
         cta.style.fontSize = Math.round(19 * scale) + 'px';
         body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.maxHeight = Math.round(270 * scale) + 'px');
+      }
       return;
     }
 
@@ -596,7 +595,7 @@ body { font-family: 'Tajawal', sans-serif; }
     while (body.scrollHeight > maxAllowedH && currentSize > 12) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 16 ? '1.6' : '1.7';
+      el.style.lineHeight = currentSize <= 16 ? '1.48' : '1.55';
       el.querySelectorAll('.slide-line-cover').forEach(t => t.style.fontSize = Math.round(currentSize * 1.9) + 'px');
       el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : 1.1)) + 'px');
     }
