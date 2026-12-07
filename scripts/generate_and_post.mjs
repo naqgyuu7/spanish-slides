@@ -356,7 +356,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+body { font-family: 'Tajawal', sans-serif; }
   ${THEMES_CSS}
   .hl-yellow { background: linear-gradient(180deg, transparent 18%, #f6ec7e 18%, #f6ec7e 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .is-dark-theme .hl-yellow { background: linear-gradient(180deg, transparent 18%, rgba(250,204,21,.34) 18%, rgba(250,204,21,.34) 86%, transparent 86%); color: #fef08a; }
@@ -411,13 +411,16 @@ function buildRenderHtml(slides, theme, promoConfig) {
     height: 256px;
     padding: 4px 0;
   }
-  .promo-stage-fan img {
-    height: 215px;
-    width: auto;
-    object-fit: cover;
-    border-radius: 12px;
-    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
-    border: 2px solid rgba(255, 255, 255, 0.7);
+.promo-stage-single img {
+  max-height: 270px;
+  max-width: 440px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+}
   }
 .promo-stage-fan img:first-child { transform: rotate(7deg) translateX(-18px) translateY(8px); z-index: 1; }
   .promo-stage-fan img:nth-child(2) { height: 244px; z-index: 3; }
@@ -539,8 +542,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
         hl.style.fontSize = Math.round(21 * scale) + 'px';
         desc.style.fontSize = Math.round(18.5 * scale) + 'px';
         cta.style.fontSize = Math.round(19 * scale) + 'px';
-        body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.height = Math.round(272 * scale) + 'px');
-      }
+        body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.maxHeight = Math.round(270 * scale) + 'px');
       return;
     }
 
