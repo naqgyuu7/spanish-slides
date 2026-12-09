@@ -30,7 +30,7 @@ const APPROVED_THEMES = [
   'paper-warm',
 ];
 
-// 10 قوالب هوك عملية ومباشرة (بدون كلمات مبتذلة مثل سحرية وغيرها)
+// 10 قوالب هوك عملية ومباشرة (بدون كلمات مبالغة)
 const HOOK_STYLES = [
   'خطأ بسيط يفضح أنك مبتدئ! الفرق الكامل بين (كلمة1) و (كلمة2) حتى لا تخلط بينهما أبداً 🔥🧠',
   'لا تخلط بين (كلمة1) و (كلمة2) بعد اليوم! القاعدة الواضحة للتفريق بينهما في دقيقة 🧠🇪🇸',
@@ -132,7 +132,7 @@ function loadBookCoverDataUri(baseName) {
   return '';
 }
 
-// الشريحة 1: مطابقة لغلافك المرجعي تماماً
+// الشريحة 1: الغلاف النصي المعتمد
 function buildCoverSlide(coverHook) {
   const cleanHook = cleanSlideText(
     String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').trim()
@@ -169,7 +169,7 @@ function buildVotingSlide(lesson) {
   ].join('\n');
 }
 
-// الشريحة 8: 4 صيغ إعلانية قصيرة وقوية تتبدّل تلقائياً مع أغلفة كتبك
+// الشريحة 8: 4 صيغ إعلانية تتبدّل تلقائياً مع أغلفة كتبك
 function buildPromoConfig(seedNumber) {
   const book1 = loadBookCoverDataUri('book1'); // أتقن الإسبانية من الصفر!
   const book2 = loadBookCoverDataUri('book2'); // جميع ملخصات القناة
@@ -427,7 +427,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   body { font-family: '${fontFamily}', 'Tajawal', 'Cairo', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ${THEMES_CSS}
 
-  /* نفس ألوان الماركر في شرائحك المرجعية بالضبط */
   .hl-yellow {
     background: linear-gradient(180deg, transparent 16%, #f7ed7c 16%, #f7ed7c 86%, transparent 86%);
     padding: 0 5px;
@@ -452,7 +451,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     background: linear-gradient(180deg, transparent 16%, rgba(45,212,191,.30) 16%, rgba(45,212,191,.30) 86%, transparent 86%);
     color: #99f6e4;
   }
-    .hl-pink {
+  .hl-pink {
     background: linear-gradient(180deg, transparent 16%, #fecdd3 16%, #fecdd3 86%, transparent 86%);
     padding: 0 5px;
     margin: 0 2px;
@@ -494,40 +493,108 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     opacity: 0.65;
     font-size: 14px;
     font-weight: 700;
+    flex-shrink: 0;
   }
 
-  /* الشريحة 8: بطاقة إعلان الكتب المستقلة */
+  /* الشريحة 8: بطاقة إعلان الكتب المستقلة بمقاسات صارمة تمنع التمدد أو القص */
   .promo-body {
+    width: 100%;
     margin: auto 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 14px;
+    gap: 12px;
   }
-  .promo-headline { font-size: 21.5px; font-weight: 800; line-height: 1.5; }
-  .promo-stage-single { display: flex; justify-content: center; align-items: center; padding: 4px 0; }
+  .promo-headline { font-size: 21px; font-weight: 800; line-height: 1.48; max-width: 100%; }
+
+  /* عرض كتاب واحد أو كتابين */
+  .promo-stage-single {
+    width: 100%;
+    height: 245px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 4px 0;
+  }
   .promo-stage-single img {
-    max-height: 265px;
-    max-width: 430px;
+    display: block;
     width: auto;
     height: auto;
+    max-height: 236px;
+    max-width: 390px;
     object-fit: contain;
     border-radius: 14px;
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
-    border: 2px solid rgba(255, 255, 255, 0.65);
-    }
-  .promo-stage-fan img:first-child { transform: rotate(7deg) translateX(-18px) translateY(8px); z-index: 1; }
-  .promo-stage-fan img:nth-child(2) { height: 240px; z-index: 3; }
-  .promo-stage-fan img:last-child { transform: rotate(-7deg) translateX(18px) translateY(8px); z-index: 2; }
-  .promo-desc { font-size: 19px; line-height: 1.55; font-weight: 700; max-width: 96%; }
-  .promo-subline { font-size: 16.5px; line-height: 1.5; opacity: 0.86; font-weight: 700; }
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.7);
+  }
+  .promo-stage-single.is-pair img {
+    max-width: 210px;
+    max-height: 225px;
+  }
+
+  /* عرض الـ 3 كتب معاً بشكل مروحي مضبوط داخل 460×215 بكسل */
+  .promo-stage-fan {
+    position: relative;
+    width: 460px;
+    height: 215px;
+    flex-shrink: 0;
+    margin: 4px auto;
+    overflow: visible;
+  }
+  .promo-fan-slot {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .promo-fan-slot.slot-left {
+    left: 16px;
+    top: 14px;
+    width: 145px;
+    height: 190px;
+    transform: rotate(-7deg);
+    z-index: 1;
+  }
+  .promo-fan-slot.slot-center {
+    left: 50%;
+    top: 4px;
+    width: 205px;
+    height: 205px;
+    transform: translateX(-50%);
+    z-index: 3;
+  }
+  .promo-fan-slot.slot-right {
+    right: 16px;
+    top: 14px;
+    width: 145px;
+    height: 190px;
+    transform: rotate(7deg);
+    z-index: 2;
+  }
+  .promo-fan-slot img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.26);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+  }
+
+  .promo-desc { font-size: 18.5px; line-height: 1.52; font-weight: 700; max-width: 96%; }
+  .promo-subline { font-size: 16px; line-height: 1.48; opacity: 0.86; font-weight: 700; max-width: 96%; }
   .promo-cta-pill {
     display: inline-block;
     margin-top: 2px;
     background: #c5f3e5;
     color: #182232;
-    font-size: 19.5px;
+    font-size: 19px;
     font-weight: 800;
     padding: 8px 22px;
     border-radius: 999px;
@@ -566,7 +633,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     return h.split(/(<[^>]+>)/g).map(p => (p.startsWith('<') && p.endsWith('>')) ? p : isolateLatinRuns(p)).join('');
   }
 
-  window.renderSlide = function(idx) {
+  window.renderSlide = async function(idx) {
     const mount = document.getElementById('mount');
     mount.innerHTML = '';
 
@@ -583,9 +650,22 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       hl.innerHTML = formatInline(PROMO.headline);
       body.appendChild(hl);
 
-      if (Array.isArray(PROMO.images) && PROMO.images.length > 0) {
+      if (Array.isArray(PROMO.images) && PROMO.images.length >= 3) {
         const stage = document.createElement('div');
-        stage.className = PROMO.images.length >= 3 ? 'promo-stage-fan' : 'promo-stage-single';
+        stage.className = 'promo-stage-fan';
+        const slotClasses = ['slot-left', 'slot-center', 'slot-right'];
+        PROMO.images.slice(0, 3).forEach((src, i) => {
+          const slot = document.createElement('div');
+          slot.className = 'promo-fan-slot ' + slotClasses[i];
+          const img = document.createElement('img');
+          img.src = src;
+          slot.appendChild(img);
+          stage.appendChild(slot);
+        });
+        body.appendChild(stage);
+      } else if (Array.isArray(PROMO.images) && PROMO.images.length > 0) {
+        const stage = document.createElement('div');
+        stage.className = 'promo-stage-single' + (PROMO.images.length === 2 ? ' is-pair' : '');
         PROMO.images.forEach(src => {
           const img = document.createElement('img');
           img.src = src;
@@ -599,11 +679,12 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       desc.innerHTML = formatInline(PROMO.body);
       body.appendChild(desc);
 
+      let subEl = null;
       if (PROMO.subline) {
-        const sub = document.createElement('p');
-        sub.className = 'promo-subline';
-        sub.innerHTML = formatInline(PROMO.subline);
-        body.appendChild(sub);
+        subEl = document.createElement('p');
+        subEl.className = 'promo-subline';
+        subEl.innerHTML = formatInline(PROMO.subline);
+        body.appendChild(subEl);
       }
 
       const cta = document.createElement('div');
@@ -619,15 +700,33 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       el.appendChild(footer);
       mount.appendChild(el);
 
+      // انتظار فك تشفير جميع صور الكتب قبل قياس الارتفاع
+      const imgs = Array.from(el.querySelectorAll('img'));
+      await Promise.all(imgs.map(img => img.decode().catch(() => {})));
+
       const maxAllowedH = 675 - 54 - footer.offsetHeight - 8;
       let scale = 1;
-      while (body.scrollHeight > maxAllowedH && scale > 0.78) {
+      while (body.scrollHeight > maxAllowedH && scale > 0.68) {
         scale = Math.round((scale - 0.04) * 100) / 100;
-        body.style.gap = Math.max(8, Math.round(14 * scale)) + 'px';
-        hl.style.fontSize = Math.round(21.5 * scale) + 'px';
-        desc.style.fontSize = Math.round(19 * scale) + 'px';
-        cta.style.fontSize = Math.round(19.5 * scale) + 'px';
-        body.querySelectorAll('.promo-stage-single img').forEach(img => img.style.maxHeight = Math.round(265 * scale) + 'px');
+        body.style.gap = Math.max(6, Math.round(12 * scale)) + 'px';
+        hl.style.fontSize = Math.round(21 * scale) + 'px';
+        desc.style.fontSize = Math.round(18.5 * scale) + 'px';
+        if (subEl) subEl.style.fontSize = Math.round(16 * scale) + 'px';
+        cta.style.fontSize = Math.round(19 * scale) + 'px';
+
+        const singleStage = body.querySelector('.promo-stage-single');
+        if (singleStage) {
+          singleStage.style.height = Math.round(245 * scale) + 'px';
+          singleStage.querySelectorAll('img').forEach(img => {
+            img.style.maxHeight = Math.round(236 * scale) + 'px';
+          });
+        }
+        const fanStage = body.querySelector('.promo-stage-fan');
+        if (fanStage) {
+          fanStage.style.height = Math.round(215 * scale) + 'px';
+          fanStage.style.transform = 'scale(' + scale + ')';
+          fanStage.style.transformOrigin = 'top center';
+        }
       }
       return;
     }
@@ -712,11 +811,17 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir)
   });
   const page = await context.newPage();
   await page.setContent(buildRenderHtml(slides, theme, fontFamily, promoConfig), { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async (font) => {
+    await document.fonts.ready;
+    await Promise.all([
+      document.fonts.load(`700 22px "${font}"`),
+      document.fonts.load(`800 24px "${font}"`),
+    ]);
+  }, fontFamily);
 
   const files = [];
   for (let i = 0; i < slides.length; i++) {
-    await page.evaluate(idx => window.renderSlide(idx), i);
+    await page.evaluate(async idx => await window.renderSlide(idx), i);
     const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
     await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
     files.push(filename);
