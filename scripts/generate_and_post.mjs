@@ -110,13 +110,28 @@ function fixArabicConjunctionSpacing(text) {
   return String(text || '').replace(/(^|\s)و(?=[A-Za-zÀ-ÖØ-öø-ÿ(])/g, '$1و ');
 }
 
+function normalizeNewlines(text) {
+  let s = String(text || '');
+  // معالجة فواصل الأسطر المهروبة مثل \n أو \\n وتحويلها إلى أسطر حقيقية
+  for (let i = 0; i < 3; i++) {
+    s = s
+      .replace(/\\r\\n/g, '\n')
+      .replace(/\\n/g, '\n')
+      .replace(/\\r/g, '\n')
+      .replace(/\\t/g, ' ');
+  }
+  return s.replace(/\r\n?/g, '\n');
+}
+
 function cleanSlideText(text) {
-  return fixArabicConjunctionSpacing(text)
+  return fixArabicConjunctionSpacing(normalizeNewlines(text))
     .replace(/`/g, '')
     .replace(/[ \t]*[-–—|]?[ \t]*\b(?:Nivel|Level)[ \t]+[A-C][12]\b/gi, '')
     .replace(/\([ \t]*\)/g, '')
     .replace(/[ \t]+\)/g, ')')
-    .replace(/[ \t]{2,}/g, ' ');
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 function loadBookCoverDataUri(baseName) {
@@ -135,7 +150,7 @@ function loadBookCoverDataUri(baseName) {
 // الشريحة 1: الغلاف النصي المعتمد
 function buildCoverSlide(coverHook) {
   const cleanHook = cleanSlideText(
-    String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').trim()
+    String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').replace(/\n+/g, ' ').trim()
   );
   return [
     '## ==تعلم اللغة الإسبانية 🇪🇸==',
@@ -148,13 +163,13 @@ function buildCoverSlide(coverHook) {
 
 // الشريحة 7: التصويت والتفاعل فقط
 function buildVotingSlide(lesson) {
-  const category = (lesson.nextCategory || 'الدرس').trim();
-  const opt1 = fixArabicConjunctionSpacing(
-    (lesson.nextOption1 || 'ضمائر المفعول به المباشر: الفرق بين Lo / La / Los / Las في الجمل اليومية').trim()
-  );
-  const opt2 = fixArabicConjunctionSpacing(
-    (lesson.nextOption2 || 'الأفعال الانعكاسية في الإسبانية: كيف تستخدم Me و Te و Se لوصف روتينك اليومي').trim()
-  );
+  const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
+  const opt1 = cleanSlideText(
+    lesson.nextOption1 || 'ضمائر المفعول به المباشر: الفرق بين Lo / La / Los / Las في الجمل اليومية'
+  ).replace(/\n+/g, ' ');
+  const opt2 = cleanSlideText(
+    lesson.nextOption2 || 'الأفعال الانعكاسية في الإسبانية: كيف تستخدم Me و Te و Se لوصف روتينك اليومي'
+  ).replace(/\n+/g, ' ');
 
   return [
     `# ==💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟==`,
@@ -271,6 +286,7 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 - ممنوع استخدام عبارة "أكبر خطأ يقع فيه 90% من مبتدئي الإسبانية".
 - في coverHook ضع الكلمات الإسبانية بين أقواس فقط بدون أي رموز تظليل == أو ~~.
 - ممنوع نهائياً استخدام علامة النجمة المفردة أو علامة \` (backtick) حول أي كلمة.
+- لا تضاعف الشرطة المائلة قبل فواصل الأسطر في JSON (استخدم فاصل سطر JSON قياسي واحد فقط).
 
 قواعد صارمة لبنية الشرائح الداخلية الـ 5 (طابق هذا القالب حرفياً من حيث الكثافة والتنظيم والتلوين حتى تملأ الشريحة بتوازن تام بدون مساحات فارغة):
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية في كل شريحة (لا تستخدم التظليل الوردي نهائياً).
@@ -400,6 +416,8 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
         innerSlides = innerSlides.slice(0, 5);
 
         const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
+        parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
+        parsed.description = cleanSlideText(parsed.description || '');
         // 8 شرائح: 1 غلاف + 5 شرح + 7 تصويت + 8 إعلان الكتب
         parsed.slides = [coverSlide, ...innerSlides, buildVotingSlide(parsed), '__PROMO_SLIDE__'];
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
@@ -478,11 +496,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     font-weight: 700;
     word-wrap: break-word;
   }
-  .slide-body-content { display: flex; flex-direction: column; gap: 5px; }
+  .slide-body-content { display: flex; flex-direction: column; gap: 5px; width: 100%; }
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
   .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 22px; }
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
-  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; }
+  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; white-space: nowrap; }
   .slide-line-spacer { height: 0.48em; }
   .slide-footer {
     display: flex;
@@ -508,7 +526,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   .promo-headline { font-size: 21px; font-weight: 800; line-height: 1.48; max-width: 100%; }
 
-  /* عرض كتاب واحد أو كتابين */
   .promo-stage-single {
     width: 100%;
     height: 245px;
@@ -536,7 +553,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     max-height: 225px;
   }
 
-  /* عرض الـ 3 كتب معاً بشكل مروحي مضبوط داخل 460×215 بكسل */
   .promo-stage-fan {
     position: relative;
     width: 460px;
@@ -700,7 +716,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       el.appendChild(footer);
       mount.appendChild(el);
 
-      // انتظار فك تشفير جميع صور الكتب قبل قياس الارتفاع
       const imgs = Array.from(el.querySelectorAll('img'));
       await Promise.all(imgs.map(img => img.decode().catch(() => {})));
 
@@ -732,14 +747,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     }
 
     // الشرائح 1 إلى 7 (الغلاف + الشرح + التصويت)
-    const text = SLIDES[idx];
-    const lines = text.split('\\n');
+    const rawText = String(SLIDES[idx] || '').replace(/\\\\r\\\\n|\\\\n/g, '\\n').replace(/\\r\\n?/g, '\\n');
+    const lines = rawText.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
     const isVoting = idx === SLIDES.length - 2;
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
 
-    let currentSize = isCover ? 24 : 22.5;
+    let currentSize = isCover ? 23 : 22.5;
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.56';
 
@@ -779,8 +794,15 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     mount.appendChild(el);
 
     function applyHeadingSizes(sz) {
-      el.querySelectorAll('.slide-line-cover').forEach(t => t.style.fontSize = Math.round(sz * 1.82) + 'px');
-      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.24 : 1.08)) + 'px');
+      el.querySelectorAll('.slide-line-cover').forEach(t => {
+        let coverSz = Math.round(sz * 1.72);
+        t.style.fontSize = coverSz + 'px';
+        while (t.scrollWidth > body.clientWidth && coverSz > 24) {
+          coverSz -= 1;
+          t.style.fontSize = coverSz + 'px';
+        }
+      });
+      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.2 : 1.08)) + 'px');
     }
     applyHeadingSizes(currentSize);
 
