@@ -176,10 +176,10 @@ function buildCoverSlide(coverHook) {
 function buildVotingSlide(lesson) {
   const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
   const opt1 = cleanSlideText(
-    lesson.nextOption1 || 'ضمائر المفعول به المباشر: الفرق بين Lo / La / Los / Las في الجمل اليومية'
+    lesson.nextOption1 || 'التحيات والتعارف: كيف تقول مرحباً وتعرّف بنفسك بالإسبانية'
   ).replace(/\n+/g, ' ');
   const opt2 = cleanSlideText(
-    lesson.nextOption2 || 'الأفعال الانعكاسية في الإسبانية: كيف تستخدم Me و Te و Se لوصف روتينك اليومي'
+    lesson.nextOption2 || 'الأرقام من 1 إلى 20: كيف تعدّ وتسأل عن السعر بالإسبانية'
   ).replace(/\n+/g, ' ');
 
   return [
@@ -195,44 +195,21 @@ function buildVotingSlide(lesson) {
   ].join('\n');
 }
 
-// الشريحة 8: 4 صيغ إعلانية تتبدّل تلقائياً مع أغلفة كتبك
-function buildPromoConfig(seedNumber) {
+// الشريحة 8: إعلان ثابت لمكتبة Omniscient في نهاية كل درس إسباني
+function buildPromoConfig() {
   const book1 = loadBookCoverDataUri('book1'); // أتقن الإسبانية من الصفر!
   const book2 = loadBookCoverDataUri('book2'); // جميع ملخصات القناة
   const book3 = loadBookCoverDataUri('book3'); // الإسبانية الآن!
+  const book4 = loadBookCoverDataUri('book4'); // الإسبانية من الصفر إلى الطلاقة (الجديد)
 
-  const variants = [
-    {
-      headline: '==📘 مرجع واحد يأخذك من A1 إلى C1 بدون تشتت!==',
-      images: book1 ? [book1] : [],
-      body: 'كتاب ==أتقن الإسبانية من الصفر!== — 130 صفحة تضم 42 درساً، 50 فعلاً مصرّفاً، ونطقاً عربياً لكل جملة.',
-      subline: 'ابدأ رحلتك الآن صح والباقي سيأتي مع الوقت 🚀',
-      cta: 'رابط الكتاب في البايو 🔗✅',
-    },
-    {
-      headline: '==🗂️ كل ملخصات دروس القناة جاهزة في هاتفك!==',
-      images: book2 ? [book2] : [],
-      body: '==جميع ملخصات تعلّم اللغة الإسبانية== من دروس القناة في نسخة رقمية (PDF) للمراجعة بأي وقت.',
-      subline: 'وداعاً للبحث بين الفيديوهات القديمة — كل شيء مرتّب في مكان واحد ✨',
-      cta: 'احصل على نسختك من الرابط في البايو 🔗✅',
-    },
-    {
-      headline: '==🚀 تبدأ من الصفر وتريد طريقاً سهلاً ومباشراً؟==',
-      images: book3 ? [book3] : [],
-      body: 'كتاب ==الإسبانية الآن!== — خطوات مبسطة، جداول واضحة، وأمثلة عملية صُمّمت خصيصاً للمبتدئين.',
-      subline: 'تعلّم الأساسيات بثقة ومن أول يوم بدون تعقيد 💡',
-      cta: 'رابط الكتاب في البايو 🔗✅',
-    },
-    {
-      headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإسبانية==',
-      images: [book3, book1, book2].filter(Boolean),
-      body: 'دليل المبتدئين، مرجع القواعد الشامل من A1 إلى C1، وجميع ملخصات القناة — اختر الكتاب الأنسب لمستواك اليوم.',
-      subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
-      cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
-    },
-  ];
-
-  return variants[seedNumber % variants.length];
+  return {
+    headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإسبانية==',
+    // الكتاب الجديد في المقدمة، مع بقية كتب المكتبة حوله.
+    images: [book3, book4, book1, book2].filter(Boolean),
+    body: 'دليل المبتدئين، وكتابي الجديد ==الإسبانية من الصفر إلى الطلاقة== (200 صفحة)، ومرجع A1 إلى C1، وجميع ملخصات القناة — اختر الكتاب الأنسب لمستواك اليوم.',
+    subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
+    cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
+  };
 }
 
 async function getAvailableGeminiModels() {
@@ -270,7 +247,7 @@ async function generateLessonWithGemini(usedTopics, hookStyle) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
 
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
-اختر موضوعاً تعليمياً جديداً وعملياً جداً للمبتدئين (فروقات شائعة في الأفعال والكلمات، أدوات الربط، ضمائر المفعول به، الأفعال الانعكاسية، التعبير عن المشاعر، طلب الطعام، السفر والمطار، الزمن الماضي القريب Pretérito Perfecto، المقارنة Más/Menos/Tan، حروف الجر، إلخ) بشرط ألا يكون مكرراً أو مشابهاً لأي موضوع في هذه القائمة:
+اختر موضوعاً تعليمياً جديداً وعملياً جداً للمبتدئين تماماً في مستوى A1 فقط (التحيات والتعارف، الأرقام، الأيام والشهور، العائلة، الألوان، الطعام والشراب، طلب شيء ببساطة، الاتجاهات الأساسية، الفعلين Ser و Estar، الفعل Tener، أدوات التعريف والتنكير، المذكر والمؤنث، الجمع البسيط، حروف الجر الأساسية، أو عبارات يومية قصيرة جداً). اجعل المفردات والجمل قصيرة وسهلة، واستخدم الحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى، وممنوع الأزمنة الماضية والمستقبلية والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة بشرط ألا يكون مكرراً أو مشابهاً لأي موضوع في هذه القائمة:
 ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
@@ -280,8 +257,8 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
   "coverHook": "نص الهوك للغلاف في سطرين إلى 3 أسطر قصيرة (بدون رموز == أو ~~ أو #)",
   "description": "وصف قصير مشوّق بالعربية يشجع على الحفظ والتعليق (سطران كحد أقصى، بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
-  "nextOption1": "وصف مشوّق لموضوع درس قادم أول بدون أقواس خارجية وغير موجود في القائمة السابقة",
-  "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ بدون أقواس خارجية وغير موجود في القائمة السابقة",
+  "nextOption1": "وصف مشوّق لموضوع درس قادم أول للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
+  "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "slides": [
     "الشريحة 2",
     "الشريحة 3",
@@ -602,6 +579,38 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     transform: rotate(7deg);
     z-index: 2;
   }
+  .promo-stage-fan.is-four .promo-fan-slot.slot-1 {
+    left: 0;
+    top: 20px;
+    width: 122px;
+    height: 178px;
+    transform: rotate(-8deg);
+    z-index: 1;
+  }
+  .promo-stage-fan.is-four .promo-fan-slot.slot-2 {
+    left: 104px;
+    top: 2px;
+    width: 158px;
+    height: 208px;
+    transform: rotate(-2deg);
+    z-index: 4;
+  }
+  .promo-stage-fan.is-four .promo-fan-slot.slot-3 {
+    right: 104px;
+    top: 8px;
+    width: 148px;
+    height: 198px;
+    transform: rotate(3deg);
+    z-index: 3;
+  }
+  .promo-stage-fan.is-four .promo-fan-slot.slot-4 {
+    right: 0;
+    top: 20px;
+    width: 122px;
+    height: 178px;
+    transform: rotate(8deg);
+    z-index: 2;
+  }
   .promo-fan-slot img {
     display: block;
     width: auto;
@@ -679,9 +688,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 
       if (Array.isArray(PROMO.images) && PROMO.images.length >= 3) {
         const stage = document.createElement('div');
-        stage.className = 'promo-stage-fan';
-        const slotClasses = ['slot-left', 'slot-center', 'slot-right'];
-        PROMO.images.slice(0, 3).forEach((src, i) => {
+        stage.className = 'promo-stage-fan' + (PROMO.images.length >= 4 ? ' is-four' : '');
+        const slotClasses = PROMO.images.length >= 4
+          ? ['slot-1', 'slot-2', 'slot-3', 'slot-4']
+          : ['slot-left', 'slot-center', 'slot-right'];
+        PROMO.images.slice(0, 4).forEach((src, i) => {
           const slot = document.createElement('div');
           slot.className = 'promo-fan-slot ' + slotClasses[i];
           const img = document.createElement('img');
@@ -968,7 +979,7 @@ async function main() {
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
   const fontFamily = FONTS[history.nextNumber % FONTS.length];
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
-  const promoConfig = buildPromoConfig(history.nextNumber);
+  const promoConfig = buildPromoConfig();
 
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle);
