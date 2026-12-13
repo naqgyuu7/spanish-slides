@@ -25,7 +25,7 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram-english' : 'slides';
 const WATERMARK = IS_INSTAGRAM ? '@mr.spanish1229' : '@1omniscient13';
 const HASHTAGS = IS_INSTAGRAM
   ? '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary #englishlearning'
-  : '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary';
+  : '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish';
 
 // الـ 9 خلفيات المعتمدة نفسها (بالتناوب بين الفاتح والداكن)
 const APPROVED_THEMES = [
@@ -200,6 +200,7 @@ async function generateEnglishLessonWithGemini(usedTopics, usedWords, hookStyle)
   const recentWords = usedWords.slice(-120);
 
   const prompt = `أنت معلم لغة إنجليزية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
+الجمهور المستهدف هو المتابعون الخليجيون، خصوصاً السعوديون، لأن أغلب المشترين من السعودية. اجعل المواقف والأمثلة قريبة من حياتهم: السفر، المطار، الفندق، المطعم، التسوق، العمل، الدراسة، والمقابلات، واستعمل عربية فصيحة سهلة مع لمسات خليجية خفيفة مفهومة للجميع، بدون ادعاء أن الحساب من السعودية. العنوان يخاطب موقفاً يهم السعودي والخليجي مباشرة.
 اصنع درساً قصيراً جداً للمبتدئين A1-A2 يصلح لتيك توك ويجعل المتابع يكمل الشرائح. صيغة درس اليوم إلزامية:
 ${hookStyle}
 
