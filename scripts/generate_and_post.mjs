@@ -201,12 +201,13 @@ function buildPromoConfig() {
   const book2 = loadBookCoverDataUri('book2'); // جميع ملخصات القناة
   const book3 = loadBookCoverDataUri('book3'); // الإسبانية الآن!
   const book4 = loadBookCoverDataUri('book4'); // الإسبانية من الصفر إلى الطلاقة (الجديد)
+  const book5 = loadBookCoverDataUri('book5'); // سلسلة كتب تعلّم الإسبانية للأطفال
 
   return {
     headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإسبانية==',
     // الكتاب الجديد في المقدمة، مع بقية كتب المكتبة حوله.
-    images: [book3, book4, book1, book2].filter(Boolean),
-    body: 'دليل المبتدئين، وكتابي الجديد ==الإسبانية من الصفر إلى الطلاقة== (200 صفحة)، ومرجع A1 إلى C1، وجميع ملخصات القناة — اختر الكتاب الأنسب لمستواك اليوم.',
+    images: [book3, book5, book4, book1, book2].filter(Boolean),
+    body: 'دليل المبتدئين، وسلسلة الأطفال، وكتابي الجديد ==الإسبانية من الصفر إلى الطلاقة== (200 صفحة)، ومرجع A1 إلى C1، وجميع ملخصات القناة — اختر الكتاب الأنسب لمستواك اليوم.',
     subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
     cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
   };
@@ -611,6 +612,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     transform: rotate(8deg);
     z-index: 2;
   }
+  .promo-stage-fan.is-five .promo-fan-slot.slot-1 { left: -6px; top: 28px; width: 104px; height: 160px; transform: rotate(-9deg); z-index: 1; }
+  .promo-stage-fan.is-five .promo-fan-slot.slot-2 { left: 82px; top: 14px; width: 122px; height: 184px; transform: rotate(-5deg); z-index: 2; }
+  .promo-stage-fan.is-five .promo-fan-slot.slot-3 { left: 50%; top: 0; width: 150px; height: 210px; transform: translateX(-50%); z-index: 5; }
+  .promo-stage-fan.is-five .promo-fan-slot.slot-4 { right: 82px; top: 14px; width: 122px; height: 184px; transform: rotate(5deg); z-index: 3; }
+  .promo-stage-fan.is-five .promo-fan-slot.slot-5 { right: -6px; top: 28px; width: 104px; height: 160px; transform: rotate(9deg); z-index: 1; }
   .promo-fan-slot img {
     display: block;
     width: auto;
@@ -688,11 +694,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 
       if (Array.isArray(PROMO.images) && PROMO.images.length >= 3) {
         const stage = document.createElement('div');
-        stage.className = 'promo-stage-fan' + (PROMO.images.length >= 4 ? ' is-four' : '');
+        stage.className = 'promo-stage-fan' + (PROMO.images.length >= 5 ? ' is-five' : (PROMO.images.length === 4 ? ' is-four' : ''));
         const slotClasses = PROMO.images.length >= 4
-          ? ['slot-1', 'slot-2', 'slot-3', 'slot-4']
+          ? ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5']
           : ['slot-left', 'slot-center', 'slot-right'];
-        PROMO.images.slice(0, 4).forEach((src, i) => {
+        PROMO.images.slice(0, 5).forEach((src, i) => {
           const slot = document.createElement('div');
           slot.className = 'promo-fan-slot ' + slotClasses[i];
           const img = document.createElement('img');
