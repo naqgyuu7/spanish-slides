@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import {
+  publishCarouselToInstagram,
+  validateInstagramConfig,
+} from './instagram_publisher.mjs';
 
 const {
   GEMINI_API_KEY,
@@ -11,8 +15,15 @@ const {
 } = process.env;
 
 const GITHUB_PAGES_BASE = 'https://naqgyuu7.github.io/spanish-slides';
+const TARGET_PLATFORM = String(process.env.TARGET_PLATFORM || 'tiktok').toLowerCase();
+const IS_INSTAGRAM = TARGET_PLATFORM === 'instagram';
+const DRY_RUN = String(process.env.DRY_RUN || '').toLowerCase() === 'true';
+const PLATFORM_NAME = IS_INSTAGRAM ? 'إنستغرام' : 'تيك توك';
+const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram' : 'slides';
 const WATERMARK = '@mr.spanish1229';
-const HASHTAGS = '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
+const HASHTAGS = IS_INSTAGRAM
+  ? '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #aprendeespañol #spanishlearning'
+  : '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
 
 // التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
 const FONTS = ['Tajawal', 'Cairo'];
@@ -201,7 +212,7 @@ function buildPromoConfig(seedNumber) {
     {
       headline: '==🗂️ كل ملخصات دروس القناة جاهزة في هاتفك!==',
       images: book2 ? [book2] : [],
-      body: '==جميع ملخصات تعلّم اللغة الإسبانية== من دروس التيك توك والقناة في نسخة رقمية (PDF) للمراجعة بأي وقت.',
+      body: '==جميع ملخصات تعلّم اللغة الإسبانية== من دروس القناة في نسخة رقمية (PDF) للمراجعة بأي وقت.',
       subline: 'وداعاً للبحث بين الفيديوهات القديمة — كل شيء مرتّب في مكان واحد ✨',
       cta: 'احصل على نسختك من الرابط في البايو 🔗✅',
     },
@@ -258,14 +269,14 @@ async function getAvailableGeminiModels() {
 async function generateLessonWithGemini(usedTopics, hookStyle) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
 
-  const prompt = `أنت معلم لغة إسبانية محترف لحساب تيك توك عربي (${WATERMARK}).
+  const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 اختر موضوعاً تعليمياً جديداً وعملياً جداً للمبتدئين (فروقات شائعة في الأفعال والكلمات، أدوات الربط، ضمائر المفعول به، الأفعال الانعكاسية، التعبير عن المشاعر، طلب الطعام، السفر والمطار، الزمن الماضي القريب Pretérito Perfecto، المقارنة Más/Menos/Tan، حروف الجر، إلخ) بشرط ألا يكون مكرراً أو مشابهاً لأي موضوع في هذه القائمة:
 ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
   "topic": "اسم الموضوع باختصار",
-  "title": "عنوان هوك قوي ومباشر لتيك توك (أقل من 85 حرفاً مع إيموجي)",
+  "title": "عنوان هوك قوي ومباشر ل${PLATFORM_NAME} (أقل من 85 حرفاً مع إيموجي)",
   "coverHook": "نص الهوك للغلاف في سطرين إلى 3 أسطر قصيرة (بدون رموز == أو ~~ أو #)",
   "description": "وصف قصير مشوّق بالعربية يشجع على الحفظ والتعليق (سطران كحد أقصى، بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
@@ -926,9 +937,34 @@ async function sendDraftToTikTok(accessToken, title, description, imageUrls) {
   console.log('TikTok Draft Sent Successfully:', data);
 }
 
+function buildInstagramCaption(lesson) {
+  return [
+    lesson.title,
+    '',
+    lesson.description,
+    '',
+    '📌 احفظ المنشور للمراجعة، وشاركه مع صديق يتعلم الإسبانية.',
+    '📘 كتبي ومكتبة Omniscient كاملة في الرابط بالبايو.',
+    '',
+    HASHTAGS,
+  ].filter((line, index, lines) => line || (index > 0 && lines[index - 1])).join('\n');
+}
+
 async function main() {
+  if (!['tiktok', 'instagram'].includes(TARGET_PLATFORM)) {
+    throw new Error(`Unsupported TARGET_PLATFORM: ${TARGET_PLATFORM}`);
+  }
+
+  // Validate Instagram credentials before spending a Gemini generation.
+  const instagramConfig = IS_INSTAGRAM && !DRY_RUN
+    ? await validateInstagramConfig()
+    : null;
+  if (instagramConfig?.username) {
+    console.log(`Instagram target account: @${instagramConfig.username}`);
+  }
+
   const history = loadHistory();
-  const lessonId = `Lesson_${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
+  const lessonId = `${IS_INSTAGRAM ? 'Lesson_IG_' : 'Lesson_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
   const fontFamily = FONTS[history.nextNumber % FONTS.length];
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
@@ -937,16 +973,34 @@ async function main() {
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle);
 
-  const outDir = path.join('slides', lessonId);
+  const outDir = path.join(OUTPUT_ROOT, lessonId);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
+
+  if (DRY_RUN) {
+    console.log(`Dry run only: rendered ${files.length} slides in ${outDir}; nothing was pushed or published.`);
+    if (IS_INSTAGRAM) console.log(`Caption preview:\n${buildInstagramCaption(lesson)}`);
+    return;
+  }
 
   gitPush([outDir], `Add slides for ${lessonId}`);
 
-  const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/slides/${lessonId}/${f}`);
+  const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/${f}`);
   await waitForGitHubPages(imageUrls[0]);
+  if (IS_INSTAGRAM) {
+    // Instagram fetches every carousel image, so verify the whole set.
+    for (const imageUrl of imageUrls.slice(1)) await waitForGitHubPages(imageUrl);
+  }
 
-  const accessToken = await refreshTikTokToken();
-  await sendDraftToTikTok(accessToken, lesson.title, lesson.description, imageUrls);
+  if (IS_INSTAGRAM) {
+    await publishCarouselToInstagram({
+      imageUrls,
+      caption: buildInstagramCaption(lesson),
+      config: instagramConfig,
+    });
+  } else {
+    const accessToken = await refreshTikTokToken();
+    await sendDraftToTikTok(accessToken, lesson.title, lesson.description, imageUrls);
+  }
 
   history.nextNumber += 1;
   history.themeIndex = (history.themeIndex + 1) % APPROVED_THEMES.length;

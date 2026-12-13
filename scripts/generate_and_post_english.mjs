@@ -2,6 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
+import {
+  publishCarouselToInstagram,
+  validateInstagramConfig,
+} from './instagram_publisher.mjs';
 
 const {
   GEMINI_API_KEY,
@@ -11,8 +15,17 @@ const {
 } = process.env;
 
 const GITHUB_PAGES_BASE = 'https://naqgyuu7.github.io/spanish-slides';
-const WATERMARK = '@1omniscient13';
-const HASHTAGS = '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary';
+const TARGET_PLATFORM = String(process.env.TARGET_PLATFORM || 'tiktok').toLowerCase();
+const IS_INSTAGRAM = TARGET_PLATFORM === 'instagram';
+const DRY_RUN = String(process.env.DRY_RUN || '').toLowerCase() === 'true';
+const PLATFORM_NAME = IS_INSTAGRAM ? 'إنستغرام' : 'تيك توك';
+const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram-english' : 'slides';
+// English TikTok uses @1omniscient13; Instagram publishing targets the
+// connected @mr.spanish1229 account, so its watermark must match that account.
+const WATERMARK = IS_INSTAGRAM ? '@mr.spanish1229' : '@1omniscient13';
+const HASHTAGS = IS_INSTAGRAM
+  ? '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary #englishlearning'
+  : '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary';
 
 // الـ 9 خلفيات المعتمدة نفسها (بالتناوب بين الفاتح والداكن)
 const APPROVED_THEMES = [
@@ -173,7 +186,7 @@ async function getAvailableGeminiModels() {
 async function generateEnglishLessonWithGemini(usedTopics, usedWords, hookStyle) {
   const recentWords = usedWords.slice(-120);
 
-  const prompt = `أنت معلم لغة إنجليزية محترف لحساب تيك توك عربي (${WATERMARK}).
+  const prompt = `أنت معلم لغة إنجليزية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 اختر محوراً تعليمياً جديداً وعملياً لتعليم 7 كلمات إنجليزية مفيدة جداً للمبتدئين والمتوسطين (A1-B1) — مثل: بدائل ذكية للكلمات الشائعة، كلمات العمل والدراسة، كلمات المشاعر والوصف، أفعال يومية أساسية، كلمات السفر، كلمات المحادثات والأفلام، أو كلمات تُحسّن الطلاقة.
 
 تجنّب تكرار هذه المواضيع السابقة:
@@ -185,7 +198,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد كلمات ساب
 أعد كائن JSON صالحاً فقط بهذه الحقول بالضبط:
 {
   "topic": "اسم محور الدرس باختصار بالعربية",
-  "title": "عنوان جذاب لتيك توك (أقل من 85 حرفاً مع إيموجي)",
+  "title": "عنوان جذاب ل${PLATFORM_NAME} (أقل من 85 حرفاً مع إيموجي)",
   "coverHook": "عنوان هوك قوي ومختصر للغلاف (بدون رموز == أو ~~ أو #) مستوحى من هذا الأسلوب: ${hookStyle}",
   "description": "وصف قصير مشوّق بالعربية يشجع على حفظ المنشور وزيارة الرابط في البايو (سطران كحد أقصى، بدون هاشتاغات)",
   "nextOption1": "اقتراح مشوّق لمجموعة كلمات في الدرس القادم (بدون أقواس خارجية)",
@@ -478,24 +491,68 @@ async function sendDraftToTikTok(accessToken, title, description, imageUrls) {
   console.log('TikTok English Draft Sent Successfully:', data);
 }
 
+function buildInstagramCaption(lesson) {
+  return [
+    lesson.title,
+    '',
+    lesson.description,
+    '',
+    '📌 احفظ المنشور للمراجعة، واكتب في التعليقات: كم كلمة كنت تعرفها؟',
+    '📘 كتبي ومكتبة Omniscient كاملة في الرابط بالبايو.',
+    '',
+    HASHTAGS,
+  ].filter((line, index, lines) => line || (index > 0 && lines[index - 1])).join('\n');
+}
+
 async function main() {
+  if (!['tiktok', 'instagram'].includes(TARGET_PLATFORM)) {
+    throw new Error(`Unsupported TARGET_PLATFORM: ${TARGET_PLATFORM}`);
+  }
+
+  // Validate Instagram credentials before spending a Gemini generation.
+  const instagramConfig = IS_INSTAGRAM && !DRY_RUN
+    ? await validateInstagramConfig()
+    : null;
+  if (instagramConfig?.username) {
+    console.log(`Instagram target account: @${instagramConfig.username}`);
+  }
+
   const history = loadHistory();
-  const lessonId = `Lesson_EN_${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
+  const lessonId = `${IS_INSTAGRAM ? 'Lesson_EN_IG_' : 'Lesson_EN_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
 
   console.log(`Generating ${lessonId} with theme: ${theme}`);
   const lesson = await generateEnglishLessonWithGemini(history.usedTopics, history.usedWords, hookStyle);
 
- const outDir = path.join('slides', lessonId);
+  const outDir = path.join(OUTPUT_ROOT, lessonId);
   const files = await renderSlidesToJpg(lesson.slides, theme, outDir);
+
+  if (DRY_RUN) {
+    console.log(`Dry run only: rendered ${files.length} slides in ${outDir}; nothing was pushed or published.`);
+    if (IS_INSTAGRAM) console.log(`Caption preview:\n${buildInstagramCaption(lesson)}`);
+    return;
+  }
 
   gitPush([outDir], `Add English slides for ${lessonId}`);
 
-const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/slides/${lessonId}/${f}`);  await waitForGitHubPages(imageUrls[0]);
+  const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/${f}`);
+  await waitForGitHubPages(imageUrls[0]);
+  if (IS_INSTAGRAM) {
+    // Instagram fetches every carousel image, so verify the whole set.
+    for (const imageUrl of imageUrls.slice(1)) await waitForGitHubPages(imageUrl);
+  }
 
-  const accessToken = await refreshTikTokToken();
-  await sendDraftToTikTok(accessToken, lesson.title, lesson.description, imageUrls);
+  if (IS_INSTAGRAM) {
+    await publishCarouselToInstagram({
+      imageUrls,
+      caption: buildInstagramCaption(lesson),
+      config: instagramConfig,
+    });
+  } else {
+    const accessToken = await refreshTikTokToken();
+    await sendDraftToTikTok(accessToken, lesson.title, lesson.description, imageUrls);
+  }
 
   history.nextNumber += 1;
   history.themeIndex = (history.themeIndex + 1) % APPROVED_THEMES.length;
