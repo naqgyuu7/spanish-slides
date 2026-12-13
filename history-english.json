@@ -1,6 +1,6 @@
 {
-  "nextNumber": 21,
-  "themeIndex": 2,
+  "nextNumber": 22,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -21,7 +21,8 @@
     "كلمات الطبخ والمطبخ الأساسية",
     "كلمات الصداقة والعلاقات الاجتماعية",
     "اختبار فضول لمحادثة تسجيل الدخول في الفندق لتحديد المستوى بين A1 وA2",
-    "خطأ شائع عند طلب القهوة في الكافيه: قول Give me أو I want بدل الصيغ المهذبة الطبيعية"
+    "خطأ شائع عند طلب القهوة في الكافيه: قول Give me أو I want بدل الصيغ المهذبة الطبيعية",
+    "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في مواقف التعارف واللقاءات في العمل والسفر"
   ],
   "usedWords": [
     "Essential",
@@ -157,6 +158,10 @@
     "Can I get a coffee, please?",
     "I'd like a medium latte.",
     "Can I have it to go?",
-    "Can I pay by card?"
+    "Can I pay by card?",
+    "Nice to meet you.",
+    "Nice to see you.",
+    "What do you do?",
+    "What are you doing?"
   ]
 }
