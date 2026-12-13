@@ -142,11 +142,28 @@ function buildClosingSlide(lesson) {
     'واحفظ المنشور حتى تراجعه قبل موقفك القادم 📌',
     '',
     'الدرس القادم تختاره أنت:',
-    `~~(1)~~ ${opt1}`,
-    `~~(2)~~ ${opt2}`,
+    `~~الخيار الأول:~~ ${opt1}`,
+    `~~الخيار الثاني:~~ ${opt2}`,
     '',
-    '📘 كتب الإنجليزية من A1 إلى C2 في الرابط بالبايو 🔗✅',
+    '📌 اسحب للشريحة الأخيرة لترى سلسلة الإنجليزية الكاملة 👈',
   ].join('\n');
+}
+
+function loadEnglishSeriesDataUri() {
+  const fullPath = path.join('books', 'english-series.jpg');
+  if (!fs.existsSync(fullPath)) return '';
+  return `data:image/jpeg;base64,${fs.readFileSync(fullPath).toString('base64')}`;
+}
+
+// الشريحة الأخيرة: إعلان ثابت لسلسلة الإنجليزية، بنفس أسلوب إعلان Mr Spanish
+function buildPromoConfig() {
+  return {
+    headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإنجليزية==',
+    image: loadEnglishSeriesDataUri(),
+    body: 'سلسلة تعلّم الإنجليزية الكاملة: ==أربعة كتب== من A1 إلى C2، و200 صفحة، من الصفر حتى الاحتراف — اختر مستواك وابدأ اليوم.',
+    subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇬🇧',
+    cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
+  };
 }
 
 async function getAvailableGeminiModels() {
@@ -262,6 +279,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
           buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic),
           ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
           buildClosingSlide(parsed),
+          '__PROMO_SLIDE__',
         ];
         console.log(`English lesson generated successfully with ${modelName} (${slides.length} slides)`);
         return {
@@ -280,7 +298,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
   throw new Error(`All Gemini models failed. Last error: ${lastError}`);
 }
 
-function buildRenderHtml(slides, theme) {
+function buildRenderHtml(slides, theme, promoConfig) {
   const isDark = theme.startsWith('dark');
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -302,6 +320,13 @@ function buildRenderHtml(slides, theme) {
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; margin-bottom: 4px; }
   .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
   .slide-line-spacer { height: 0.45em; }
+  .promo-body { align-items:center; text-align:center; gap:10px; }
+  .promo-headline { font-size:21px; font-weight:800; line-height:1.48; }
+  .promo-image { width:250px; height:300px; object-fit:contain; border-radius:14px; box-shadow:0 14px 30px rgba(15,23,42,.28); }
+  .promo-desc { font-size:18.5px; line-height:1.52; font-weight:700; }
+  .promo-subline { font-size:16px; line-height:1.48; opacity:.86; font-weight:700; }
+  .promo-cta-pill { display:inline-block; padding:9px 18px; border-radius:999px; background:#0f1f38; color:#fff; font-size:17px; font-weight:800; }
+  .is-dark-theme .promo-cta-pill { background:#f6ec7e; color:#0f1f38; }
   .slide-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: auto; opacity: 0.65; font-size: 14px; font-weight: 700; }
 </style>
 </head>
@@ -312,6 +337,7 @@ function buildRenderHtml(slides, theme) {
   const THEME = ${JSON.stringify(theme)};
   const IS_DARK = ${JSON.stringify(isDark)};
   const WATERMARK = ${JSON.stringify(WATERMARK)};
+  const PROMO = ${JSON.stringify(promoConfig)};
 
   function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function hasArabic(t){ return /[\\u0600-\\u06FF]/.test(t); }
@@ -342,6 +368,41 @@ function buildRenderHtml(slides, theme) {
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
+
+    if (text === '__PROMO_SLIDE__') {
+      body.className += ' promo-body';
+      const hl = document.createElement('p');
+      hl.className = 'promo-headline';
+      hl.innerHTML = formatInline(PROMO.headline);
+      body.appendChild(hl);
+      if (PROMO.image) {
+        const img = document.createElement('img');
+        img.className = 'promo-image';
+        img.src = PROMO.image;
+        body.appendChild(img);
+      }
+      const desc = document.createElement('p');
+      desc.className = 'promo-desc';
+      desc.innerHTML = formatInline(PROMO.body);
+      body.appendChild(desc);
+      const sub = document.createElement('p');
+      sub.className = 'promo-subline';
+      sub.innerHTML = formatInline(PROMO.subline);
+      body.appendChild(sub);
+      const cta = document.createElement('p');
+      const pill = document.createElement('span');
+      pill.className = 'promo-cta-pill';
+      pill.innerHTML = formatInline(PROMO.cta);
+      cta.appendChild(pill);
+      body.appendChild(cta);
+      const footer = document.createElement('div');
+      footer.className = 'slide-footer';
+      footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + ' / ' + SLIDES.length + '</span>';
+      el.appendChild(body);
+      el.appendChild(footer);
+      mount.appendChild(el);
+      return;
+    }
 
     lines.forEach(line => {
       const tr = line.trim();
@@ -391,7 +452,7 @@ function buildRenderHtml(slides, theme) {
 </html>`;
 }
 
-async function renderSlidesToJpg(slides, theme, outDir) {
+async function renderSlidesToJpg(slides, theme, promoConfig, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch();
   const context = await browser.newContext({
@@ -399,7 +460,7 @@ async function renderSlidesToJpg(slides, theme, outDir) {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.setContent(buildRenderHtml(slides, theme), { waitUntil: 'networkidle' });
+  await page.setContent(buildRenderHtml(slides, theme, promoConfig), { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
 
   const files = [];
@@ -525,7 +586,7 @@ async function main() {
   const lesson = await generateEnglishLessonWithGemini(history.usedTopics, history.usedWords, hookStyle);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
-  const files = await renderSlidesToJpg(lesson.slides, theme, outDir);
+  const files = await renderSlidesToJpg(lesson.slides, theme, buildPromoConfig(), outDir);
 
   if (DRY_RUN) {
     console.log(`Dry run only: rendered ${files.length} slides in ${outDir}; nothing was pushed or published.`);
