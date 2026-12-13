@@ -40,15 +40,13 @@ const APPROVED_THEMES = [
   'paper-warm',
 ];
 
-const HOOK_STYLES = [
-  '7 كلمات إنجليزية قوية تجعلك تتحدث بثقة بدلاً من الكلمات العادية 🔥🇬🇧',
-  'توقف عن تكرار نفس الكلمات البسيطة! 7 كلمات إنجليزية ترفع مستواك فوراً 🚀🇬🇧',
-  '7 كلمات إنجليزية يومية تسمعها في كل فيلم ومحادثة.. كم واحدة تعرفها؟ 🎬🇬🇧',
-  'إذا كنت تتعلم الإنجليزية للعمل أو الدراسة.. احفظ هذه الكلمات الـ 7 الآن 💼🇬🇧',
-  '7 كلمات إنجليزية ذكية ستجعلك تبدو كمتحدث متمكن في أقل من دقيقة 🧠🇬🇧',
-  'أهم 7 كلمات إنجليزية يحتاجها كل مبتدئ في حياته اليومية مع النطق والأمثلة ✨🇬🇧',
-  'هل تفهم هذه الكلمات الـ 7 في الإنجليزية؟ اختبر مستواك الآن 👇🇬🇧',
-  '7 كلمات إنجليزية قصيرة لكنها تصنع فرقاً كبيراً في حديثك اليومي 💡🇬🇧',
+const FORMAT_STYLES = [
+  'موقف حقيقي: عبارات تحتاجها قبل أن تصل إلى مكان محدد، مثل المطار أو الفندق أو المطعم. العنوان يبدأ بالموقف والنتيجة، لا بعدد الكلمات.',
+  'اختبار فضول: قصة أو محادثة قصيرة جداً، والعنوان يتحدى المتابع أن يفهمها ليحدد مستواه A1 أو A2.',
+  'خطأ شائع: عبارة يقولها العرب خطأً، ثم الصواب الطبيعي الذي يقوله المتحدثون. العنوان يذكر الخطأ نفسه.',
+  'الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون، مع مثال واحد واضح لكل عبارة.',
+  'محادثة يومية: سؤال ورد طبيعي في موقف واحد، بحيث يستطيع المتابع استعمال الحوار كاملاً فوراً.',
+  'عبارة واحدة قوية: تعبير يومي واحد بأربعة استعمالات قصيرة مختلفة، والعنوان يعد بنتيجة عملية محددة.',
 ];
 
 const THEMES_CSS = `
@@ -96,60 +94,58 @@ function buildCoverSlide(coverHook) {
     '',
     `# ${cleanHook}`,
     '',
-    '~~اسحب لليسار لتتعلم الكلمات الـ 7 مع النطق والأمثلة 👈~~',
+    '~~اسحب لليسار… الإجابة في 4 شرائح قصيرة 👈~~',
   ].join('\n');
 }
 
-function buildWordSlide(item, idx) {
+function buildPhraseSlide(item, idx) {
   const num = idx + 1;
-  const word = String(item.word || '').trim();
-  const pos = String(item.partOfSpeech || '').trim();
+  const phrase = String(item.phrase || item.word || '').trim();
   const pron = String(item.pronunciation || '').trim();
   const meaning = fixArabicConjunctionSpacing(String(item.meaning || '').trim());
-  const explanation = fixArabicConjunctionSpacing(String(item.explanation || '').trim());
+  const when = fixArabicConjunctionSpacing(String(item.whenToUse || item.explanation || '').trim());
   const exampleEn = String(item.exampleEn || '').trim();
   const exampleAr = fixArabicConjunctionSpacing(String(item.exampleAr || '').trim());
   const examplePron = String(item.examplePronunciation || '').trim();
-  const tip = fixArabicConjunctionSpacing(String(item.usageTip || '').trim());
 
-  const lines = [
-    `# ==${num}. ${word}==`,
-    `النطق: ~~(${pron})~~${pos ? ` — ${pos}` : ''}`,
+  return [
+    `# ==${num}. ${phrase}==`,
+    `النطق: ~~(${pron})~~`,
     '',
     `المعنى: ==${meaning}==`,
-    `الشرح: ${explanation}`,
+    `متى تقولها؟ ${when}`,
     '',
-    '💬 مثال في جملة:',
+    '💬 في موقف حقيقي:',
     exampleEn,
     `الترجمة: ${exampleAr}`,
     `نطق الجملة: (${examplePron}).`,
-  ];
-
-  if (tip) {
-    lines.push('', `💡 ملاحظة: ${tip}`);
-  }
-
-  return lines.join('\n');
+  ].join('\n');
 }
 
 function buildClosingSlide(lesson) {
+  const challenge = fixArabicConjunctionSpacing(
+    (lesson.challenge || 'أي عبارة ستستعملها أولاً؟').trim()
+  );
   const opt1 = fixArabicConjunctionSpacing(
-    (lesson.nextOption1 || '7 كلمات إنجليزية احترافية للعمل ومقابلات التوظيف').trim()
+    (lesson.nextOption1 || 'عبارات المطار والفندق').trim()
   );
   const opt2 = fixArabicConjunctionSpacing(
-    (lesson.nextOption2 || '7 عبارات إنجليزية شائعة في المحادثات اليومية').trim()
+    (lesson.nextOption2 || 'عبارات المطعم والتسوق').trim()
   );
 
   return [
-    '# ==📚 هل تريد إتقان اللغة الإنجليزية من الصفر؟==',
+    '# ==💬 دورك الآن!==',
     '',
-    'إذا استفدت من كلمات اليوم وتبحث عن مرجع عملي متكامل يأخذك خطوة بخطوة مع القواعد، الأزمنة، النطق العربي، وتمارين حقيقية للدراسة والعمل:',
+    challenge,
     '',
-    '📘 كتابنا الرئيسي ==كتاب تعلم اللغة الإنجليزية== إلى جانب باقي كتب وملخصات تعلم اللغات متوفرة الآن في موقعنا — ~~الرابط في البايو 🔗✅~~',
+    'اكتب إجابتك في التعليقات 👇',
+    'واحفظ المنشور حتى تراجعه قبل موقفك القادم 📌',
     '',
-    '💬 أي مجموعة كلمات نجهزها للدرس القادم؟',
-    `لو أردت (${opt1})، اكتب ~~(1)~~ 👇`,
-    `ولو أردت (${opt2})، اكتب ~~(2)~~ 🔥`,
+    'الدرس القادم تختاره أنت:',
+    `~~(1)~~ ${opt1}`,
+    `~~(2)~~ ${opt2}`,
+    '',
+    '📘 كتب الإنجليزية من A1 إلى C2 في الرابط بالبايو 🔗✅',
   ].join('\n');
 }
 
@@ -187,42 +183,45 @@ async function generateEnglishLessonWithGemini(usedTopics, usedWords, hookStyle)
   const recentWords = usedWords.slice(-120);
 
   const prompt = `أنت معلم لغة إنجليزية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
-اختر محوراً تعليمياً جديداً وعملياً لتعليم 7 كلمات إنجليزية مفيدة جداً للمبتدئين والمتوسطين (A1-B1) — مثل: بدائل ذكية للكلمات الشائعة، كلمات العمل والدراسة، كلمات المشاعر والوصف، أفعال يومية أساسية، كلمات السفر، كلمات المحادثات والأفلام، أو كلمات تُحسّن الطلاقة.
+اصنع درساً قصيراً جداً للمبتدئين A1-A2 يصلح لتيك توك ويجعل المتابع يكمل الشرائح. صيغة درس اليوم إلزامية:
+${hookStyle}
+
+اختر موقفاً يومياً محدداً واحداً فقط (المطار، الفندق، المطعم، التسوق، الطبيب، العمل، التعارف، الاتجاهات، الهاتف، أو موقف مشابه). علّم 4 عبارات إنجليزية كاملة قابلة للاستعمال فوراً، لا كلمات مفردة معزولة. ممنوع نهائياً عنوان أو فكرة «7 كلمات» أو «كلمات قوية» أو وعود عامة مثل «ارفع مستواك فوراً». العنوان يجب أن يذكر الموقف أو الخطأ أو التحدي نفسه ويخلق فضولاً محدداً في أقل من 70 حرفاً.
 
 تجنّب تكرار هذه المواضيع السابقة:
 ${usedTopics.length ? usedTopics.map((t, i) => `${i + 1}. ${t}`).join('\n') : 'لا يوجد مواضيع سابقة بعد.'}
 
-وتجنّب تكرار أي من هذه الكلمات الإنجليزية السابقة:
-${recentWords.length ? recentWords.join(', ') : 'لا يوجد كلمات سابقة بعد.'}
+وتجنّب تكرار هذه الكلمات والعبارات السابقة:
+${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'}
 
 أعد كائن JSON صالحاً فقط بهذه الحقول بالضبط:
 {
-  "topic": "اسم محور الدرس باختصار بالعربية",
-  "title": "عنوان جذاب ل${PLATFORM_NAME} (أقل من 85 حرفاً مع إيموجي)",
-  "coverHook": "عنوان هوك قوي ومختصر للغلاف (بدون رموز == أو ~~ أو #) مستوحى من هذا الأسلوب: ${hookStyle}",
-  "description": "وصف قصير مشوّق بالعربية يشجع على حفظ المنشور وزيارة الرابط في البايو (سطران كحد أقصى، بدون هاشتاغات)",
-  "nextOption1": "اقتراح مشوّق لمجموعة كلمات في الدرس القادم (بدون أقواس خارجية)",
-  "nextOption2": "اقتراح ثانٍ مشوّق لمجموعة كلمات في الدرس القادم (بدون أقواس خارجية)",
+  "topic": "الموقف والفكرة باختصار بالعربية",
+  "title": "عنوان محدد ومشوّق للموقف أو الخطأ أو التحدي، أقل من 75 حرفاً مع إيموجي، بدون عدد كلمات",
+  "coverHook": "نفس فكرة العنوان بصياغة قصيرة جداً للغلاف، سطران كحد أقصى، بدون رموز == أو ~~ أو #",
+  "description": "سؤال قصير للتعليقات يشجع المتابع على الإجابة من تجربته، سطران كحد أقصى، بدون هاشتاغات",
+  "challenge": "سؤال تطبيقي واحد قصير يطلب من المتابع اختيار أو كتابة عبارة من الدرس",
+  "nextOption1": "موقف درس قادم أول للمبتدئين، قصير ومحدد",
+  "nextOption2": "موقف درس قادم ثانٍ للمبتدئين، قصير ومحدد",
   "words": [
     {
-      "word": "الكلمة الإنجليزية",
-      "partOfSpeech": "نوعها بالعربية (مثل: فعل أو صفة أو اسم أو ظرف)",
-      "pronunciation": "النطق العربي الدقيق بالتشكيل الكامل (مثل: رِيزِيلْيِنْت)",
-      "meaning": "المعنى العربي المباشر والدقيق",
-      "explanation": "شرح مبسط وواضح لمعناها ومتى تُستخدم في سطر أو سطرين",
-      "exampleEn": "جملة إنجليزية طبيعية وواضحة تحتوي على الكلمة",
-      "exampleAr": "ترجمة الجملة بالعربية السلسة",
-      "examplePronunciation": "نطق الجملة الإنجليزية كاملة بالعربي بالتشكيل",
-      "usageTip": "ملاحظة قصيرة مفيدة أو بديل شائع لها في سطر واحد"
+      "phrase": "عبارة إنجليزية كاملة قصيرة تُقال في الموقف",
+      "pronunciation": "نطق العبارة بالعربي بالتشكيل الكامل",
+      "meaning": "المعنى العربي المباشر",
+      "whenToUse": "متى تقال بالضبط في سطر واحد بسيط",
+      "exampleEn": "حوار أو جملة قصيرة جداً تستعمل العبارة في الموقف",
+      "exampleAr": "ترجمة المثال بالعربية",
+      "examplePronunciation": "نطق المثال كاملاً بالعربي بالتشكيل"
     }
   ]
 }
 
 قواعد صارمة:
-- مصفوفة words يجب أن تحتوي على **7 كلمات بالضبط** (ليصبح مجموع الشرائح 9: غلاف + 7 كلمات + شريحة ختامية).
-- لا تستخدم رموز == أو ~~ أو # داخل الحقول النصية لأن التنسيق يُضاف تلقائياً.
-- تأكد من دقة النطق العربي بالتشكيل لكل كلمة ولكل جملة.
-- حافظ على طول كل حقل متوسطاً ومقروءاً بوضوح على شاشة الهاتف.`;
+- مصفوفة words تحتوي على **4 عبارات بالضبط** (المجموع 6 شرائح: غلاف + 4 عبارات + تحدٍّ ختامي).
+- كل عبارة قصيرة وسهلة A1-A2، والمثال أقصر ما يمكن.
+- لا تستخدم رموز == أو ~~ أو # داخل الحقول لأن التنسيق يضاف تلقائياً.
+- تأكد من دقة النطق العربي بالتشكيل.
+- لا تكرر كلمة «كلمات» في العنوان، ولا تجعل الدرس قائمة مفردات عامة.`;
 
   const candidates = await getAvailableGeminiModels();
   console.log('Available Gemini models:', candidates.slice(0, 8));
@@ -257,21 +256,21 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد كلمات ساب
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const cleanJson = rawText.replace(/^\u0060{3}(?:json)?\s*|\s*\u0060{3}$/g, '').trim();
       const parsed = JSON.parse(cleanJson);
-      if (Array.isArray(parsed.words) && parsed.words.length >= 7) {
-        const sevenWords = parsed.words.slice(0, 7);
+      if (Array.isArray(parsed.words) && parsed.words.length >= 4) {
+        const fourPhrases = parsed.words.slice(0, 4);
         const slides = [
           buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic),
-          ...sevenWords.map((w, idx) => buildWordSlide(w, idx)),
+          ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
           buildClosingSlide(parsed),
         ];
         console.log(`English lesson generated successfully with ${modelName} (${slides.length} slides)`);
         return {
           ...parsed,
-          words: sevenWords,
+          words: fourPhrases,
           slides,
         };
       }
-      lastError = `${modelName} returned fewer than 7 words`;
+      lastError = `${modelName} returned fewer than 4 phrases`;
     } catch (err) {
       lastError = `${modelName} request/parse error: ${err.message}`;
       console.warn(`Skipping ${lastError}`);
@@ -497,7 +496,7 @@ function buildInstagramCaption(lesson) {
     '',
     lesson.description,
     '',
-    '📌 احفظ المنشور للمراجعة، واكتب في التعليقات: كم كلمة كنت تعرفها؟',
+    '📌 احفظ المنشور للمراجعة، واكتب إجابتك في التعليقات.',
     '📘 كتبي ومكتبة Omniscient كاملة في الرابط بالبايو.',
     '',
     HASHTAGS,
@@ -520,7 +519,7 @@ async function main() {
   const history = loadHistory();
   const lessonId = `${IS_INSTAGRAM ? 'Lesson_EN_IG_' : 'Lesson_EN_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
-  const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
+  const hookStyle = FORMAT_STYLES[history.nextNumber % FORMAT_STYLES.length];
 
   console.log(`Generating ${lessonId} with theme: ${theme}`);
   const lesson = await generateEnglishLessonWithGemini(history.usedTopics, history.usedWords, hookStyle);
@@ -557,7 +556,7 @@ async function main() {
   history.nextNumber += 1;
   history.themeIndex = (history.themeIndex + 1) % APPROVED_THEMES.length;
   history.usedTopics.push(lesson.topic);
-  history.usedWords.push(...lesson.words.map(w => String(w.word || '').trim()).filter(Boolean));
+  history.usedWords.push(...lesson.words.map(w => String(w.phrase || w.word || '').trim()).filter(Boolean));
   fs.writeFileSync(HISTORY_PATH, JSON.stringify(history, null, 2), 'utf8');
   gitPush([HISTORY_PATH], `Mark ${lessonId} as sent`);
 }
