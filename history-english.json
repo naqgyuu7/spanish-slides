@@ -1,6 +1,6 @@
 {
-  "nextNumber": 20,
-  "themeIndex": 1,
+  "nextNumber": 21,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -20,7 +20,8 @@
     "كلمات الطقس وتقلبات الجو",
     "كلمات الطبخ والمطبخ الأساسية",
     "كلمات الصداقة والعلاقات الاجتماعية",
-    "اختبار فضول لمحادثة تسجيل الدخول في الفندق لتحديد المستوى بين A1 وA2"
+    "اختبار فضول لمحادثة تسجيل الدخول في الفندق لتحديد المستوى بين A1 وA2",
+    "خطأ شائع عند طلب القهوة في الكافيه: قول Give me أو I want بدل الصيغ المهذبة الطبيعية"
   ],
   "usedWords": [
     "Essential",
@@ -152,6 +153,10 @@
     "I have a reservation.",
     "Can I see your passport?",
     "What floor is it on?",
-    "Enjoy your stay!"
+    "Enjoy your stay!",
+    "Can I get a coffee, please?",
+    "I'd like a medium latte.",
+    "Can I have it to go?",
+    "Can I pay by card?"
   ]
 }
