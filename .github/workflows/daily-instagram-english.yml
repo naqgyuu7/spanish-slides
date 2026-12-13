@@ -8,9 +8,6 @@ on:
         required: false
         type: boolean
         default: false
-  schedule:
-    # 18:30 UTC = 19:30 in Morocco (UTC+1). One English post per day.
-    - cron: '30 18 * * *'
 
 permissions:
   contents: write
