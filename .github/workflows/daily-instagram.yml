@@ -10,7 +10,7 @@ on:
         default: false
   schedule:
     # 16:30 UTC = 17:30 in Morocco (UTC+1). One Spanish post per day.
-    - cron: '30 16 * * *'
+    - cron: '17 10,16,19 * * *'
 
 permissions:
   contents: write
