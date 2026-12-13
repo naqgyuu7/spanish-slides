@@ -24,8 +24,8 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram-english' : 'slides';
 // connected @mr.spanish1229 account, so its watermark must match that account.
 const WATERMARK = IS_INSTAGRAM ? '@mr.spanish1229' : '@1omniscient13';
 const HASHTAGS = IS_INSTAGRAM
-  ? '#learnenglish #تعلم_اللغة_الانجليزية #تعلم_الانجليزية #كلمات_انجليزية #englishvocabulary #englishlearning'
-  : '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish';
+  ? '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish'
+  : '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #learnenglish';
 
 // الـ 9 خلفيات المعتمدة نفسها (بالتناوب بين الفاتح والداكن)
 const APPROVED_THEMES = [
