@@ -23,7 +23,7 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram' : 'slides';
 const WATERMARK = '@mr.spanish1229';
 const HASHTAGS = IS_INSTAGRAM
   ? '#تعلم_الاسبانية #الاسبانية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #السفر_الى_اسبانيا #learnspanish'
-  : '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
+  : '#تعلم_الاسبانية #الاسبانية_للمبتدئين #السعودية #الخليج #learnspanish';
 
 // التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
 const FONTS = ['Tajawal', 'Cairo'];
