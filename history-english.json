@@ -1,6 +1,6 @@
 {
-  "nextNumber": 19,
-  "themeIndex": 0,
+  "nextNumber": 20,
+  "themeIndex": 1,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -19,7 +19,8 @@
     "كلمات النقاش والتعبير عن الرأي",
     "كلمات الطقس وتقلبات الجو",
     "كلمات الطبخ والمطبخ الأساسية",
-    "كلمات الصداقة والعلاقات الاجتماعية"
+    "كلمات الصداقة والعلاقات الاجتماعية",
+    "اختبار فضول لمحادثة تسجيل الدخول في الفندق لتحديد المستوى بين A1 وA2"
   ],
   "usedWords": [
     "Essential",
@@ -147,6 +148,10 @@
     "Apologize",
     "Forgive",
     "Encourage",
-    "Bond"
+    "Bond",
+    "I have a reservation.",
+    "Can I see your passport?",
+    "What floor is it on?",
+    "Enjoy your stay!"
   ]
 }
