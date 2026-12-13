@@ -19,7 +19,7 @@ function jsonResponse(data, ok = true, status = 200) {
 test('validateInstagramConfig resolves the professional account ID', async () => {
   const calls = [];
   const config = await validateInstagramConfig({
-    env: { INSTAGRAM_ACCESS_TOKEN: 'test-token' },
+    env: { INSTAGRAM_ACCESS_TOKEN: 'IGAA-test-token' },
     fetchImpl: async url => {
       calls.push(String(url));
       return jsonResponse({ user_id: '12345', username: 'mr.spanish1229' });
@@ -29,6 +29,37 @@ test('validateInstagramConfig resolves the professional account ID', async () =>
   assert.equal(config.userId, '12345');
   assert.equal(config.username, 'mr.spanish1229');
   assert.match(calls[0], /^https:\/\/graph\.instagram\.com\/v24\.0\/me\?/);
+});
+
+test('validateInstagramConfig selects the expected Unified Login account', async () => {
+  const calls = [];
+  const config = await validateInstagramConfig({
+    env: {
+      INSTAGRAM_ACCESS_TOKEN: 'EAA-test-token',
+      INSTAGRAM_EXPECTED_USERNAME: 'mr.spanish1229',
+    },
+    fetchImpl: async url => {
+      const href = String(url);
+      calls.push(href);
+      if (href.includes('/me/assigned_instagram_accounts')) {
+        return jsonResponse({
+          data: [
+            { id: 'personal-id', username: 'personal.account' },
+            { id: 'content-id', username: 'mr.spanish1229' },
+          ],
+        });
+      }
+      if (href.includes('/content-id?')) {
+        return jsonResponse({ id: 'content-id', username: 'mr.spanish1229' });
+      }
+      throw new Error(`Unexpected URL: ${href}`);
+    },
+  });
+
+  assert.equal(config.host, 'graph.facebook.com');
+  assert.equal(config.userId, 'content-id');
+  assert.equal(config.username, 'mr.spanish1229');
+  assert.match(calls[0], /^https:\/\/graph\.facebook\.com\/v24\.0\/me\/assigned_instagram_accounts\?/);
 });
 
 test('publishCarouselToInstagram creates children, parent, then publishes once', async () => {

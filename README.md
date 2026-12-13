@@ -18,23 +18,30 @@ carousel per day on the same Instagram account, rather than three of each.
 
 Add this repository secret in **Settings > Secrets and variables > Actions**:
 
-- `INSTAGRAM_ACCESS_TOKEN` — a long-lived Instagram API token for the
-  professional account, with `instagram_business_basic` and
-  `instagram_business_content_publish` permissions (Instagram API with
-  Instagram Login).
+- `INSTAGRAM_ACCESS_TOKEN` — an Instagram API token for the professional
+  account. Newer Meta apps use Unified Login, whose system-user token needs
+  `instagram_basic` and `instagram_content_publish`; Instagram Login tokens
+  need `instagram_business_basic` and
+  `instagram_business_content_publish`. When generating a Unified Login
+  token, share the content account (`@mr.spanish1229`), not a personal
+  account, and do not grant an ad account.
 
 Optional:
 
-- `INSTAGRAM_USER_ID` secret — normally resolved automatically from `/me`
-  when using Instagram Login.
-- `INSTAGRAM_GRAPH_HOST` variable — defaults to `graph.instagram.com`; use
-  `graph.facebook.com` only for the Facebook Login route.
+- `INSTAGRAM_USER_ID` secret — professional-account ID override. Normally
+  resolved automatically: Instagram Login from `/me`, Unified/Facebook
+  Login from `/me/assigned_instagram_accounts`, selecting
+  `@mr.spanish1229` and failing safely if it was not shared.
+- `INSTAGRAM_GRAPH_HOST` variable — normally auto-detected from the token
+  (`IGAA` tokens use `graph.instagram.com`; Unified/Facebook Login tokens
+  use `graph.facebook.com`).
 - `INSTAGRAM_GRAPH_VERSION` variable — defaults to `v24.0`.
 
 Until `INSTAGRAM_ACCESS_TOKEN` exists, scheduled Instagram runs skip safely:
-they do not generate a lesson and do not publish anything. Instagram Login
-long-lived tokens last about 60 days, so the secret must be renewed before it
-expires.
+they do not generate a lesson and do not publish anything. The Unified Login
+template shown for this app issues a system-user token that does not expire;
+Instagram Login long-lived tokens last about 60 days and must be renewed
+before expiry.
 
 ### Manual test
 

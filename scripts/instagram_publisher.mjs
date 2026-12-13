@@ -1,18 +1,23 @@
-// Instagram carousel publisher (Instagram API with Instagram Login by default).
+// Instagram carousel publisher.
 //
 // Required secret:
-//   INSTAGRAM_ACCESS_TOKEN  Long-lived token with
-//                           instagram_business_basic +
-//                           instagram_business_content_publish.
+//   INSTAGRAM_ACCESS_TOKEN  Token for the professional account. Supports
+//                           Unified/Facebook Login tokens
+//                           (instagram_basic + instagram_content_publish)
+//                           and Instagram Login tokens
+//                           (instagram_business_basic +
+//                           instagram_business_content_publish).
 // Optional:
-//   INSTAGRAM_USER_ID       Professional-account ID. When omitted and the
-//                           Instagram Login host is used, it is resolved from
-//                           GET /me?fields=user_id,username.
-//   INSTAGRAM_GRAPH_HOST    graph.instagram.com (default, Instagram Login)
-//                           or graph.facebook.com (Facebook Login).
+//   INSTAGRAM_USER_ID       Professional-account ID override. When omitted,
+//                           Instagram Login resolves it from /me and
+//                           Unified/Facebook Login resolves it from
+//                           /me/assigned_instagram_accounts, selecting
+//                           INSTAGRAM_EXPECTED_USERNAME when set.
+//   INSTAGRAM_GRAPH_HOST    graph.facebook.com (Unified/Facebook Login) or
+//                           graph.instagram.com (Instagram Login). When
+//                           omitted, IGAA tokens use graph.instagram.com
+//                           and other tokens use graph.facebook.com.
 //   INSTAGRAM_GRAPH_VERSION Graph API version, e.g. v24.0 (default).
-
-const DEFAULT_HOST = 'graph.instagram.com';
 const DEFAULT_VERSION = 'v24.0';
 const ALLOWED_HOSTS = new Set(['graph.instagram.com', 'graph.facebook.com']);
 
@@ -21,7 +26,10 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 export function getInstagramConfig(env = process.env) {
   const accessToken = String(env.INSTAGRAM_ACCESS_TOKEN || '').trim();
   const userId = String(env.INSTAGRAM_USER_ID || '').trim();
-  const host = String(env.INSTAGRAM_GRAPH_HOST || DEFAULT_HOST).trim().toLowerCase();
+  const host = String(
+    env.INSTAGRAM_GRAPH_HOST ||
+    (accessToken.startsWith('IGAA') ? 'graph.instagram.com' : 'graph.facebook.com')
+  ).trim().toLowerCase();
   const version = String(env.INSTAGRAM_GRAPH_VERSION || DEFAULT_VERSION).trim();
 
   if (!accessToken) {
@@ -36,12 +44,6 @@ export function getInstagramConfig(env = process.env) {
   if (!/^v\d+\.\d+$/.test(version)) {
     throw new Error(`Invalid INSTAGRAM_GRAPH_VERSION: ${version}`);
   }
-  if (host === 'graph.facebook.com' && !userId) {
-    throw new Error(
-      'INSTAGRAM_USER_ID is required when INSTAGRAM_GRAPH_HOST=graph.facebook.com.'
-    );
-  }
-
   return { accessToken, userId, host, version };
 }
 
@@ -127,19 +129,49 @@ export async function validateInstagramConfig({
     return { ...config, userId: resolvedUserId, username };
   }
 
-  // Facebook Login route: validate the configured professional account.
-  const account = await graphRequest(config, config.userId, {
+  // Unified/Facebook Login route: /me is the system/Facebook user, so
+  // resolve the shared professional account unless an ID override is set.
+  const expected = String(env.INSTAGRAM_EXPECTED_USERNAME || '').replace(/^@/, '').trim();
+  let userId = config.userId;
+
+  if (!userId) {
+    const assigned = await graphRequest(config, 'me/assigned_instagram_accounts', {
+      params: { fields: 'id,username' },
+      fetchImpl,
+    });
+    const accounts = Array.isArray(assigned.data) ? assigned.data : [];
+    const selected = expected
+      ? accounts.find(account =>
+          String(account.username || '').toLowerCase() === expected.toLowerCase())
+      : (accounts.length === 1 ? accounts[0] : null);
+
+    if (!selected?.id) {
+      const available = accounts
+        .map(account => `@${account.username || account.id || 'unknown'}`)
+        .join(', ');
+      throw new Error(
+        expected
+          ? `INSTAGRAM_ACCESS_TOKEN does not include @${expected}` +
+            `${available ? ` (assigned: ${available})` : ''}. ` +
+            'Share that Instagram account when generating the token.'
+          : 'INSTAGRAM_ACCESS_TOKEN does not resolve to exactly one assigned ' +
+            'Instagram account. Set INSTAGRAM_USER_ID or INSTAGRAM_EXPECTED_USERNAME.'
+      );
+    }
+    userId = String(selected.id);
+  }
+
+  const account = await graphRequest(config, userId, {
     params: { fields: 'id,username' },
     fetchImpl,
   });
   const username = account.username || '';
-  const expected = String(env.INSTAGRAM_EXPECTED_USERNAME || '').replace(/^@/, '').trim();
   if (expected && username.toLowerCase() !== expected.toLowerCase()) {
     throw new Error(
       `INSTAGRAM_USER_ID belongs to @${username || 'unknown'}, not @${expected}.`
     );
   }
-  return { ...config, username };
+  return { ...config, userId, username };
 }
 
 async function waitForContainer(config, containerId, { fetchImpl, sleepImpl }) {
