@@ -457,8 +457,9 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
         const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
         parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
         parsed.description = cleanSlideText(parsed.description || '');
-        // 8 شرائح: 1 غلاف + 5 شرح + 7 تصويت + 8 إعلان الكتب
-        parsed.slides = [coverSlide, ...innerSlides, buildVotingSlide(parsed), '__PROMO_SLIDE__'];
+        // 7 شرائح: 1 غلاف + 5 شرح + 7 تصويت. شريحة إعلان الكتب موقوفة
+        // بقرار Akai (2026-12-14) حتى يصل الحساب إلى 1000 متابع.
+        parsed.slides = [coverSlide, ...innerSlides, buildVotingSlide(parsed)];
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
         return parsed;
       }
