@@ -174,8 +174,8 @@ export async function validateInstagramConfig({
   return { ...config, userId, username };
 }
 
-async function waitForContainer(config, containerId, { fetchImpl, sleepImpl }) {
-  for (let attempt = 1; attempt <= 24; attempt += 1) {
+async function waitForContainer(config, containerId, { fetchImpl, sleepImpl, maxAttempts = 24 }) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const data = await graphRequest(config, containerId, {
       params: { fields: 'status_code,status' },
       fetchImpl,
@@ -185,7 +185,7 @@ async function waitForContainer(config, containerId, { fetchImpl, sleepImpl }) {
     if (status === 'ERROR' || status === 'EXPIRED') {
       throw new Error(`Instagram media container ${containerId} failed with status ${status}.`);
     }
-    if (attempt < 24) await sleepImpl(5000);
+    if (attempt < maxAttempts) await sleepImpl(5000);
   }
   throw new Error(`Timed out waiting for Instagram media container ${containerId}.`);
 }
@@ -261,6 +261,65 @@ export async function publishCarouselToInstagram({
 
   console.log(
     `Instagram carousel published successfully: ${published.id}` +
+    (permalink ? ` ${permalink}` : '')
+  );
+  return { id: String(published.id), permalink, username: resolved.username || '' };
+}
+
+export async function publishReelToInstagram({
+  videoUrl,
+  caption,
+  config,
+  env = process.env,
+  fetchImpl = fetch,
+  sleepImpl = sleep,
+} = {}) {
+  const parsed = new URL(videoUrl);
+  if (parsed.protocol !== 'https:') {
+    throw new Error(`Instagram video URL must be HTTPS: ${videoUrl}`);
+  }
+  const cleanCaption = String(caption || '').trim().slice(0, 2200);
+  if (!cleanCaption) throw new Error('Instagram caption is empty.');
+  const resolved = config?.userId
+    ? config
+    : await validateInstagramConfig({ env, fetchImpl });
+
+  const container = await graphRequest(resolved, `${resolved.userId}/media`, {
+    method: 'POST',
+    params: {
+      media_type: 'REELS',
+      video_url: videoUrl,
+      caption: cleanCaption,
+      share_to_feed: 'true',
+    },
+    fetchImpl,
+  });
+  if (!container.id) throw new Error('Instagram did not return a reel container ID.');
+  await waitForContainer(resolved, String(container.id), {
+    fetchImpl,
+    sleepImpl,
+    maxAttempts: 60,
+  });
+
+  const published = await graphRequest(resolved, `${resolved.userId}/media_publish`, {
+    method: 'POST',
+    params: { creation_id: String(container.id) },
+    fetchImpl,
+  });
+  if (!published.id) throw new Error('Instagram did not return a published media ID.');
+
+  let permalink = '';
+  try {
+    const media = await graphRequest(resolved, String(published.id), {
+      params: { fields: 'permalink' },
+      fetchImpl,
+    });
+    permalink = media.permalink || '';
+  } catch {
+    // Already published; permalink lookup failure is not fatal.
+  }
+  console.log(
+    `Instagram reel published successfully: ${published.id}` +
     (permalink ? ` ${permalink}` : '')
   );
   return { id: String(published.id), permalink, username: resolved.username || '' };

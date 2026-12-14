@@ -4,6 +4,7 @@ import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import {
   publishCarouselToInstagram,
+  publishReelToInstagram,
   validateInstagramConfig,
 } from './instagram_publisher.mjs';
 
@@ -20,6 +21,8 @@ const IS_INSTAGRAM = TARGET_PLATFORM === 'instagram';
 const DRY_RUN = String(process.env.DRY_RUN || '').toLowerCase() === 'true';
 const PLATFORM_NAME = IS_INSTAGRAM ? 'إنستغرام' : 'تيك توك';
 const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram' : 'slides';
+const INSTAGRAM_FORMAT = String(process.env.INSTAGRAM_FORMAT || 'carousel').toLowerCase();
+const IS_REEL = IS_INSTAGRAM && INSTAGRAM_FORMAT === 'reel';
 const WATERMARK = '@mr.spanish1229';
 const HASHTAGS = IS_INSTAGRAM
   ? '#تعلم_الاسبانية #الاسبانية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #السفر_الى_اسبانيا #learnspanish'
@@ -972,6 +975,27 @@ function buildInstagramCaption(lesson) {
   ].filter((line, index, lines) => line || (index > 0 && lines[index - 1])).join('\n');
 }
 
+function buildReelVideo(outDir, files) {
+  const listPath = path.join(outDir, 'reel-list.txt');
+  const lines = [];
+  for (const f of files) {
+    lines.push(`file '${f}'`);
+    lines.push('duration 3.5');
+  }
+  lines.push(`file '${files[files.length - 1]}'`);
+  fs.writeFileSync(listPath, lines.join('\n'), 'utf8');
+  const videoPath = path.join(outDir, 'reel.mp4');
+  execSync(
+    `ffmpeg -y -f concat -safe 0 -i reel-list.txt ` +
+    `-f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 ` +
+    `-vf "scale=1080:1350,pad=1080:1920:0:285:color=0x0f1f38,format=yuv420p" ` +
+    `-r 30 -c:v libx264 -preset medium -crf 20 -c:a aac -shortest reel.mp4`,
+    { cwd: outDir, stdio: 'inherit' }
+  );
+  fs.rmSync(listPath, { force: true });
+  return videoPath;
+}
+
 async function main() {
   if (!['tiktok', 'instagram'].includes(TARGET_PLATFORM)) {
     throw new Error(`Unsupported TARGET_PLATFORM: ${TARGET_PLATFORM}`);
@@ -1004,16 +1028,25 @@ async function main() {
     return;
   }
 
+  if (IS_REEL) buildReelVideo(outDir, files);
   gitPush([outDir], `Add slides for ${lessonId}`);
 
   const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/${f}`);
   await waitForGitHubPages(imageUrls[0]);
-  if (IS_INSTAGRAM) {
+  if (IS_INSTAGRAM && !IS_REEL) {
     // Instagram fetches every carousel image, so verify the whole set.
     for (const imageUrl of imageUrls.slice(1)) await waitForGitHubPages(imageUrl);
   }
 
-  if (IS_INSTAGRAM) {
+  if (IS_REEL) {
+    const videoUrl = `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/reel.mp4`;
+    await waitForGitHubPages(videoUrl);
+    await publishReelToInstagram({
+      videoUrl,
+      caption: buildInstagramCaption(lesson),
+      config: instagramConfig,
+    });
+  } else if (IS_INSTAGRAM) {
     await publishCarouselToInstagram({
       imageUrls,
       caption: buildInstagramCaption(lesson),
