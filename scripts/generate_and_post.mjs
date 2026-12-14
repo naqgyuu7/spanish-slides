@@ -309,17 +309,16 @@ function pickTopic(usedTopics) {
   return TOPIC_POOL[usedTopics.length % TOPIC_POOL.length];
 }
 
-// تناوب يومي بقرار Akai (2026-12-14): يوم محادثات، يوم قواعد، يوم جمل وكلمات.
+// ترتيب المسودات الثلاث اليومية بقرار Akai (2026-12-14):
+// الأولى قواعد، الثانية جمل أو محادثات، الأخيرة كلمات أو أهم الجمل.
 // الجمهور المستهدف دائماً: المبتدئون.
-const DAY_FORMATS = [
-  'يوم المحادثات: الدرس محادثة يومية قصيرة للمبتدئين، جمل كاملة قابلة للاستعمال فوراً في موقف واحد، مع الترجمة والنطق لكل جملة.',
-  'يوم القواعد: الدرس قاعدة واحدة مبسطة للمبتدئين بشرح قصير وأمثلة قليلة واضحة، دون تعقيد أو استثناءات كثيرة.',
-  'يوم الجمل والكلمات: الدرس جمل وكلمات يومية قصيرة للمبتدئين في موضوع واحد، كل جملة بترجمتها ونطقها.',
+const DRAFT_FORMATS = [
+  'مسودة قواعد: قاعدة واحدة مبسطة للمبتدئين بشرح قصير وأمثلة قليلة واضحة، دون تعقيد أو استثناءات كثيرة.',
+  'مسودة جمل ومحادثات: محادثة يومية قصيرة أو جمل كاملة للمبتدئين في موقف واحد، قابلة للاستعمال فوراً، مع الترجمة والنطق لكل جملة.',
+  'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها.',
 ];
-function todayFormat() {
-  const now = new Date();
-  const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-  return DAY_FORMATS[day % 3];
+function draftFormat(lessonNumber) {
+  return DRAFT_FORMATS[(lessonNumber - 1) % 3];
 }
 
 async function proofreadSlides(slides, title) {
@@ -360,7 +359,7 @@ ${JSON.stringify(slides)}`;
 }
 
 
-async function generateLessonWithGemini(usedTopics, hookStyle) {
+async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
   const assignedTopic = pickTopic(allUsed);
 
@@ -369,7 +368,7 @@ async function generateLessonWithGemini(usedTopics, hookStyle) {
     : 'الجمهور هو متعلمو الإسبانية العرب المبتدئون.';
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 ${audienceInstruction}
-موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع درس اليوم: ${todayFormat()} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
+موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(lessonNumber)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
@@ -1139,7 +1138,7 @@ async function main() {
   const promoConfig = buildPromoConfig();
 
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
-  const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle);
+  const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
