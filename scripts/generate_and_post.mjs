@@ -247,6 +247,44 @@ async function getAvailableGeminiModels() {
   return models.sort((a, b) => score(b) - score(a));
 }
 
+async function proofreadSlides(slides, title) {
+  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية. احذف أي تكرار للكلمة أو النطق أو الترجمة. لا تغيّر البنية ولا التظليل ==...== و~~...~~ ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
+العنوان: ${title}
+الشرائح:
+${JSON.stringify(slides)}`;
+  const models = await getAvailableGeminiModels();
+  for (const modelName of models.slice(0, 4)) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(45000),
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
+          }),
+        }
+      );
+      if (!res.ok) continue;
+      const data = await res.json();
+      const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(raw.replace(/^\u0060{3}(?:json)?\s*|\s*\u0060{3}$/g, '').trim());
+      if (Array.isArray(parsed.slides) && parsed.slides.length === slides.length &&
+          parsed.slides.every(x => typeof x === 'string' && x.trim().length > 20)) {
+        console.log(`Proofread pass completed with ${modelName}`);
+        return parsed.slides.map(cleanSlideText);
+      }
+    } catch (err) {
+      console.warn(`Proofread attempt failed (${modelName}): ${err.message}`);
+    }
+  }
+  console.warn('Proofread pass unavailable; keeping generated slides');
+  return slides;
+}
+
+
 async function generateLessonWithGemini(usedTopics, hookStyle) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
 
@@ -414,6 +452,7 @@ ${allUsed.map((t, i) => `${i + 1}. ${t}`).join('\n')}
           innerSlides = innerSlides.slice(1);
         }
         innerSlides = innerSlides.slice(0, 5);
+        innerSlides = await proofreadSlides(innerSlides, parsed.title || parsed.topic || '');
 
         const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
         parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
