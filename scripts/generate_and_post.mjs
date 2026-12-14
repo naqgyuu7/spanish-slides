@@ -315,14 +315,14 @@ function pickTopic(usedTopics) {
 const DRAFT_FORMATS = [
   'مسودة قواعد: قاعدة واحدة مبسطة للمبتدئين بشرح قصير وأمثلة قليلة واضحة، دون تعقيد أو استثناءات كثيرة.',
   'مسودة جمل ومحادثات: محادثة يومية قصيرة أو جمل كاملة للمبتدئين في موقف واحد، قابلة للاستعمال فوراً، مع الترجمة والنطق لكل جملة.',
-  'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها. في هذه المسودة فقط، ضع بجانب كل كلمة رمزاً تعبيرياً واحداً كبيراً يوضح معناها في سطر مستقل في وسط الشريحة، مثل منزل 🏡 أو سيارة 🚗 أو تفاحة 🍎. لا تضع هذه الرموز في مسودتي القواعد والمحادثات.',
+  'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها. في هذه المسودة فقط، ضع بعد كل كلمة في سطر مستقل علامة صورة حقيقية توضح معناها بهذا الشكل بالضبط: [[IMG:house]] حيث الكلمة داخل العلامة هي اسم الشيء بالإنجليزية (مثل [[IMG:car]] أو [[IMG:apple]]). صورة واحدة لكل كلمة، ولا تستعمل الإيموجي. لا تضع علامات الصور في مسودتي القواعد والمحادثات.',
 ];
 function draftFormat(lessonNumber) {
   return DRAFT_FORMATS[(lessonNumber - 1) % 3];
 }
 
 async function proofreadSlides(slides, title) {
-  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. لا تغيّر البنية ولا التظليل ==...== و~~...~~ ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
+  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. لا تغيّر البنية ولا التظليل ==...== و~~...~~ ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
 العنوان: ${title}
 الشرائح:
 ${JSON.stringify(slides)}`;
@@ -924,6 +924,17 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         if (!isCover) { const sp = document.createElement('div'); sp.className = 'slide-line-spacer'; body.appendChild(sp); }
         return;
       }
+      const imgMatch = tr.match(/^\[\[IMGURL:(.+)\]\]$/);
+      if (imgMatch) {
+        const wrap = document.createElement('div');
+        wrap.style.textAlign = 'center';
+        const im = document.createElement('img');
+        im.src = imgMatch[1];
+        im.style.cssText = 'width:62%;max-height:190px;object-fit:cover;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin:4px auto;';
+        wrap.appendChild(im);
+        body.appendChild(wrap);
+        return;
+      }
       const p = document.createElement('p');
       const isCoverTitle = tr.startsWith('## ');
       const isTitle = !isCoverTitle && tr.startsWith('# ');
@@ -981,6 +992,33 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 </html>`;
 }
 
+// صور حقيقية لمسودة الكلمات فقط: [[IMG:house]] تتحول إلى صورة من Openverse
+// (رخص حرة). إن تعذر جلب صورة تُحذف العلامة ولا يتعطل الدرس.
+async function resolveWordImages(slides) {
+  const out = [];
+  for (const slide of slides) {
+    let text = String(slide);
+    const markers = [...text.matchAll(/\[\[IMG:([^\]]+)\]\]/g)];
+    for (const m of markers) {
+      const query = m[1].trim();
+      let url = '';
+      try {
+        const api = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(query) +
+          '&license=cc0,pdm,by,by-sa&page_size=5&filter_dead=false';
+        const res = await fetch(api, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'OmniscientSlides/1.0' } });
+        if (res.ok) {
+          const data = await res.json();
+          const hit = (data.results || []).find(r => r.url && /\.(jpe?g|png|webp)(\?|$)/i.test(r.url));
+          if (hit) url = hit.url;
+        }
+      } catch (e) { console.warn('Word image fetch failed for', query, e.message); }
+      text = text.replace(m[0], url ? '[[IMGURL:' + url + ']]' : '');
+    }
+    out.push(text);
+  }
+  return out;
+}
+
 async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   const browser = await chromium.launch();
@@ -1001,6 +1039,10 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir)
   const files = [];
   for (let i = 0; i < slides.length; i++) {
     await page.evaluate(async idx => await window.renderSlide(idx), i);
+    await page.evaluate(async () => {
+      await Promise.all([...document.images].map(im => im.complete ? null :
+        new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 8000); })));
+    });
     const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
     await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
     files.push(filename);
@@ -1142,6 +1184,7 @@ async function main() {
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
+  lesson.slides = await resolveWordImages(lesson.slides);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
   if (DRY_RUN) {
