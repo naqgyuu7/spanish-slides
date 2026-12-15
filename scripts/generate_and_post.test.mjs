@@ -96,3 +96,10 @@ test('leaked-marker guard fails closed, valid word-image line passes', () => {
 test('TikTok hashtags are exactly the approved five', () => {
   assert.equal(HASHTAGS, '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸');
 });
+
+import { rankGeminiModels } from './generate_and_post.mjs';
+test('flash models rank before pro for quota fallback', () => {
+  const ranked = rankGeminiModels(['models/gemini-3.1-pro','models/gemini-2.5-flash','models/gemini-2.0-flash','models/gemini-2.5-flash-lite']);
+  assert.equal(ranked[0], 'models/gemini-2.5-flash');
+  assert.equal(ranked[ranked.length-1], 'models/gemini-3.1-pro');
+});
