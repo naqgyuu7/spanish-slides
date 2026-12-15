@@ -13,10 +13,10 @@ on:
           - sentences
           - words
   schedule:
-    # Draft generation 30 min before Saudi-evening publish targets
+    # Draft generation 1 hour before Saudi-evening publish targets
     # 17:17/20:17/22:17 Saudi (UTC+3) = 14:17/17:17/19:17 Morocco (UTC+0).
-    # Cron is UTC: 13:47/16:47/18:47 = grammar/sentences/words.
-    - cron: '47 13,16,18 * * *'
+    # Cron is UTC: 13:17/16:17/18:17 = grammar/sentences/words.
+    - cron: '17 13,16,18 * * *'
 
 permissions:
   contents: write
