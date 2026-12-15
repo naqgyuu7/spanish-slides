@@ -1,6 +1,6 @@
 {
-  "nextNumber": 24,
-  "themeIndex": 5,
+  "nextNumber": 25,
+  "themeIndex": 1,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -24,7 +24,8 @@
     "خطأ شائع عند طلب القهوة في الكافيه: قول Give me أو I want بدل الصيغ المهذبة الطبيعية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في مواقف التعارف واللقاءات في العمل والسفر",
     "التواصل مع سائق التوصيل عند استلام الطلب",
-    "كيف تطلب تغيير غرفتك في الفندق بذكاء"
+    "كيف تطلب تغيير غرفتك في الفندق بذكاء",
+    "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة"
   ],
   "usedWords": [
     "Essential",
@@ -172,6 +173,10 @@
     "Can I switch my room?",
     "The AC isn't working.",
     "This room is too noisy.",
-    "Is there a quieter room?"
+    "Is there a quieter room?",
+    "I want a haircut, please.",
+    "Please, keep it long on top.",
+    "Just a little trim, please.",
+    "Can you use scissors?"
   ]
 }
