@@ -27,18 +27,13 @@ const HASHTAGS = IS_INSTAGRAM
   ? '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish'
   : '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #learnenglish';
 
-// الـ 9 خلفيات المعتمدة نفسها (بالتناوب بين الفاتح والداكن)
-const APPROVED_THEMES = [
-  'easynotes',
-  'dark-grid',
-  'lined-cream',
-  'dark-dots',
-  'dots-gray',
-  'dark-check',
-  'lined-blue',
-  'dark',
-  'paper-warm',
-];
+// TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
+// Instagram keeps the full rotation including dark themes.
+const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm'];
+const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
+const APPROVED_THEMES = IS_INSTAGRAM
+  ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
+  : LIGHT_THEMES;
 
 const FORMAT_STYLES = [
   'موقف حقيقي: عبارات تحتاجها قبل أن تصل إلى مكان محدد، مثل المطار أو الفندق أو المطعم. العنوان يبدأ بالموقف والنتيجة، لا بعدد الكلمات.',

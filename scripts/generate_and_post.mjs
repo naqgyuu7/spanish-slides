@@ -30,18 +30,13 @@ const HASHTAGS = IS_INSTAGRAM
 // التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
 const FONTS = ['Tajawal', 'Cairo'];
 
-// الـ 9 خلفيات المعتمدة (بالتناوب بين الفاتح والداكن)
-const APPROVED_THEMES = [
-  'easynotes',
-  'dark-grid',
-  'lined-cream',
-  'dark-dots',
-  'dots-gray',
-  'dark-check',
-  'lined-blue',
-  'dark',
-  'paper-warm',
-];
+// TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
+// Instagram keeps the full rotation including dark themes.
+const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm'];
+const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
+const APPROVED_THEMES = IS_INSTAGRAM
+  ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
+  : LIGHT_THEMES;
 
 // 10 قوالب هوك عملية ومباشرة (بدون كلمات مبالغة)
 const HOOK_STYLES = [
@@ -1343,6 +1338,7 @@ async function main() {
 }
 
 export {
+  APPROVED_THEMES,
   HASHTAGS,
   assertNoLeakedMarkers,
   buildCoverSlide,

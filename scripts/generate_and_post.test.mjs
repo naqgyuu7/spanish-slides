@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  APPROVED_THEMES,
   HASHTAGS,
   assertNoLeakedMarkers,
   assembleLessonSlides,
@@ -113,4 +114,12 @@ test('instagram final slide is a light text-only books ad', () => {
   assert.match(slide, /الرابط في البايو/);
   assert.doesNotMatch(slide, /COVERURL|COVERIMG|\[\[|https?:\/\/|\$|اشتر|شراء الآن/);
   for (const word of banned) assert.ok(!slide.includes(word), word);
+});
+
+test('TikTok themes exclude black/dark slides', () => {
+  // Default TARGET_PLATFORM in tests is tiktok.
+  assert.ok(APPROVED_THEMES.length >= 4);
+  for (const theme of APPROVED_THEMES) {
+    assert.ok(!theme.startsWith('dark'), `dark theme in TikTok rotation: ${theme}`);
+  }
 });
