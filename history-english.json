@@ -1,6 +1,6 @@
 {
-  "nextNumber": 23,
-  "themeIndex": 4,
+  "nextNumber": 24,
+  "themeIndex": 5,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -23,7 +23,8 @@
     "اختبار فضول لمحادثة تسجيل الدخول في الفندق لتحديد المستوى بين A1 وA2",
     "خطأ شائع عند طلب القهوة في الكافيه: قول Give me أو I want بدل الصيغ المهذبة الطبيعية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في مواقف التعارف واللقاءات في العمل والسفر",
-    "التواصل مع سائق التوصيل عند استلام الطلب"
+    "التواصل مع سائق التوصيل عند استلام الطلب",
+    "كيف تطلب تغيير غرفتك في الفندق بذكاء"
   ],
   "usedWords": [
     "Essential",
@@ -167,6 +168,10 @@
     "I'll be right down.",
     "Please leave it at the door.",
     "I'm coming out now.",
-    "Keep the change."
+    "Keep the change.",
+    "Can I switch my room?",
+    "The AC isn't working.",
+    "This room is too noisy.",
+    "Is there a quieter room?"
   ]
 }
