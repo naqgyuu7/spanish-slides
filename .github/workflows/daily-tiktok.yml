@@ -2,8 +2,21 @@ name: Auto Generate & Send TikTok Spanish Drafts
 
 on:
   workflow_dispatch:
+    inputs:
+      slot:
+        description: 'Draft slot (grammar, sentences, words); empty = derive from time/lesson number'
+        required: false
+        type: choice
+        options:
+          - ''
+          - grammar
+          - sentences
+          - words
   schedule:
-    - cron: '17 8,10,13 * * *'
+    # Draft generation 30 min before Saudi-evening publish targets
+    # 17:17/20:17/22:17 Saudi (UTC+3) = 14:17/17:17/19:17 Morocco (UTC+0).
+    # Cron is UTC: 13:47/16:47/18:47 = grammar/sentences/words.
+    - cron: '47 13,16,18 * * *'
 
 permissions:
   contents: write
@@ -32,4 +45,5 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          LESSON_SLOT: ${{ inputs.slot }}
         run: node scripts/generate_and_post.mjs
