@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { chromium } from 'playwright';
 import {
   publishCarouselToInstagram,
   publishReelToInstagram,
@@ -175,7 +174,10 @@ function buildCoverSlide(coverHook) {
 }
 
 // الشريحة 7: التصويت والتفاعل فقط
-function buildVotingSlide(lesson) {
+// variant: 'legacy' (إنستغرام، كما هو دون تغيير) أو 'tiktok-value'
+// (مسودة قيمة خالصة: خيارات بالكلمات ولا إشارة لأي شريحة ترويجية)
+// أو 'tiktok-promo' (مسودة الكلمات مع الشريحة الترويجية الناعمة بعدها).
+function buildVotingSlide(lesson, variant = 'legacy') {
   const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
   const opt1 = cleanSlideText(
     lesson.nextOption1 || 'التحيات والتعارف: كيف تقول مرحباً وتعرّف بنفسك بالإسبانية'
@@ -184,34 +186,47 @@ function buildVotingSlide(lesson) {
     lesson.nextOption2 || 'الأرقام من 1 إلى 20: كيف تعدّ وتسأل عن السعر بالإسبانية'
   ).replace(/\n+/g, ' ');
 
+  if (variant === 'legacy') {
+    return [
+      `# ==💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟==`,
+      '',
+      `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
+      '',
+      `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⏳`,
+      '',
+      'مستني كومنتاتكم تحت! 👇',
+      '',
+      '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة لترى المرجع الكامل 👈',
+    ].join('\n');
+  }
+  const closing = variant === 'tiktok-promo'
+    ? '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈'
+    : '📌 احفظ الدرس للرجوع إليه لاحقاً، وشاركه مع صديق يتعلم الإسبانية 👈';
   return [
     `# ==💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟==`,
     '',
-    `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
+    `لو أردت أن نتعلم (${opt1})، اكتب ~~(الخيار الأول)~~ ❤️`,
     '',
-    `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⏳`,
+    `ولو أردت أن نتعلم (${opt2})، اكتب ~~(الخيار الثاني)~~ ⏳`,
     '',
     'مستني كومنتاتكم تحت! 👇',
     '',
-    '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة لترى المرجع الكامل 👈',
+    closing,
   ].join('\n');
 }
 
-// الشريحة 8: إعلان ثابت لمكتبة Omniscient في نهاية كل درس إسباني
+// الشريحة الأخيرة في مسودة الكلمات فقط (تجربة Akai 2026-12-15):
+// ترويج ناعم لكتاب واحد بدل إعلان المكتبة الخماسي. مسودتا القواعد
+// والمحادثات قيمة خالصة بلا أي شريحة كتاب أو دعوة شراء.
 function buildPromoConfig() {
-  const book1 = loadBookCoverDataUri('book1'); // أتقن الإسبانية من الصفر!
-  const book2 = loadBookCoverDataUri('book2'); // جميع ملخصات القناة
-  const book3 = loadBookCoverDataUri('book3'); // الإسبانية الآن!
   const book4 = loadBookCoverDataUri('book4'); // الإسبانية من الصفر إلى الطلاقة (الجديد)
-  const book5 = loadBookCoverDataUri('book5'); // سلسلة كتب تعلّم الإسبانية للأطفال
 
   return {
-    headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإسبانية==',
-    // الكتاب الجديد في المقدمة، مع بقية كتب المكتبة حوله.
-    images: [book3, book5, book4, book1, book2].filter(Boolean),
-    body: 'دليل المبتدئين، وسلسلة الأطفال، وكتابي الجديد ==الإسبانية من الصفر إلى الطلاقة== (200 صفحة)، ومرجع A1 إلى C1، وجميع ملخصات القناة — اختر الكتاب الأنسب لمستواك اليوم.',
-    subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
-    cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
+    headline: '==📚 الإسبانية من الصفر إلى الطلاقة==',
+    images: [book4].filter(Boolean),
+    body: 'جمعت هذه الدروس كلها في كتاب واحد: ==الإسبانية من الصفر إلى الطلاقة==، 50 درساً من أول حرف حتى C1، وكل جملة مع الترجمة والنطق بالحروف العربية.',
+    subline: 'نسخة رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
+    cta: 'الرابط في البايو 🔗',
   };
 }
 
@@ -316,8 +331,32 @@ const DRAFT_FORMATS = [
   'مسودة جمل ومحادثات: محادثة يومية قصيرة أو جمل كاملة للمبتدئين في موقف واحد، قابلة للاستعمال فوراً، مع الترجمة والنطق لكل جملة.',
   'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها. في هذه المسودة فقط، ضع بعد كل كلمة في سطر مستقل علامة صورة حقيقية توضح معناها بهذا الشكل بالضبط: [[IMG:house]] حيث الكلمة داخل العلامة هي اسم الشيء بالإنجليزية (مثل [[IMG:car]] أو [[IMG:apple]]). صورة واحدة لكل كلمة، ولا تستعمل الإيموجي. لا تضع علامات الصور في مسودتي القواعد والمحادثات.',
 ];
+function draftSlotIndex(lessonNumber) {
+  return (lessonNumber - 1) % 3;
+}
+// الخانة تُحسم بالوقت/الإدخال لا برقم الدرس وحده، حتى لا ينكسر الترتيب
+// (قواعد 13:47، جمل/محادثات 16:47، كلمات 18:47 UTC؛ المغرب UTC+0
+// والسعودية UTC+3) إذا سقط تشغيل مجدول أو أطلقه مشغّل Cloudflare
+// الاحتياطي بمدخل slot صريح. إنستغرام يبقى على تناوب رقم الدرس كما هو.
+const SLOT_BY_NAME = { grammar: 0, sentences: 1, words: 2 };
+const SLOT_BY_UTC_HOUR = { 13: 0, 16: 1, 18: 2 };
+function resolveDraftSlotIndex(lessonNumber, now = new Date()) {
+  if (IS_INSTAGRAM) return draftSlotIndex(lessonNumber);
+  const named = SLOT_BY_NAME[String(process.env.LESSON_SLOT || '').toLowerCase()];
+  if (named !== undefined) return named;
+  if (process.env.GITHUB_EVENT_NAME === 'schedule') {
+    const byHour = SLOT_BY_UTC_HOUR[now.getUTCHours()];
+    if (byHour !== undefined) return byHour;
+  }
+  return draftSlotIndex(lessonNumber);
+}
 function draftFormat(lessonNumber) {
-  return DRAFT_FORMATS[(lessonNumber - 1) % 3];
+  return DRAFT_FORMATS[resolveDraftSlotIndex(lessonNumber)];
+}
+// تجربة تيك توك الإسباني فقط: الخانة الثالثة (الكلمات) وحدها تحمل
+// الشريحة الترويجية الناعمة، والأوليان قيمة خالصة.
+function isTikTokPromoSlot(lessonNumber) {
+  return !IS_INSTAGRAM && resolveDraftSlotIndex(lessonNumber) === 2;
 }
 
 async function proofreadSlides(slides, title) {
@@ -359,6 +398,20 @@ ${JSON.stringify(slides)}`;
 }
 
 
+function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
+  // شريحة إعلان الكتب موقوفة في إنستغرام (ريلز وكاروسيل) بقرار Akai
+  // (2026-12-14) حتى 1000 متابع، دون أي تغيير في هذا المسار.
+  if (IS_INSTAGRAM) {
+    return [coverSlide, ...innerSlides, buildVotingSlide(parsed)];
+  }
+  // تيك توك الإسباني (تجربة 2026-12-15): القواعد والمحادثات قيمة خالصة
+  // تنتهي بشريحة التصويت، والكلمات وحدها تُختم بالترويج الناعم.
+  if (isTikTokPromoSlot(lessonNumber)) {
+    return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-promo'), '__PROMO_SLIDE__'];
+  }
+  return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value')];
+}
+
 async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
   const assignedTopic = pickTopic(allUsed);
@@ -366,7 +419,13 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1)
   const audienceInstruction = IS_INSTAGRAM
     ? 'الجمهور المستهدف الآن هو المتابعون الخليجيون، خصوصاً السعوديون، الذين يتعلمون الإسبانية للسفر إلى إسبانيا أو من الصفر. اجعل الأمثلة من مواقف السفر والمطار والفندق والمطعم والتسوق في مدريد وبرشلونة كلما أمكن، واستعمل عربية فصيحة سهلة مع لمسات خليجية خفيفة مفهومة للجميع، بدون ادعاء أن الحساب من السعودية. العنوان يجب أن يخاطب موقفاً يهم المسافر الخليجي مباشرة.'
     : 'الجمهور هو متعلمو الإسبانية العرب المبتدئون.';
+  const promoInstruction = IS_INSTAGRAM
+    ? ''
+    : (isTikTokPromoSlot(lessonNumber)
+      ? 'هذه مسودة الكلمات، وستُختم بشريحة ترويجية ناعمة لكتابي جاهزة مسبقاً، فلا تذكر الكتاب أو الشراء في الشرائح أو الوصف.'
+      : 'هذه مسودة قيمة خالصة: ممنوع ذكر أي كتاب أو شراء أو رابط أو ترويج في الشرائح أو الوصف، وركّز على الدرس والحفظ والتعليق فقط.');
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
+${promoInstruction}
 ${audienceInstruction}
 موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(lessonNumber)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
 
@@ -532,11 +591,7 @@ ${audienceInstruction}
         const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
         parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
         parsed.description = cleanSlideText(parsed.description || '');
-        // شريحة إعلان الكتب موقوفة في إنستغرام (ريلز وكاروسيل) بقرار Akai
-        // (2026-12-14) حتى 1000 متابع، وباقية في مسودات تيك توك.
-        parsed.slides = IS_INSTAGRAM
-          ? [coverSlide, ...innerSlides, buildVotingSlide(parsed)]
-          : [coverSlide, ...innerSlides, buildVotingSlide(parsed), '__PROMO_SLIDE__'];
+        parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber);
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
         return parsed;
       }
@@ -792,6 +847,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   const IS_DARK = ${JSON.stringify(isDark)};
   const WATERMARK = ${JSON.stringify(WATERMARK)};
   const PROMO = ${JSON.stringify(promoConfig)};
+  const IS_INSTAGRAM = ${JSON.stringify(IS_INSTAGRAM)};
 
   function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
   function hasArabic(t){ return /[\\u0600-\\u06FF]/.test(t); }
@@ -915,7 +971,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isCover = lines.some(l => l.trim().startsWith('## '));
     const coverImgLine = lines.find(l => /^\[\[COVERURL:.+\]\]$/.test(l.trim()));
     const coverImgUrl = coverImgLine ? coverImgLine.trim().slice(11, -2) : '';
-    const isVoting = idx === SLIDES.length - 2;
+    const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('مستني كومنتاتكم');
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (coverImgUrl ? ' photo-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
     if (coverImgUrl) el.style.backgroundImage = 'linear-gradient(rgba(15,23,42,.18),rgba(15,23,42,.18)),url(' + coverImgUrl + ')';
@@ -1042,6 +1098,7 @@ async function resolveWordImages(slides) {
 
 async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
+  const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 540, height: 675 },
@@ -1199,7 +1256,17 @@ async function main() {
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
   const fontFamily = FONTS[history.nextNumber % FONTS.length];
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
-  const promoConfig = buildPromoConfig();
+  const promoSlot = isTikTokPromoSlot(history.nextNumber);
+  const promoConfig = promoSlot
+    ? buildPromoConfig()
+    : { headline: '', images: [], body: '', subline: '', cta: '' };
+  if (promoSlot) {
+    // تنبيه داخلي في سجل التشغيل فقط، لا يظهر في المنشور: هذه المسودة
+    // محتوى تجاري، وعلى Akai تفعيل إفصاح تيك توك «Your brand» عند نشرها.
+    console.log('PROMO DRAFT (words slot): enable TikTok commercial-content disclosure "Your brand" when publishing this draft.');
+  } else if (!IS_INSTAGRAM) {
+    console.log('Value-only TikTok draft: no book slide, no purchase CTA.');
+  }
 
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber);
@@ -1207,7 +1274,7 @@ async function main() {
   const outDir = path.join(OUTPUT_ROOT, lessonId);
   {
     const banned = ['السحرية','الذهبية','الخارقة','المذهلة','بلا منازع','Diálogo real'];
-    const all = [lesson.title || '', ...lesson.slides].join('\n');
+    const all = [lesson.title || '', lesson.description || '', ...lesson.slides, promoConfig.headline, promoConfig.body, promoConfig.subline, promoConfig.cta].join('\n');
     const hit = banned.find(w => all.includes(w));
     if (hit) throw new Error('Banned hype word found before sending: ' + hit);
   }
@@ -1256,7 +1323,22 @@ async function main() {
   gitPush([HISTORY_PATH], `Mark ${lessonId} as sent`);
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+export {
+  HASHTAGS,
+  assembleLessonSlides,
+  buildPromoConfig,
+  buildRenderHtml,
+  buildVotingSlide,
+  draftSlotIndex,
+  isTikTokPromoSlot,
+  resolveDraftSlotIndex,
+};
+
+const isDirectRun = process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isDirectRun) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
