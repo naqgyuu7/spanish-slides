@@ -62,6 +62,8 @@ jobs:
           npm install playwright
           npx playwright install chromium
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Generate Spanish lesson, render slides & publish Instagram carousel
         if: steps.instagram-secret.outputs.skip != 'true'
         env:
