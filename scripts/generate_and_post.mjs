@@ -410,7 +410,7 @@ ${audienceInstruction}
 
 1) العنصر 1 في slides (الشريحة 2 - المقدمة والخريطة):
 # ~~[عنوان الدرس بالعربية مع الكلمات الإسبانية بدون أقواس وبدون Nivel A1]:~~
-[مقدمة من سطرين تشرح الفكرة بأسلوب مباشر مثل: في الإسبانية، الاثنتان تدلّان على... لكن لكل واحدة مكانها الدقيق في الجملة. افهم القاعدة الذهبية ولن تخطئ بينهما مجدداً!]
+[مقدمة من سطرين تشرح الفكرة بأسلوب مباشر مثل: في الإسبانية، الاثنتان تدلّان على... لكن لكل واحدة مكانها الدقيق في الجملة. افهم الفرق بينهما ولن تخطئ مجدداً.]
 
 ==🔑 أولاً: القاعدة ببساطة:==
 كلمة ~~[الكلمة/الأداة 1]~~ ([النطق] – معناها: [المعنى]):
@@ -1184,6 +1184,12 @@ async function main() {
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
+  {
+    const banned = ['السحرية','الذهبية','الخارقة','المذهلة','بلا منازع','Diálogo real'];
+    const all = [lesson.title || '', ...lesson.slides].join('\n');
+    const hit = banned.find(w => all.includes(w));
+    if (hit) throw new Error('Banned hype word found before sending: ' + hit);
+  }
   lesson.slides = await resolveWordImages(lesson.slides);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
