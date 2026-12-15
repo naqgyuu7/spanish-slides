@@ -229,6 +229,25 @@ function buildPromoConfig() {
   };
 }
 
+
+// Pure ranking, exported for tests: Flash (high quota) before Pro,
+// newer versions first within a tier, lite/preview last.
+function rankGeminiModels(models) {
+  const score = (name) => {
+    let s = 0;
+    const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/i);
+    if (verMatch) {
+      s += parseInt(verMatch[1], 10) * 1000 + parseInt(verMatch[2] || '0', 10) * 100;
+    }
+    if (/flash/i.test(name)) s += 100000;
+    if (/lite/i.test(name)) s -= 5000;
+    if (/preview|exp/i.test(name)) s -= 5;
+    if (/-\d{3}$|-\d{2}-\d{4}$/.test(name)) s -= 2;
+    return s;
+  };
+  return [...models].sort((a, b) => score(b) - score(a));
+}
+
 async function getAvailableGeminiModels() {
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${GEMINI_API_KEY}`,
@@ -244,20 +263,12 @@ async function getAvailableGeminiModels() {
     )
     .map(m => m.name);
 
-  const score = (name) => {
-    let s = 0;
-    const verMatch = name.match(/gemini-(\d+)(?:\.(\d+))?/i);
-    if (verMatch) {
-      s += parseInt(verMatch[1], 10) * 1000 + parseInt(verMatch[2] || '0', 10) * 100;
-    }
-    if (/flash/i.test(name)) s += 50;
-    if (/lite/i.test(name)) s -= 10;
-    if (/preview|exp/i.test(name)) s -= 5;
-    if (/-\d{3}$|-\d{2}-\d{4}$/.test(name)) s -= 2;
-    return s;
-  };
-
-  return models.sort((a, b) => score(b) - score(a));
+  // Flash models first: far higher free-tier quota than Pro. Run #55
+  // (2026-12-15) died because Pro models exhausted quota (retry ~18h)
+  // and proofread only tried the top Pro models. Pro stays as fallback.
+  const fallbacks = ['models/gemini-2.5-flash', 'models/gemini-2.0-flash'];
+  for (const f of fallbacks) if (!models.includes(f)) models.push(f);
+  return rankGeminiModels(models);
 }
 
 const TOPIC_POOL = [
@@ -364,7 +375,7 @@ async function proofreadSlides(slides, title) {
 الشرائح:
 ${JSON.stringify(slides)}`;
   const models = await getAvailableGeminiModels();
-  for (const modelName of models.slice(0, 4)) {
+  for (const modelName of models.slice(0, 10)) {
     try {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/${modelName}:generateContent?key=${GEMINI_API_KEY}`,
@@ -378,7 +389,7 @@ ${JSON.stringify(slides)}`;
           }),
         }
       );
-      if (!res.ok) continue;
+      if (!res.ok) { console.warn(`Proofread model ${modelName} -> ${res.status} (quota/error), trying next model`); continue; }
       const data = await res.json();
       const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = JSON.parse(raw.replace(/^\u0060{3}(?:json)?\s*|\s*\u0060{3}$/g, '').trim());
@@ -570,7 +581,7 @@ ${audienceInstruction}
 
       if (!res.ok) {
         lastError = `${modelName} -> ${res.status}: ${await res.text()}`;
-        console.warn(`Skipping ${lastError}`);
+        console.warn(res.status === 429 ? `Quota exhausted on ${modelName}; falling back to next model` : `Skipping ${lastError}`);
         continue;
       }
 
@@ -1329,6 +1340,7 @@ export {
   draftSlotIndex,
   isTikTokPromoSlot,
   resolveDraftSlotIndex,
+  rankGeminiModels,
 };
 
 const isDirectRun = process.argv[1] &&
