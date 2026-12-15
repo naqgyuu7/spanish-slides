@@ -164,7 +164,6 @@ function buildCoverSlide(coverHook) {
     String(coverHook || '').replace(/==|~~|\+\+|^\s*#+\s*/g, '').replace(/\n+/g, ' ').trim()
   );
   return [
-    '[[COVERIMG]]',
     '## ==تعلم اللغة الإسبانية 🇪🇸==',
     '',
     `# ${cleanHook}`,
@@ -674,13 +673,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
   .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; white-space: nowrap; }
   .slide-line-spacer { height: 0.48em; }
-  .photo-cover-mode { background-size: cover !important; background-position: center !important; color: #111827 !important; }
-  .photo-cover-mode .slide-body-content { margin: auto 0; }
-  .photo-cover-mode .slide-line-cover, .photo-cover-mode .slide-line-title, .photo-cover-mode .slide-body-content p {
-    background: rgba(255,255,255,.96); border-radius: 16px; padding: 10px 18px;
-    box-shadow: 0 4px 16px rgba(0,0,0,.18); max-width: 92%;
-  }
-  .photo-cover-mode .slide-footer { color:#fff; text-shadow:0 1px 6px rgba(0,0,0,.7); opacity:.95; }
   .slide-footer {
     display: flex;
     align-items: center;
@@ -969,12 +961,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const rawText = String(SLIDES[idx] || '').replace(/\\\\r\\\\n|\\\\n/g, '\\n').replace(/\\r\\n?/g, '\\n');
     const lines = rawText.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
-    const coverImgLine = lines.find(l => /^\[\[COVERURL:.+\]\]$/.test(l.trim()));
-    const coverImgUrl = coverImgLine ? coverImgLine.trim().slice(11, -2) : '';
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('مستني كومنتاتكم');
     const el = document.createElement('div');
-    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (coverImgUrl ? ' photo-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
-    if (coverImgUrl) el.style.backgroundImage = 'linear-gradient(rgba(15,23,42,.18),rgba(15,23,42,.18)),url(' + coverImgUrl + ')';
+    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
 
     let currentSize = isCover ? 23 : 22.5;
     el.style.fontSize = currentSize + 'px';
@@ -989,8 +978,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         if (!isCover) { const sp = document.createElement('div'); sp.className = 'slide-line-spacer'; body.appendChild(sp); }
         return;
       }
-      if (/^\[\[COVERURL:.+\]\]$/.test(tr)) return;
-      const imgMatch = tr.match(/^\[\[IMGURL:(.+)\]\]$/);
+      const imgMatch = tr.match(/^\\[\\[IMGURL:(.+)\\]\\]$/);
       if (imgMatch) {
         const wrap = document.createElement('div');
         wrap.style.textAlign = 'center';
@@ -1060,21 +1048,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 
 // صور حقيقية لمسودة الكلمات فقط: [[IMG:house]] تتحول إلى صورة من Openverse
 // (رخص حرة). إن تعذر جلب صورة تُحذف العلامة ولا يتعطل الدرس.
-const COVER_QUERIES = ['study desk laptop notebook','library books reading','coffee notebook study','desk window books sunset','language learning notebook','study table books coffee'];
+// لا صور غلاف إطلاقاً بقرار Akai (2026-12-15): الشريحة الأولى نصية كما كانت.
 async function resolveWordImages(slides) {
   const out = [];
   for (const slide of slides) {
     let text = String(slide);
-    if (text.includes('[[COVERIMG]]')) {
-      const q = COVER_QUERIES[Math.floor(Math.random()*COVER_QUERIES.length)];
-      let url = '';
-      try {
-        const api = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(q) + '&license=cc0,pdm,by,by-sa&page_size=20&filter_dead=false';
-        const res = await fetch(api, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'OmniscientSlides/1.0' } });
-        if (res.ok) { const data = await res.json(); const hits=(data.results||[]).filter(r=>r.url&&/\.(jpe?g|png|webp)(\?|$)/i.test(r.url)&&(r.height||0)>=(r.width||0)*0.8); const hit=hits[Math.floor(Math.random()*hits.length)]; if(hit) url=hit.url; }
-      } catch(e){ console.warn('Cover image fetch failed', e.message); }
-      text = text.replace('[[COVERIMG]]', url ? '[[COVERURL:'+url+']]' : '');
-    }
     const markers = [...text.matchAll(/\[\[IMG:([^\]]+)\]\]/g)];
     for (const m of markers) {
       const query = m[1].trim();
@@ -1094,6 +1072,22 @@ async function resolveWordImages(slides) {
     out.push(text);
   }
   return out;
+}
+
+
+// حارس fail-closed (2026-12-15): أي علامة داخلية أو رابط خام تسرب إلى نص
+// شريحة يوقف التشغيل قبل الإرسال، بدل أن يصل مشوّهاً إلى مسودة Akai.
+// الاستثناء الوحيد سطر صورة الكلمات الصالح [[IMGURL:https://...]] وحده.
+function assertNoLeakedMarkers(texts) {
+  for (const text of texts) {
+    for (const line of String(text || '').split('\n')) {
+      const tr = line.trim();
+      if (/^\[\[IMGURL:https?:\/\/[^\]]+\]\]$/.test(tr)) continue;
+      if (/COVERURL|COVERIMG|\[\[|https?:\/\//.test(tr)) {
+        throw new Error('Leaked internal marker or raw URL in slide text; aborting before sending: ' + tr.slice(0, 120));
+      }
+    }
+  }
 }
 
 async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir) {
@@ -1279,6 +1273,7 @@ async function main() {
     if (hit) throw new Error('Banned hype word found before sending: ' + hit);
   }
   lesson.slides = await resolveWordImages(lesson.slides);
+  assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
   if (DRY_RUN) {
@@ -1325,6 +1320,8 @@ async function main() {
 
 export {
   HASHTAGS,
+  assertNoLeakedMarkers,
+  buildCoverSlide,
   assembleLessonSlides,
   buildPromoConfig,
   buildRenderHtml,

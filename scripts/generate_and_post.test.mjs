@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   HASHTAGS,
+  assertNoLeakedMarkers,
   assembleLessonSlides,
+  buildCoverSlide,
   buildPromoConfig,
   buildRenderHtml,
   draftSlotIndex,
@@ -73,4 +75,24 @@ test('slot resolves from explicit input and scheduled UTC hour', () => {
   assert.equal(resolveDraftSlotIndex(99, new Date('2026-12-15T16:47:00Z')), 1);
   assert.equal(resolveDraftSlotIndex(99, new Date('2026-12-15T18:47:00Z')), 2);
   delete process.env.GITHUB_EVENT_NAME;
+});
+
+test('cover slide is the previous text design: no photo, no marker', () => {
+  const cover = buildCoverSlide('أهم أدوات التعريف (El و La و Los و Las) لتبدأ التحدث بالإسبانية بشكل صحيح');
+  assert.doesNotMatch(cover, /COVERIMG|COVERURL|\[\[|https?:\/\//);
+  assert.match(cover, /## ==تعلم اللغة الإسبانية/);
+  assert.match(cover, /اسحب لليسار لتفهم القاعدة في دقيقة/);
+  const html = buildRenderHtml([cover], 'dots-gray', 'Tajawal', {});
+  assert.doesNotMatch(html, /photo-cover-mode|COVERURL|COVERIMG/);
+});
+
+test('leaked-marker guard fails closed, valid word-image line passes', () => {
+  assert.throws(() => assertNoLeakedMarkers(['[[COVERURL:https://cdn.stocksnap.io/x.jpg]]']));
+  assert.throws(() => assertNoLeakedMarkers(['نص [[IMG:house]]']));
+  assert.throws(() => assertNoLeakedMarkers(['رابط https://example.com في النص']));
+  assert.doesNotThrow(() => assertNoLeakedMarkers(['[[IMGURL:https://example.com/house.jpg]]', 'شريحة نظيفة']));
+});
+
+test('TikTok hashtags are exactly the approved five', () => {
+  assert.equal(HASHTAGS, '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸');
 });
