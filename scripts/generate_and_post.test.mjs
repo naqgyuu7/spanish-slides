@@ -29,14 +29,15 @@ test('slot order is grammar, conversations, words', () => {
   assert.equal(isTikTokPromoSlot(54), true);
 });
 
-test('grammar and conversation drafts are value-only, ending in word-option voting', () => {
+test('grammar and conversation drafts are value-only, ending in Sí/No voting', () => {
   for (const n of [52, 53]) {
     const slides = assembleLessonSlides(lesson, 'cover', inner, n);
     assert.equal(slides.length, 7);
     assert.ok(!slides.includes('__PROMO_SLIDE__'));
     const last = slides[slides.length - 1];
-    assert.match(last, /الخيار الأول/);
-    assert.match(last, /الخيار الثاني/);
+    assert.match(last, /\(Sí\)/);
+    assert.match(last, /\(No\)/);
+    assert.doesNotMatch(last, /الخيار الأول|الخيار الثاني/);
     assert.doesNotMatch(last, /كتاب|البايو|شراء|المرجع الكامل/);
   }
 });
@@ -46,7 +47,8 @@ test('words draft ends with exactly one soft single-book promo slide', () => {
   assert.equal(slides.length, 8);
   assert.equal(slides.filter(s => s === '__PROMO_SLIDE__').length, 1);
   assert.equal(slides[slides.length - 1], '__PROMO_SLIDE__');
-  assert.match(slides[slides.length - 2], /الخيار الأول/);
+  assert.match(slides[slides.length - 2], /\(Sí\)/);
+  assert.match(slides[slides.length - 2], /\(No\)/);
 
   const promo = buildPromoConfig();
   assert.equal(promo.images.length, 1);
