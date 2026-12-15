@@ -226,7 +226,7 @@ async function getAvailableGeminiModels() {
     .filter(m =>
       m.supportedGenerationMethods?.includes('generateContent') &&
       /^models\/gemini-/i.test(m.name) &&
-      !/(embedding|imagen|veo|tts|audio|image|live|robotics|computer-use|gemma|learnlm|aqa)/i.test(m.name)
+      !/(embedding|imagen|veo|tts|audio|image|live|robotics|computer-use|gemma|learnlm|aqa|transcribe|translate|nano|banana)/i.test(m.name)
     )
     .map(m => m.name);
 
