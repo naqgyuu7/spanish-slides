@@ -5,6 +5,7 @@ import {
   assertNoLeakedMarkers,
   assembleLessonSlides,
   buildCoverSlide,
+  buildInstagramBooksSlide,
   buildPromoConfig,
   buildRenderHtml,
   draftSlotIndex,
@@ -102,4 +103,12 @@ test('flash models rank before pro for quota fallback', () => {
   const ranked = rankGeminiModels(['models/gemini-3.1-pro','models/gemini-2.5-flash','models/gemini-2.0-flash','models/gemini-2.5-flash-lite']);
   assert.equal(ranked[0], 'models/gemini-2.5-flash');
   assert.equal(ranked[ranked.length-1], 'models/gemini-3.1-pro');
+});
+
+test('instagram final slide is a light text-only books ad', () => {
+  const slide = buildInstagramBooksSlide();
+  assert.match(slide, /كتبي لتعلم الإسبانية/);
+  assert.match(slide, /الرابط في البايو/);
+  assert.doesNotMatch(slide, /COVERURL|COVERIMG|\[\[|https?:\/\/|\$|اشتر|شراء الآن/);
+  for (const word of banned) assert.ok(!slide.includes(word), word);
 });

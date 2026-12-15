@@ -145,7 +145,7 @@ function buildClosingSlide(lesson) {
     `~~الخيار الأول:~~ ${opt1}`,
     `~~الخيار الثاني:~~ ${opt2}`,
     '',
-    '📌 اسحب للشريحة الأخيرة لترى سلسلة الإنجليزية الكاملة 👈',
+    IS_INSTAGRAM ? '📌 اسحب للشريحة الأخيرة 👈' : '📌 اسحب للشريحة الأخيرة لترى سلسلة الإنجليزية الكاملة 👈',
   ].join('\n');
 }
 
@@ -155,7 +155,20 @@ function loadEnglishSeriesDataUri() {
   return `data:image/jpeg;base64,${fs.readFileSync(fullPath).toString('base64')}`;
 }
 
-// الشريحة الأخيرة: إعلان ثابت لسلسلة الإنجليزية، بنفس أسلوب إعلان Mr Spanish
+
+// شريحة إنستغرام الأخيرة (قرار Akai 2026-12-15): إعلان خفيف للكتب
+// نصيًا بنفس تصميم الشرائح، بلا صورة وبلا سعر وبلا دعوة شراء.
+function buildInstagramBooksSlide() {
+  return [
+    '# ==📚 كتبي لتعلم الإنجليزية==',
+    '',
+    'كتب الإنجليزية من A1 إلى C2 مجموعة في مكان واحد، للتعلم خطوة بخطوة والمراجعة في أي وقت.',
+    '',
+    '~~الرابط في البايو 🔗~~',
+  ].join('\n');
+}
+
+// الشريحة الأخيرة في تيك توك: إعلان ثابت لسلسلة الإنجليزية، بنفس أسلوب إعلان Mr Spanish
 function buildPromoConfig() {
   return {
     headline: '==📚 مكتبة omniscient الكاملة لتعلّم الإنجليزية==',
@@ -164,6 +177,18 @@ function buildPromoConfig() {
     subline: 'نسخ رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇬🇧',
     cta: 'اكتشف كل الكتب عبر الرابط في البايو 🔗✅',
   };
+}
+
+
+function assertNoLeakedMarkers(texts) {
+  for (const text of texts) {
+    for (const line of String(text || '').split('\n')) {
+      const tr = line.trim();
+      if (/COVERURL|COVERIMG|\[\[|https?:\/\//.test(tr)) {
+        throw new Error('Leaked marker/URL in slide text; aborting before sending: ' + tr.slice(0, 80));
+      }
+    }
+  }
 }
 
 async function getAvailableGeminiModels() {
@@ -280,7 +305,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
           buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic),
           ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
           buildClosingSlide(parsed),
-          '__PROMO_SLIDE__',
+          IS_INSTAGRAM ? buildInstagramBooksSlide() : '__PROMO_SLIDE__',
         ];
         console.log(`English lesson generated successfully with ${modelName} (${slides.length} slides)`);
         return {
@@ -559,7 +584,7 @@ function buildInstagramCaption(lesson) {
     lesson.description,
     '',
     '📌 احفظ المنشور للمراجعة، واكتب إجابتك في التعليقات.',
-    '📘 كتبي ومكتبة Omniscient كاملة في الرابط بالبايو.',
+    '📚 كتبي لتعلم الإنجليزية، الرابط في البايو.',
     '',
     HASHTAGS,
   ].filter((line, index, lines) => line || (index > 0 && lines[index - 1])).join('\n');
@@ -587,6 +612,7 @@ async function main() {
   const lesson = await generateEnglishLessonWithGemini(history.usedTopics, history.usedWords, hookStyle);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
+  assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
   const files = await renderSlidesToJpg(lesson.slides, theme, buildPromoConfig(), outDir);
 
   if (DRY_RUN) {

@@ -195,7 +195,7 @@ function buildVotingSlide(lesson, variant = 'legacy') {
       '',
       'مستني كومنتاتكم تحت! 👇',
       '',
-      '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة لترى المرجع الكامل 👈',
+      '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈',
     ].join('\n');
   }
   const closing = variant === 'tiktok-promo'
@@ -211,6 +211,19 @@ function buildVotingSlide(lesson, variant = 'legacy') {
     'مستني كومنتاتكم تحت! 👇',
     '',
     closing,
+  ].join('\n');
+}
+
+
+// شريحة إنستغرام الأخيرة (قرار Akai 2026-12-15): إعلان خفيف للكتب
+// نصيًا بنفس تصميم الشرائح، بلا صورة غلاف وبلا سعر وبلا دعوة شراء.
+function buildInstagramBooksSlide() {
+  return [
+    '# ==📚 كتبي لتعلم الإسبانية==',
+    '',
+    'كتب الإسبانية للمبتدئين مجموعة في مكان واحد، للتعلم خطوة بخطوة والمراجعة في أي وقت.',
+    '',
+    '~~الرابط في البايو 🔗~~',
   ].join('\n');
 }
 
@@ -409,10 +422,10 @@ ${JSON.stringify(slides)}`;
 
 
 function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
-  // شريحة إعلان الكتب موقوفة في إنستغرام (ريلز وكاروسيل) بقرار Akai
-  // (2026-12-14) حتى 1000 متابع، دون أي تغيير في هذا المسار.
+  // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
+  // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
   if (IS_INSTAGRAM) {
-    return [coverSlide, ...innerSlides, buildVotingSlide(parsed)];
+    return [coverSlide, ...innerSlides, buildVotingSlide(parsed), buildInstagramBooksSlide()];
   }
   // تيك توك الإسباني (تجربة 2026-12-15): القواعد والمحادثات قيمة خالصة
   // تنتهي بشريحة التصويت، والكلمات وحدها تُختم بالترويج الناعم.
@@ -1216,7 +1229,7 @@ function buildInstagramCaption(lesson) {
     '',
     '📌 احفظ المنشور قبل سفرك إلى إسبانيا، وشاركه مع صديقك المسافر.',
     '🇸🇦 تابع @mr.spanish1229 لدرس إسباني قصير كل يوم للمبتدئين والمسافرين الخليجيين.',
-    '📘 كتبي ومكتبة Omniscient كاملة في الرابط بالبايو.',
+    '📚 كتبي لتعلم الإسبانية، الرابط في البايو.',
     '',
     HASHTAGS,
   ].filter((line, index, lines) => line || (index > 0 && lines[index - 1])).join('\n');
@@ -1337,6 +1350,7 @@ export {
   buildPromoConfig,
   buildRenderHtml,
   buildVotingSlide,
+  buildInstagramBooksSlide,
   draftSlotIndex,
   isTikTokPromoSlot,
   resolveDraftSlotIndex,
