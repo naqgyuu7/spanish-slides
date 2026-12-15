@@ -5,6 +5,7 @@ import {
   HASHTAGS,
   assertNoLeakedMarkers,
   assembleLessonSlides,
+  BIO_BOOK_LINE,
   buildCoverSlide,
   buildInstagramBooksSlide,
   buildPromoConfig,
@@ -30,7 +31,7 @@ test('slot order is grammar, conversations, words', () => {
   assert.equal(isTikTokPromoSlot(54), true);
 });
 
-test('grammar and conversation drafts are value-only, ending in Sí/No voting', () => {
+test('grammar and conversation drafts end in Sí/No voting with one light bio-book line', () => {
   for (const n of [52, 53]) {
     const slides = assembleLessonSlides(lesson, 'cover', inner, n);
     assert.equal(slides.length, 7);
@@ -39,7 +40,9 @@ test('grammar and conversation drafts are value-only, ending in Sí/No voting', 
     assert.match(last, /\(Sí\)/);
     assert.match(last, /\(No\)/);
     assert.doesNotMatch(last, /الخيار الأول|الخيار الثاني/);
-    assert.doesNotMatch(last, /كتاب|البايو|شراء|المرجع الكامل/);
+    assert.ok(last.includes(BIO_BOOK_LINE));
+    assert.equal(last.split(BIO_BOOK_LINE).length - 1, 1);
+    assert.doesNotMatch(last, /شراء|اشتر|\$/);
   }
 });
 
@@ -50,6 +53,7 @@ test('words draft ends with exactly one soft single-book promo slide', () => {
   assert.equal(slides[slides.length - 1], '__PROMO_SLIDE__');
   assert.match(slides[slides.length - 2], /\(Sí\)/);
   assert.match(slides[slides.length - 2], /\(No\)/);
+  assert.ok(!slides[slides.length - 2].includes(BIO_BOOK_LINE));
 
   const promo = buildPromoConfig();
   assert.equal(promo.images.length, 1);
@@ -110,7 +114,7 @@ test('flash models rank before pro for quota fallback', () => {
 
 test('instagram final slide is a light text-only books ad', () => {
   const slide = buildInstagramBooksSlide();
-  assert.match(slide, /كتبي لتعلم الإسبانية/);
+  assert.match(slide, /الإسبانية من الصفر إلى الطلاقة/);
   assert.match(slide, /الرابط في البايو/);
   assert.doesNotMatch(slide, /COVERURL|COVERIMG|\[\[|https?:\/\/|\$|اشتر|شراء الآن/);
   for (const word of banned) assert.ok(!slide.includes(word), word);
