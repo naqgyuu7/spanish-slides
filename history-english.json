@@ -1,6 +1,6 @@
 {
-  "nextNumber": 27,
-  "themeIndex": 3,
+  "nextNumber": 28,
+  "themeIndex": 4,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -27,7 +27,8 @@
     "كيف تطلب تغيير غرفتك في الفندق بذكاء",
     "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة",
     "محادثة تأجير سيارة في السفر",
-    "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية"
+    "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية",
+    "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة"
   ],
   "usedWords": [
     "Essential",
@@ -187,6 +188,10 @@
     "Can I try this on?",
     "Where are the fitting rooms?",
     "Do you have a smaller size?",
-    "I'll take this one."
+    "I'll take this one.",
+    "I'm late for my flight.",
+    "I missed my flight.",
+    "I forgot my bag.",
+    "I lost my bag."
   ]
 }
