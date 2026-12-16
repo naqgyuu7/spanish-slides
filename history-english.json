@@ -1,6 +1,6 @@
 {
-  "nextNumber": 25,
-  "themeIndex": 1,
+  "nextNumber": 26,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -25,7 +25,8 @@
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في مواقف التعارف واللقاءات في العمل والسفر",
     "التواصل مع سائق التوصيل عند استلام الطلب",
     "كيف تطلب تغيير غرفتك في الفندق بذكاء",
-    "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة"
+    "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة",
+    "محادثة تأجير سيارة في السفر"
   ],
   "usedWords": [
     "Essential",
@@ -177,6 +178,10 @@
     "I want a haircut, please.",
     "Please, keep it long on top.",
     "Just a little trim, please.",
-    "Can you use scissors?"
+    "Can you use scissors?",
+    "I'm here to pick up my car.",
+    "Does it include full insurance?",
+    "Is the car automatic?",
+    "Where do I return the car?"
   ]
 }
