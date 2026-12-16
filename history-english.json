@@ -1,6 +1,6 @@
 {
-  "nextNumber": 26,
-  "themeIndex": 2,
+  "nextNumber": 27,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -26,7 +26,8 @@
     "التواصل مع سائق التوصيل عند استلام الطلب",
     "كيف تطلب تغيير غرفتك في الفندق بذكاء",
     "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة",
-    "محادثة تأجير سيارة في السفر"
+    "محادثة تأجير سيارة في السفر",
+    "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية"
   ],
   "usedWords": [
     "Essential",
@@ -182,6 +183,10 @@
     "I'm here to pick up my car.",
     "Does it include full insurance?",
     "Is the car automatic?",
-    "Where do I return the car?"
+    "Where do I return the car?",
+    "Can I try this on?",
+    "Where are the fitting rooms?",
+    "Do you have a smaller size?",
+    "I'll take this one."
   ]
 }
