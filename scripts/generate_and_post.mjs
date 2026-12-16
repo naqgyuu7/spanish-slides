@@ -23,9 +23,7 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram' : 'slides';
 const INSTAGRAM_FORMAT = String(process.env.INSTAGRAM_FORMAT || 'carousel').toLowerCase();
 const IS_REEL = IS_INSTAGRAM && INSTAGRAM_FORMAT === 'reel';
 const WATERMARK = '@mr.spanish1229';
-const HASHTAGS = IS_INSTAGRAM
-  ? '#تعلم_الاسبانية #الاسبانية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #السفر_الى_اسبانيا #learnspanish'
-  : '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
+const HASHTAGS = '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
 
 // التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
 const FONTS = ['Tajawal', 'Cairo'];
@@ -443,7 +441,7 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1)
   const assignedTopic = pickTopic(allUsed);
 
   const audienceInstruction = IS_INSTAGRAM
-    ? 'الجمهور المستهدف الآن هو المتابعون الخليجيون، خصوصاً السعوديون، الذين يتعلمون الإسبانية للسفر إلى إسبانيا أو من الصفر. اجعل الأمثلة من مواقف السفر والمطار والفندق والمطعم والتسوق في مدريد وبرشلونة كلما أمكن، واستعمل عربية فصيحة سهلة مع لمسات خليجية خفيفة مفهومة للجميع، بدون ادعاء أن الحساب من السعودية. العنوان يجب أن يخاطب موقفاً يهم المسافر الخليجي مباشرة.'
+    ? 'الجمهور المستهدف هو متعلمو الإسبانية العرب المبتدئون، للسفر إلى إسبانيا أو من الصفر. اجعل الأمثلة من مواقف السفر والمطار والفندق والمطعم والتسوق في مدريد وبرشلونة كلما أمكن، واستعمل عربية فصيحة سهلة مفهومة للجميع. العنوان يجب أن يخاطب موقفاً يهم المسافر مباشرة.'
     : 'الجمهور هو متعلمو الإسبانية العرب المبتدئون.';
   const promoInstruction = IS_INSTAGRAM
     ? ''
@@ -1231,7 +1229,7 @@ function buildInstagramCaption(lesson) {
     lesson.description,
     '',
     '📌 احفظ المنشور قبل سفرك إلى إسبانيا، وشاركه مع صديقك المسافر.',
-    '🇸🇦 تابع @mr.spanish1229 لدرس إسباني قصير كل يوم للمبتدئين والمسافرين الخليجيين.',
+    'تابع @mr.spanish1229 لدرس إسباني قصير كل يوم للمبتدئين والمسافرين.',
     '📚 الكتاب الكامل «الإسبانية من الصفر إلى الطلاقة» في البايو 🔗',
     '',
     HASHTAGS,
