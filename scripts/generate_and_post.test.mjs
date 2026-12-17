@@ -181,3 +181,18 @@ test('sentences draft is uncrowded: one phrase per slide, dialogue split', () =>
   const html = buildRenderHtml(['==عبارة جاهزة للموقف:==\n\n>> Quiero un café, por favor.\n\nالترجمة: أريد قهوة، من فضلك.\n\nالنطق: (كِييرُو أُونْ كَافِيهْ، بُورْ فَافُورْ).\n\nتُقال عندما: تطلب مشروباً في مقهى.'], 'dots-gray', 'Tajawal', {});
   assert.ok(html.includes('slide-sentences-mode'));
 });
+
+import fs from 'node:fs';
+import { FONT_FAMILY, CAIRO_FONT_FACE_CSS } from './generate_and_post.mjs';
+
+test('slides always use bundled Cairo, no Google Fonts network dependency', () => {
+  assert.equal(FONT_FAMILY, 'Cairo');
+  const html = buildRenderHtml(['شريحة اختبار'], 'dots-gray', 'Tajawal', {});
+  assert.ok(!html.includes('fonts.googleapis.com'));
+  assert.match(html, /font-family: 'Cairo', 'Tajawal', sans-serif/);
+  for (const weight of [600, 700, 800]) {
+    assert.ok(CAIRO_FONT_FACE_CSS.includes(`cairo-${weight}.woff2`) || CAIRO_FONT_FACE_CSS.includes('data:font/woff2;base64,'), `weight ${weight}`);
+    assert.ok(fs.existsSync(new URL(`../assets/fonts/cairo-${weight}.woff2.b64`, import.meta.url)));
+  }
+  assert.ok(fs.existsSync(new URL('../assets/fonts/OFL.txt', import.meta.url)));
+});

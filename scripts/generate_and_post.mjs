@@ -1,5 +1,7 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import {
   publishCarouselToInstagram,
@@ -25,8 +27,23 @@ const IS_REEL = IS_INSTAGRAM && INSTAGRAM_FORMAT === 'reel';
 const WATERMARK = '@mr.spanish1229';
 const HASHTAGS = '#learnspanish #تعلم_اللغة_الاسبانية #تعلم_الاسبانية_للمبتدئين #تعلم_الاسبانية #spain🇪🇸';
 
-// التناوب التلقائي بين خطي Tajawal و Cairo (درس تجوال ودرس كايرو)
-const FONTS = ['Tajawal', 'Cairo'];
+// خط Cairo دائماً (Akai: «اختر خط cero») — مضمّن في المستودع حتى لا يعتمد
+// الرسم في GitHub Actions على الشبكة أو Google Fonts.
+const FONT_FAMILY = 'Cairo';
+const FONT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'fonts');
+const CAIRO_FONT_FACE_CSS = [600, 700, 800].map(weight => {
+  const file = path.join(FONT_DIR, `cairo-${weight}.woff2`);
+  const b64File = `${file}.b64`;
+  // Prefer the bundled woff2 file path; the .b64 text copy is what travels
+  // through text-only pushes, so fall back to an inline data URI from it.
+  const src = fs.existsSync(file)
+    ? `url('${pathToFileURL(file).href}')`
+    : fs.existsSync(b64File)
+      ? `url('data:font/woff2;base64,${fs.readFileSync(b64File, 'utf8').replace(/\s+/g, '')}')`
+      : '';
+  if (!src) return '';
+  return `@font-face { font-family: 'Cairo'; src: ${src} format('woff2'); font-weight: ${weight}; font-style: normal; font-display: swap; }`;
+}).filter(Boolean).join('\n  ');
 
 // TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
 // Instagram keeps the full rotation including dark themes.
@@ -730,10 +747,10 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
+  ${CAIRO_FONT_FACE_CSS}
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: '${fontFamily}', 'Tajawal', 'Cairo', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { font-family: 'Cairo', 'Tajawal', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ${THEMES_CSS}
 
   .hl-yellow {
@@ -1276,28 +1293,36 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir)
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.setContent(buildRenderHtml(slides, theme, fontFamily, promoConfig), { waitUntil: 'networkidle' });
-  await page.evaluate(async (font) => {
-    await document.fonts.ready;
-    await Promise.all([
-      document.fonts.load(`700 22px "${font}"`),
-      document.fonts.load(`800 24px "${font}"`),
-    ]);
-  }, fontFamily);
+  // Render from a temp file (not setContent) so the bundled Cairo @font-face
+  // file:// URLs are allowed to load; remote slide images still load over https.
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slides-render-'));
+  const tmpHtml = path.join(tmpDir, 'slides.html');
+  try {
+    fs.writeFileSync(tmpHtml, buildRenderHtml(slides, theme, fontFamily, promoConfig), 'utf8');
+    await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
+    const cairoLoaded = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 22px "Cairo"`).catch(() => [])));
+      return document.fonts.check('700 22px "Cairo"');
+    });
+    if (!cairoLoaded) console.warn('Cairo font did not load; falling back to Tajawal/sans-serif stack.');
 
-  const files = [];
-  for (let i = 0; i < slides.length; i++) {
-    await page.evaluate(async idx => await window.renderSlide(idx), i);
-    const overflow = await page.evaluate(() => window.__slideOverflow || null);
-    if (overflow && (overflow.heightOverflow > 4 || overflow.widthOverflow > 4)) {
-      throw new Error(`Slide ${i + 1} still overflows after shrinking (h=${overflow.heightOverflow}px w=${overflow.widthOverflow}px); aborting so no clipped lesson is sent`);
+    const files = [];
+    for (let i = 0; i < slides.length; i++) {
+      await page.evaluate(async idx => await window.renderSlide(idx), i);
+      const overflow = await page.evaluate(() => window.__slideOverflow || null);
+      if (overflow && (overflow.heightOverflow > 4 || overflow.widthOverflow > 4)) {
+        throw new Error(`Slide ${i + 1} still overflows after shrinking (h=${overflow.heightOverflow}px w=${overflow.widthOverflow}px); aborting so no clipped lesson is sent`);
+      }
+      const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
+      await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
+      files.push(filename);
     }
-    const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
-    await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
-    files.push(filename);
+    return files;
+  } finally {
+    await browser.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-  await browser.close();
-  return files;
 }
 
 function gitPush(pathsToAdd, message) {
@@ -1425,7 +1450,7 @@ async function main() {
   const history = loadHistory();
   const lessonId = `${IS_INSTAGRAM ? 'Lesson_IG_' : 'Lesson_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
-  const fontFamily = FONTS[history.nextNumber % FONTS.length];
+  const fontFamily = FONT_FAMILY;
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
   const promoSlot = isTikTokPromoSlot(history.nextNumber);
   const promoConfig = promoSlot
@@ -1497,6 +1522,8 @@ async function main() {
 
 export {
   APPROVED_THEMES,
+  FONT_FAMILY,
+  CAIRO_FONT_FACE_CSS,
   BIO_BOOK_LINE,
   HASHTAGS,
   assertNoLeakedMarkers,
