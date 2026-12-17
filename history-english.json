@@ -1,6 +1,6 @@
 {
-  "nextNumber": 28,
-  "themeIndex": 4,
+  "nextNumber": 29,
+  "themeIndex": 0,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -28,7 +28,8 @@
     "عبارات تستخدمها عند الحلاق لطلب قصة شعر معينة",
     "محادثة تأجير سيارة في السفر",
     "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية",
-    "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة"
+    "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة",
+    "محادثة استلام المفقودات في صالة الأمتعة بالمطار"
   ],
   "usedWords": [
     "Essential",
@@ -192,6 +193,10 @@
     "I'm late for my flight.",
     "I missed my flight.",
     "I forgot my bag.",
-    "I lost my bag."
+    "I lost my bag.",
+    "Excuse me, my bag is missing.",
+    "Here is my ticket and tag.",
+    "It is a black suitcase with a red ribbon.",
+    "What is my reference number, please?"
   ]
 }
