@@ -127,3 +127,29 @@ test('TikTok themes exclude black/dark slides', () => {
     assert.ok(!theme.startsWith('dark'), `dark theme in TikTok rotation: ${theme}`);
   }
 });
+
+import { stripImageMarkers, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';
+
+test('image markers stripped from grammar and sentences, kept in words', () => {
+  const slides = ['درس\n[[IMG:coffee]]\nنص'];
+  process.env.LESSON_SLOT = 'grammar';
+  assert.equal(stripImageMarkers(slides, 1)[0].includes('[[IMG'), false);
+  process.env.LESSON_SLOT = 'sentences';
+  assert.equal(stripImageMarkers(slides, 2)[0].includes('[[IMG'), false);
+  process.env.LESSON_SLOT = 'words';
+  assert.equal(stripImageMarkers(slides, 3)[0].includes('[[IMG:coffee]]'), true);
+  delete process.env.LESSON_SLOT;
+});
+
+test('Spain vocabulary enforced deterministically', () => {
+  assert.equal(enforceSpainVocabulary('Quiero un jugo y un carro'), 'Quiero un zumo y un coche');
+});
+
+test('word image scoring rejects irrelevant and graphic results', () => {
+  const good = { title: 'Fresh apple on table', tags: [{ name: 'apple' }], url: 'https://x.test/apple.jpg', width: 1600, height: 1000, source: 'stocksnap' };
+  const bad = { title: 'human rights food shelter', tags: [], url: 'https://x.test/rights.jpg', width: 1600, height: 1000 };
+  const graphic = { title: 'apple icon illustration', tags: [{ name: 'apple' }], url: 'https://x.test/a.jpg', width: 1600, height: 1000 };
+  assert.ok(scoreWordImage(good, 'apple') >= 0);
+  assert.equal(scoreWordImage(bad, 'right direction'), -1);
+  assert.equal(scoreWordImage(graphic, 'apple'), -1);
+});

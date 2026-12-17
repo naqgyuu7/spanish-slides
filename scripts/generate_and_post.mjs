@@ -127,8 +127,20 @@ function normalizeNewlines(text) {
   return s.replace(/\r\n?/g, '\n');
 }
 
+// إسبانية إسبانيا فقط (Akai): استبدالات حتمية لمفردات أمريكا اللاتينية
+// الشائعة قبل أي تدقيق، حتى لا تصل إلى مسودة أبداً.
+function enforceSpainVocabulary(text) {
+  return String(text || '')
+    .replace(/\bjugo\b/gi, m => m[0] === 'J' ? 'Zumo' : 'zumo')
+    .replace(/\bjugos\b/gi, m => m[0] === 'J' ? 'Zumos' : 'zumos')
+    .replace(/\bcarro\b/gi, m => m[0] === 'C' ? 'Coche' : 'coche')
+    .replace(/\bcarros\b/gi, m => m[0] === 'C' ? 'Coches' : 'coches')
+    .replace(/\bcelular\b/gi, m => m[0] === 'C' ? 'Móvil' : 'móvil')
+    .replace(/\bcomputadora\b/gi, m => m[0] === 'C' ? 'Ordenador' : 'ordenador');
+}
+
 function cleanSlideText(text) {
-  return fixArabicConjunctionSpacing(normalizeNewlines(text))
+  return enforceSpainVocabulary(fixArabicConjunctionSpacing(normalizeNewlines(text)))
     .replace(/`/g, '')
     .replace(/[ \t]*[-–—|]?[ \t]*\b(?:Nivel|Level)[ \t]+[A-C][12]\b/gi, '')
     .replace(/\([ \t]*\)/g, '')
@@ -351,8 +363,8 @@ function pickTopic(usedTopics) {
 // الأولى قواعد، الثانية جمل أو محادثات، الأخيرة كلمات أو أهم الجمل.
 // الجمهور المستهدف دائماً: المبتدئون.
 const DRAFT_FORMATS = [
-  'مسودة قواعد: قاعدة واحدة مبسطة للمبتدئين بشرح قصير وأمثلة قليلة واضحة، دون تعقيد أو استثناءات كثيرة.',
-  'مسودة جمل ومحادثات: محادثة يومية قصيرة أو جمل كاملة للمبتدئين في موقف واحد، قابلة للاستعمال فوراً، مع الترجمة والنطق لكل جملة.',
+  'مسودة قواعد: قاعدة واحدة مبسطة للمبتدئين بشرح قصير وأمثلة قليلة واضحة، دون تعقيد أو استثناءات كثيرة. ممنوع نهائياً أي صورة أو علامة [[IMG:...]] في هذه المسودة.',
+  'مسودة جمل ومحادثات: محادثة يومية قصيرة أو جمل كاملة للمبتدئين في موقف واحد، قابلة للاستعمال فوراً، مع الترجمة والنطق لكل جملة. ممنوع نهائياً أي صورة أو علامة [[IMG:...]] في هذه المسودة.',
   'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها. في هذه المسودة فقط، ضع بعد كل كلمة في سطر مستقل علامة صورة حقيقية توضح معناها بهذا الشكل بالضبط: [[IMG:house]] حيث الكلمة داخل العلامة هي اسم الشيء بالإنجليزية (مثل [[IMG:car]] أو [[IMG:apple]]). صورة واحدة لكل كلمة، ولا تستعمل الإيموجي. لا تضع علامات الصور في مسودتي القواعد والمحادثات.',
 ];
 function draftSlotIndex(lessonNumber) {
@@ -377,6 +389,15 @@ function resolveDraftSlotIndex(lessonNumber, now = new Date()) {
 function draftFormat(lessonNumber) {
   return DRAFT_FORMATS[resolveDraftSlotIndex(lessonNumber)];
 }
+// الصور لمسودة الكلمات فقط (Akai): النموذج يضع علامات IMG أحياناً في
+// القواعد والمحادثات رغم التعليمات، فنحذفها حتمياً قبل العرض.
+function stripImageMarkers(slides, lessonNumber) {
+  if (resolveDraftSlotIndex(lessonNumber) === 2) return slides;
+  return slides.map(slide => String(slide)
+    .replace(/\[\[IMG(?:URL)?:[^\]]+\]\]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim());
+}
 // تجربة تيك توك الإسباني فقط: الخانة الثالثة (الكلمات) وحدها تحمل
 // الشريحة الترويجية الناعمة، والأوليان قيمة خالصة.
 function isTikTokPromoSlot(lessonNumber) {
@@ -384,7 +405,7 @@ function isTikTokPromoSlot(lessonNumber) {
 }
 
 async function proofreadSlides(slides, title) {
-  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل ==...== و~~...~~ ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
+  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa (للبطاطس)، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. اختصر أي شريحة طويلة: 9 أسطر قصيرة كحد أقصى ولا يتجاوز السطر 55 حرفاً تقريباً، احذف الحشو ولا تحذف المثالين. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل ==...== و~~...~~ ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
 العنوان: ${title}
 الشرائح:
 ${JSON.stringify(slides)}`;
@@ -484,7 +505,8 @@ ${audienceInstruction}
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس (مثال: Muy و Mucho).
 - ممنوع نهائياً كتابة "Nivel A1" أو "Nivel A2" في أي مكان.
 - تأكد أن النطق العربي بالتشكيل الكامل يطابق تصريف الكلمة الإسبانية المكتوبة حرفياً.
-- جودة قبل الكمية: كل شريحة 12 سطراً كحد أقصى ومثالان فقط، ولا تكرر الكلمة أو النطق أو الترجمة في نفس الشريحة.
+- جودة قبل الكمية: كل شريحة 9 أسطر قصيرة كحد أقصى (كل سطر 55 حرفاً تقريباً ولا يتجاوز 70 حرفاً) ومثالان فقط، ولا تكرر الكلمة أو النطق أو الترجمة في نفس الشريحة. الشريحة المزدحمة تُقص حوافها، فالاختصار إلزامي.
+- إسبانية إسبانيا فقط في المفردات والنطق: zumo لا jugo، coche لا carro، patata لا papa، móvil لا celular، ordenador لا computadora.
 - عربية فصحى بسيطة فقط: ممنوع كلمات لهجية مثل «كُثر» و«كذا»، واكتب «كثير» و«كثيرة» و«كثيرون» بصورة صحيحة.
 - راجع الاتفاق النحوي قبل الإخراج: mucho/mucha للمفرد وmuchos/muchas للجمع بحسب جنس الاسم، ولا تخلط بينها أبداً.
 - لا تخترع عناوين غامضة مثل «الحالات المتعددة»؛ كل عنوان يجب أن يكون عربياً سليماً ومفهوماً للمبتدئ.
@@ -610,7 +632,7 @@ ${audienceInstruction}
         }
         innerSlides = innerSlides.slice(0, 5);
         parsed.topic = assignedTopic;
-        innerSlides = await proofreadSlides(innerSlides, parsed.title || parsed.topic || '');
+        innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), lessonNumber);
 
         const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
         parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
@@ -682,15 +704,16 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-canvas-inner {
     width: 540px;
     height: 675px;
-    padding: 32px 32px 22px 32px;
+    padding: 30px 54px 22px 54px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    font-size: 22.5px;
-    line-height: 1.56;
+    font-size: 20.5px;
+    line-height: 1.52;
     font-weight: 700;
     word-wrap: break-word;
+    overflow-wrap: anywhere;
   }
   .slide-body-content { display: flex; flex-direction: column; gap: 5px; width: 100%; }
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
@@ -990,9 +1013,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
 
-    let currentSize = isCover ? 23 : 22.5;
+    let currentSize = isCover ? 23 : 20.5;
     el.style.fontSize = currentSize + 'px';
-    el.style.lineHeight = '1.56';
+    el.style.lineHeight = '1.52';
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
@@ -1009,7 +1032,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         wrap.style.textAlign = 'center';
         const im = document.createElement('img');
         im.src = imgMatch[1];
-        im.style.cssText = 'width:62%;max-height:190px;object-fit:cover;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin:4px auto;';
+        im.style.cssText = 'width:56%;max-height:150px;object-fit:cover;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.18);margin:4px auto;display:block;';
         wrap.appendChild(im);
         body.appendChild(wrap);
         return;
@@ -1051,15 +1074,27 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       });
       el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.2 : 1.08)) + 'px');
     }
+    // انتظر الصور قبل حساب الارتفاع، واحذف أي صورة مكسورة حتى لا
+    // تظهر أيقونة صورة معطوبة ولا تدفع النص خارج الشريحة.
+    await Promise.all([...el.querySelectorAll('img')].map(im =>
+      im.complete ? Promise.resolve() : new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 8000); })));
+    el.querySelectorAll('img').forEach(im => {
+      if (!im.naturalWidth) (im.parentElement || im).remove();
+    });
     applyHeadingSizes(currentSize);
 
-    const maxAllowedH = 675 - 54 - footer.offsetHeight - 6;
-    while (body.scrollHeight > maxAllowedH && currentSize > 14.5) {
+    const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
+    while ((body.scrollHeight > maxAllowedH || body.scrollWidth > body.clientWidth + 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 17 ? '1.48' : '1.56';
+      el.style.lineHeight = currentSize <= 17 ? '1.44' : '1.52';
       applyHeadingSizes(currentSize);
     }
+    window.__slideOverflow = {
+      idx,
+      heightOverflow: Math.max(0, body.scrollHeight - maxAllowedH),
+      widthOverflow: Math.max(0, body.scrollWidth - body.clientWidth),
+    };
 
     if (!isCover && !isVoting && body.scrollHeight < maxAllowedH * 0.78) {
       body.style.margin = 'auto 0';
@@ -1074,6 +1109,26 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 // صور حقيقية لمسودة الكلمات فقط: [[IMG:house]] تتحول إلى صورة من Openverse
 // (رخص حرة). إن تعذر جلب صورة تُحذف العلامة ولا يتعطل الدرس.
 // لا صور غلاف إطلاقاً بقرار Akai (2026-12-15): الشريحة الأولى نصية كما كانت.
+// صورة كلمة مقبولة فقط إذا طابق عنوانها/وسومها الاسم المطلوب وكانت
+// صورة فوتوغرافية حقيقية؛ غير ذلك تُحذف الصورة بدل صورة خاطئة/رسمية.
+const IMAGE_REJECT_WORDS = ['poster', 'icon', 'illustration', 'vector', 'graphic', 'logo', 'diagram', 'cartoon', 'drawing', 'infographic', 'human rights', 'text', 'sign', 'banner', 'chart'];
+function scoreWordImage(hit, query) {
+  const title = String(hit.title || '').toLowerCase();
+  const tags = (hit.tags || []).map(t => String(t.name || t).toLowerCase()).join(' ');
+  const hay = title + ' ' + tags;
+  const tokens = query.toLowerCase().split(/\s+/).filter(t => t.length > 2);
+  if (!tokens.length || !tokens.every(t => hay.includes(t))) return -1;
+  if (IMAGE_REJECT_WORDS.some(w => hay.includes(w))) return -1;
+  if (!/\.(jpe?g)(\?|$)/i.test(hit.url || '')) return -1;
+  const w = hit.width || 0, h = hit.height || 0;
+  if (w && (w < 700 || h < 400)) return -1;
+  if (w && h && (w / h < 0.55 || w / h > 2.2)) return -1;
+  let score = tokens.reduce((a, t) => a + (title.includes(t) ? 2 : 1), 0);
+  if (['stocksnap', 'rawpixel'].includes(String(hit.source || '').toLowerCase())) score += 2;
+  if (w >= 1200) score += 1;
+  return score;
+}
+
 async function resolveWordImages(slides) {
   const out = [];
   for (const slide of slides) {
@@ -1084,17 +1139,28 @@ async function resolveWordImages(slides) {
       let url = '';
       try {
         const api = 'https://api.openverse.org/v1/images/?q=' + encodeURIComponent(query) +
-          '&license=cc0,pdm,by,by-sa&page_size=5&filter_dead=false';
+          '&license=cc0,pdm,by,by-sa&page_size=20&filter_dead=false';
         const res = await fetch(api, { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': 'OmniscientSlides/1.0' } });
         if (res.ok) {
           const data = await res.json();
-          const hit = (data.results || []).find(r => r.url && /\.(jpe?g|png|webp)(\?|$)/i.test(r.url));
-          if (hit) url = hit.url;
+          const ranked = (data.results || [])
+            .map(r => ({ r, score: scoreWordImage(r, query) }))
+            .filter(x => x.score >= 0)
+            .sort((a, b) => b.score - a.score);
+          for (const { r } of ranked.slice(0, 4)) {
+            try {
+              const head = await fetch(r.url, { method: 'HEAD', signal: AbortSignal.timeout(10000) });
+              const type = head.headers.get('content-type') || '';
+              const len = Number(head.headers.get('content-length') || 0);
+              if (head.ok && type.startsWith('image/') && (len === 0 || len > 12000)) { url = r.url; break; }
+            } catch { /* جرّب التالية */ }
+          }
         }
       } catch (e) { console.warn('Word image fetch failed for', query, e.message); }
+      if (!url) console.warn('No relevant photo for word image, omitting:', query);
       text = text.replace(m[0], url ? '[[IMGURL:' + url + ']]' : '');
     }
-    out.push(text);
+    out.push(text.replace(/\n{3,}/g, '\n\n').trim());
   }
   return out;
 }
@@ -1136,10 +1202,10 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir)
   const files = [];
   for (let i = 0; i < slides.length; i++) {
     await page.evaluate(async idx => await window.renderSlide(idx), i);
-    await page.evaluate(async () => {
-      await Promise.all([...document.images].map(im => im.complete ? null :
-        new Promise(r => { im.onload = r; im.onerror = r; setTimeout(r, 8000); })));
-    });
+    const overflow = await page.evaluate(() => window.__slideOverflow || null);
+    if (overflow && (overflow.heightOverflow > 4 || overflow.widthOverflow > 4)) {
+      throw new Error(`Slide ${i + 1} still overflows after shrinking (h=${overflow.heightOverflow}px w=${overflow.widthOverflow}px); aborting so no clipped lesson is sent`);
+    }
     const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
     await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
     files.push(filename);
@@ -1297,7 +1363,7 @@ async function main() {
     const hit = banned.find(w => all.includes(w));
     if (hit) throw new Error('Banned hype word found before sending: ' + hit);
   }
-  lesson.slides = await resolveWordImages(lesson.slides);
+  lesson.slides = await resolveWordImages(stripImageMarkers(lesson.slides, history.nextNumber));
   assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
@@ -1358,6 +1424,11 @@ export {
   isTikTokPromoSlot,
   resolveDraftSlotIndex,
   rankGeminiModels,
+  stripImageMarkers,
+  enforceSpainVocabulary,
+  scoreWordImage,
+  resolveWordImages,
+  renderSlidesToJpg,
 };
 
 const isDirectRun = process.argv[1] &&
