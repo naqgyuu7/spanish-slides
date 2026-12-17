@@ -154,7 +154,7 @@ test('word image scoring rejects irrelevant and graphic results', () => {
   assert.equal(scoreWordImage(graphic, 'apple'), -1);
 });
 
-import { innerSlidesTemplate } from './generate_and_post.mjs';
+import { innerSlidesTemplate, innerSlideCount } from './generate_and_post.mjs';
 
 test('each draft type has its own explanation format', () => {
   const grammar = innerSlidesTemplate(0);
@@ -166,4 +166,18 @@ test('each draft type has its own explanation format', () => {
   assert.ok(words.includes('مراجعة الكلمات') && words.includes('[[IMG:'));
   assert.ok(!words.includes('==🔑 أولاً: القاعدة ببساطة:=='));
   assert.ok(sentences.includes('ممنوع أي صورة'));
+});
+
+test('sentences draft is uncrowded: one phrase per slide, dialogue split', () => {
+  const sentences = innerSlidesTemplate(1);
+  assert.equal(innerSlideCount(1), 7);
+  assert.equal(innerSlideCount(0), 5);
+  assert.equal(innerSlideCount(2), 5);
+  assert.ok(sentences.includes('عبارة جاهزة واحدة فقط في كل شريحة'));
+  assert.ok(sentences.includes('دوران فقط كحد أقصى في كل شريحة محادثة'));
+  assert.ok(sentences.includes('تكملة المحادثة'));
+  assert.ok(!sentences.includes('عبارتان'));
+  assert.ok(!sentences.includes('حوار من 4 أدوار'));
+  const html = buildRenderHtml(['==عبارة جاهزة للموقف:==\n\n>> Quiero un café, por favor.\n\nالترجمة: أريد قهوة، من فضلك.\n\nالنطق: (كِييرُو أُونْ كَافِيهْ، بُورْ فَافُورْ).\n\nتُقال عندما: تطلب مشروباً في مقهى.'], 'dots-gray', 'Tajawal', {});
+  assert.ok(html.includes('slide-sentences-mode'));
 });

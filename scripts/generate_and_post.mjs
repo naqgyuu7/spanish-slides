@@ -459,42 +459,47 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
 // والجمل عبارات ومحادثة جاهزة، والكلمات بطاقات مفردات بصور ومراجعة.
+// الجمل عبارة واحدة في الشريحة (Akai: لا تزاحم الجمل) فتحتاج 7 شرائح
+// داخلية؛ القواعد والكلمات تبقى 5 كما هي.
+function innerSlideCount(slot) { return slot === 1 ? 7 : 5; }
 function innerSlidesTemplate(slot) {
-  if (slot === 1) return `قواعد صارمة لبنية الشرائح الداخلية الـ 5:
+  if (slot === 1) return `قواعد صارمة لبنية الشرائح الداخلية الـ 7:
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية (لا تستخدم التظليل الوردي نهائياً).
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس.
 - ممنوع نهائياً كتابة "Nivel A1" أو "Nivel A2" في أي مكان.
 - تأكد أن النطق العربي بالتشكيل الكامل يطابق الكلمة الإسبانية المكتوبة حرفياً.
-- كل شريحة 9 أسطر قصيرة كحد أقصى (كل سطر 55 حرفاً تقريباً ولا يتجاوز 70 حرفاً). الشريحة المزدحمة تُقص حوافها، فالاختصار إلزامي.
+- لا تزاحم الجمل: عبارة جاهزة واحدة فقط في كل شريحة عبارات، ودوران فقط كحد أقصى في كل شريحة محادثة. كل شريحة 6 أسطر قصيرة كحد أقصى (كل سطر 55 حرفاً تقريباً ولا يتجاوز 70 حرفاً)، واترك سطراً فارغاً بين كل عنصر والذي يليه حتى تتنفس الشريحة.
 - إسبانية إسبانيا فقط في المفردات والنطق: zumo لا jugo، coche لا carro، patata لا papa، móvil لا celular، ordenador لا computadora.
 - عربية فصحى بسيطة فقط، وراجع الاتفاق النحوي (mucho/mucha/muchos/muchas) قبل الإخراج.
-- السطر الذي يبدأ بـ >> يُعرض بخط إسباني كبير؛ استعمله للعبارة أو الكلمة الإسبانية الرئيسية فقط.
+- السطر الذي يبدأ بـ >> يُعرض بخط إسباني كبير؛ استعمله للعبارة الإسبانية الرئيسية الوحيدة في الشريحة فقط.
 
 هذه مسودة جمل ومحادثات جاهزة للاستعمال، وليست درس قواعد: ممنوع نهائياً عناوين «القاعدة ببساطة» و«أخطاء شائعة» و«متى نستخدمها» وشرح القواعد، وممنوع أي صورة أو علامة [[IMG:...]].
-الشرائح الداخلية الـ 5 بهذا الشكل بالضبط:
-1) العنصر 1 (الشريحة 2): عنوان الموقف ثم عبارتان:
+الشرائح الداخلية الـ 7 بهذا الشكل بالضبط، عبارة واحدة في كل شريحة:
+1) العنصر 1 (الشريحة 2): عنوان الموقف ثم عبارة واحدة:
 # ~~[عنوان الموقف بالعربية]:~~
-==عبارات جاهزة للموقف:==
+
+==عبارة جاهزة للموقف:==
+
 >> [عبارة إسبانية قصيرة 1]
+
 الترجمة: [الترجمة العربية].
+
 النطق: ([النطق بالتشكيل]).
+
 تُقال عندما: [سطر واحد قصير].
->> [عبارة إسبانية قصيرة 2]
-الترجمة: [الترجمة العربية].
-النطق: ([النطق بالتشكيل]).
-تُقال عندما: [سطر واحد قصير].
-2) العنصر 2 (الشريحة 3): ==عبارات أخرى تحتاجها:== ثم عبارتان بنفس شكل الشريحة السابقة تماماً (>> عبارة، الترجمة، النطق، تُقال عندما).
-3) العنصر 3 (الشريحة 4): ==محادثة قصيرة:== حوار من 4 أدوار منفصلة بوضوح:
+2) العنصر 2 (الشريحة 3): ==عبارة أخرى تحتاجها:== ثم عبارة واحدة جديدة بنفس الشكل تماماً (سطر فارغ بين كل عنصر: >> عبارة، الترجمة، النطق، تُقال عندما)، دون عنوان #.
+3) العنصر 3 (الشريحة 4): ==عبارة أخرى تحتاجها:== ثم عبارة واحدة جديدة بنفس الشكل.
+4) العنصر 4 (الشريحة 5): ==جرّب بنفسك:== عبارة واحدة جديدة بنفس الشكل دون تكرار ما سبق.
+5) العنصر 5 (الشريحة 6): ==محادثة قصيرة:== دوران فقط لا أكثر، مع سطر فارغ بين الدورين:
 أ: [جملة إسبانية قصيرة]
+
 الترجمة: [الترجمة] — النطق: ([النطق]).
+
 ب: [جملة إسبانية قصيرة]
+
 الترجمة: [الترجمة] — النطق: ([النطق]).
-أ: [جملة إسبانية قصيرة]
-الترجمة: [الترجمة] — النطق: ([النطق]).
-ب: [جملة إسبانية قصيرة]
-الترجمة: [الترجمة] — النطق: ([النطق]).
-4) العنصر 4 (الشريحة 5): ==جرّب بنفسك:== عبارتان جديدتان بنفس شكل العبارات (>> عبارة، الترجمة، النطق، تُقال عندما) دون تكرار ما سبق.
-5) العنصر 5 (الشريحة 6): ==احفظ هذه العبارات:== قائمة مراجعة سريعة بكل عبارات الدرس: كل سطر «[العبارة الإسبانية] = [معناها بالعربية]»، 6 أسطر كحد أقصى، ثم سطر أخير: اكتب في التعليقات عبارة ستستعملها اليوم.
+6) العنصر 6 (الشريحة 7): ==تكملة المحادثة:== دوران أخيران بنفس شكل الشريحة السابقة تماماً (أ ثم ب، سطر فارغ بين كل عنصر).
+7) العنصر 7 (الشريحة 8): ==احفظ هذه العبارات:== قائمة مراجعة سريعة بعبارات الدرس الأربع: كل سطر «[العبارة الإسبانية] = [معناها بالعربية]»، وسطر فارغ بين كل عبارة والتي تليها، ثم سطر أخير: اكتب في التعليقات عبارة ستستعملها اليوم.
 `;
   if (slot === 2) return `قواعد صارمة لبنية الشرائح الداخلية الـ 5:
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية (لا تستخدم التظليل الوردي نهائياً).
@@ -628,6 +633,9 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1)
     : (isTikTokPromoSlot(lessonNumber)
       ? 'هذه مسودة الكلمات، وستُختم بشريحة ترويجية ناعمة لكتابي جاهزة مسبقاً، فلا تذكر الكتاب أو الشراء في الشرائح أو الوصف.'
       : 'هذه مسودة قيمة خالصة: ممنوع ذكر أي كتاب أو شراء أو رابط أو ترويج في الشرائح أو الوصف، وركّز على الدرس والحفظ والتعليق فقط.');
+  const draftSlot = resolveDraftSlotIndex(lessonNumber);
+  const innerCount = innerSlideCount(draftSlot);
+  const innerSlideList = Array.from({ length: innerCount }, (_, i) => `    "الشريحة ${i + 2}"`).join(',\n');
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 ${promoInstruction}
 ${audienceInstruction}
@@ -643,11 +651,7 @@ ${audienceInstruction}
   "nextOption1": "وصف مشوّق لموضوع درس قادم أول للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "slides": [
-    "الشريحة 2",
-    "الشريحة 3",
-    "الشريحة 4",
-    "الشريحة 5",
-    "الشريحة 6"
+${innerSlideList}
   ]
 }
 
@@ -659,7 +663,7 @@ ${audienceInstruction}
 - ممنوع نهائياً استخدام علامة النجمة المفردة أو علامة \` (backtick) حول أي كلمة.
 - لا تضاعف الشرطة المائلة قبل فواصل الأسطر في JSON (استخدم فاصل سطر JSON قياسي واحد فقط).
 
-${innerSlidesTemplate(resolveDraftSlotIndex(lessonNumber))}`;
+${innerSlidesTemplate(draftSlot)}`;
 
   const candidates = await getAvailableGeminiModels();
   console.log('Available Gemini models:', candidates.slice(0, 8));
@@ -699,7 +703,7 @@ ${innerSlidesTemplate(resolveDraftSlotIndex(lessonNumber))}`;
         if (innerSlides[0]?.trim().startsWith('## ')) {
           innerSlides = innerSlides.slice(1);
         }
-        innerSlides = innerSlides.slice(0, 5);
+        innerSlides = innerSlides.slice(0, innerCount);
         parsed.topic = assignedTopic;
         innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), lessonNumber);
 
@@ -786,6 +790,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   .slide-body-content { display: flex; flex-direction: column; gap: 5px; width: 100%; }
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
+  /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
+  .slide-sentences-mode { line-height: 1.68; }
+  .slide-sentences-mode .slide-body-content { margin: auto 0; gap: 17px; }
+  .slide-sentences-mode .slide-line-spacer { height: 0.9em; }
+  .slide-sentences-mode .slide-line-big { margin: 8px 0; line-height: 1.5; }
   .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 22px; }
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
   .slide-line-big { font-weight: 800; line-height: 1.4; }
@@ -1081,7 +1090,8 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isCover = lines.some(l => l.trim().startsWith('## '));
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('مستني كومنتاتكم');
     const el = document.createElement('div');
-    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '');
+    const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
+    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
 
     let currentSize = isCover ? 23 : 20.5;
     el.style.fontSize = currentSize + 'px';
@@ -1172,7 +1182,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       widthOverflow: Math.max(0, body.scrollWidth - body.clientWidth),
     };
 
-    if (!isCover && !isVoting && body.scrollHeight < maxAllowedH * 0.78) {
+    if (!isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
       body.style.margin = 'auto 0';
       body.style.gap = '8px';
     }
@@ -1505,6 +1515,7 @@ export {
   scoreWordImage,
   resolveWordImages,
   innerSlidesTemplate,
+  innerSlideCount,
   renderSlidesToJpg,
 };
 
