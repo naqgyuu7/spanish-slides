@@ -1339,17 +1339,34 @@ function gitPush(pathsToAdd, message) {
   execSync('git push');
 }
 
-async function waitForGitHubPages(url) {
+const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+
+async function waitForGitHubPages(url, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const sleep = deps.sleep || sleepMs;
   for (let attempt = 1; attempt <= 24; attempt++) {
-    const res = await fetch(url, { method: 'HEAD' });
+    const res = await fetchFn(url, { method: 'HEAD' });
     if (res.ok) {
       console.log(`GitHub Pages ready: ${url}`);
       return;
     }
     console.log(`Waiting for GitHub Pages (${attempt}/24)...`);
-    await new Promise(r => setTimeout(r, 10000));
+    await sleep(10000);
   }
   throw new Error(`Timed out waiting for GitHub Pages: ${url}`);
+}
+
+// TikTok PULL_FROM_URL fetches every photo itself; if the Pages CDN has not
+// propagated all slides yet, the draft lands broken/unopenable in the inbox.
+// Verify EVERY image URL, then settle so TikTok's fetch sees a warm CDN.
+async function waitForAllGitHubPages(urls, deps = {}) {
+  const sleep = deps.sleep || sleepMs;
+  const settleMs = deps.settleMs ?? 45000;
+  for (const url of urls) await waitForGitHubPages(url, deps);
+  if (settleMs > 0) {
+    console.log(`All ${urls.length} images live on GitHub Pages; settling ${settleMs / 1000}s before TikTok pull...`);
+    await sleep(settleMs);
+  }
 }
 
 async function refreshTikTokToken() {
@@ -1371,8 +1388,49 @@ async function refreshTikTokToken() {
   return data.access_token;
 }
 
-async function sendDraftToTikTok(accessToken, title, description, imageUrls) {
-  const res = await fetch('https://open.tiktokapis.com/v2/post/publish/content/init/', {
+const TIKTOK_INBOX_STATUSES = ['SEND_TO_USER_INBOX', 'PUBLISH_COMPLETE'];
+const TIKTOK_FAILED_STATUSES = ['FAILED', 'PUBLISH_FAILED'];
+
+async function fetchTikTokPublishStatus(accessToken, publishId, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const res = await fetchFn('https://open.tiktokapis.com/v2/post/publish/status/fetch/', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+    },
+    body: JSON.stringify({ publish_id: publishId }),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error?.code !== 'ok') {
+    throw new Error(`TikTok Status Fetch Failed: ${JSON.stringify(data)}`);
+  }
+  return data.data || {};
+}
+
+// Poll until the draft actually reaches the user inbox. Returns the terminal
+// status string; throws on timeout so a stuck draft fails the run loudly
+// instead of being reported as sent.
+async function pollTikTokDraftStatus(accessToken, publishId, deps = {}) {
+  const sleep = deps.sleep || sleepMs;
+  const attempts = deps.attempts ?? 12;
+  const intervalMs = deps.intervalMs ?? 10000;
+  let lastStatus = 'UNKNOWN';
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const info = await fetchTikTokPublishStatus(accessToken, publishId, deps);
+    lastStatus = info.status || 'UNKNOWN';
+    console.log(`TikTok draft status (${attempt}/${attempts}): ${lastStatus}` +
+      (info.fail_reason ? ` fail_reason=${info.fail_reason}` : ''));
+    if (TIKTOK_INBOX_STATUSES.includes(lastStatus)) return lastStatus;
+    if (TIKTOK_FAILED_STATUSES.includes(lastStatus)) return lastStatus;
+    if (attempt < attempts) await sleep(intervalMs);
+  }
+  throw new Error(`TikTok draft did not reach inbox after ${attempts} status checks (last status: ${lastStatus}, publish_id: ${publishId})`);
+}
+
+async function initTikTokDraft(accessToken, title, description, imageUrls, deps = {}) {
+  const fetchFn = deps.fetchFn || fetch;
+  const res = await fetchFn('https://open.tiktokapis.com/v2/post/publish/content/init/', {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -1396,7 +1454,30 @@ async function sendDraftToTikTok(accessToken, title, description, imageUrls) {
   if (!res.ok || data.error?.code !== 'ok') {
     throw new Error(`TikTok Publish Failed: ${JSON.stringify(data)}`);
   }
-  console.log('TikTok Draft Sent Successfully:', data);
+  const publishId = data.data?.publish_id;
+  if (!publishId) {
+    throw new Error(`TikTok Publish Failed: no publish_id in response: ${JSON.stringify(data)}`);
+  }
+  console.log(`TikTok draft init ok, publish_id: ${publishId}`);
+  return publishId;
+}
+
+async function sendDraftToTikTok(accessToken, title, description, imageUrls, deps = {}) {
+  for (let initAttempt = 1; initAttempt <= 2; initAttempt++) {
+    const publishId = await initTikTokDraft(accessToken, title, description, imageUrls, deps);
+    const status = await pollTikTokDraftStatus(accessToken, publishId, deps);
+    if (TIKTOK_INBOX_STATUSES.includes(status)) {
+      console.log(`TikTok Draft Sent Successfully: publish_id=${publishId} status=${status}`);
+      return { publishId, status };
+    }
+    // Terminal failure (e.g. TikTok could not pull an image): re-init once
+    // with the same URLs, now that the CDN is certainly warm.
+    console.log(`TikTok draft failed (status=${status}, publish_id=${publishId}); ` +
+      (initAttempt === 1 ? 're-initializing once...' : 'giving up.'));
+    if (initAttempt === 2) {
+      throw new Error(`TikTok draft failed after re-init (status: ${status}, publish_id: ${publishId})`);
+    }
+  }
 }
 
 function buildInstagramCaption(lesson) {
@@ -1488,11 +1569,10 @@ async function main() {
   gitPush([outDir], `Add slides for ${lessonId}`);
 
   const imageUrls = files.map(f => `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/${f}`);
-  await waitForGitHubPages(imageUrls[0]);
-  if (IS_INSTAGRAM && !IS_REEL) {
-    // Instagram fetches every carousel image, so verify the whole set.
-    for (const imageUrl of imageUrls.slice(1)) await waitForGitHubPages(imageUrl);
-  }
+  // Both TikTok (PULL_FROM_URL) and Instagram fetch every image themselves,
+  // so verify the whole set is live before handing over the URLs. The extra
+  // settle delay guards against Pages CDN propagation lag on TikTok's side.
+  await waitForAllGitHubPages(imageUrls, { settleMs: IS_INSTAGRAM ? 0 : 45000 });
 
   if (IS_REEL) {
     const videoUrl = `${GITHUB_PAGES_BASE}/${OUTPUT_ROOT}/${lessonId}/reel.mp4`;
@@ -1544,6 +1624,11 @@ export {
   innerSlidesTemplate,
   innerSlideCount,
   renderSlidesToJpg,
+  waitForGitHubPages,
+  waitForAllGitHubPages,
+  fetchTikTokPublishStatus,
+  pollTikTokDraftStatus,
+  sendDraftToTikTok,
 };
 
 const isDirectRun = process.argv[1] &&

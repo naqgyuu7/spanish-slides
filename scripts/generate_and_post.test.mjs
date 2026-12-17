@@ -196,3 +196,73 @@ test('slides always use bundled Cairo, no Google Fonts network dependency', () =
   }
   assert.ok(fs.existsSync(new URL('../assets/fonts/OFL.txt', import.meta.url)));
 });
+
+import { waitForAllGitHubPages, pollTikTokDraftStatus, sendDraftToTikTok } from './generate_and_post.mjs';
+
+test('waitForAllGitHubPages verifies every URL then settles', async () => {
+  const checked = [];
+  const sleeps = [];
+  await waitForAllGitHubPages(['u1', 'u2', 'u3'], {
+    fetchFn: async url => { checked.push(url); return { ok: true }; },
+    sleep: async ms => { sleeps.push(ms); },
+    settleMs: 45000,
+  });
+  assert.deepEqual(checked, ['u1', 'u2', 'u3']);
+  assert.deepEqual(sleeps, [45000]);
+});
+
+test('pollTikTokDraftStatus succeeds only on SEND_TO_USER_INBOX', async () => {
+  const statuses = ['PROCESSING_DOWNLOAD', 'SEND_TO_USER_INBOX'];
+  const status = await pollTikTokDraftStatus('tok', 'pid', {
+    fetchFn: async () => ({ ok: true, json: async () => ({ error: { code: 'ok' }, data: { status: statuses.shift() } }) }),
+    sleep: async () => {},
+  });
+  assert.equal(status, 'SEND_TO_USER_INBOX');
+});
+
+test('pollTikTokDraftStatus throws on timeout instead of reporting success', async () => {
+  await assert.rejects(
+    pollTikTokDraftStatus('tok', 'pid', {
+      fetchFn: async () => ({ ok: true, json: async () => ({ error: { code: 'ok' }, data: { status: 'PROCESSING_DOWNLOAD' } }) }),
+      sleep: async () => {},
+      attempts: 3,
+    }),
+    /did not reach inbox/
+  );
+});
+
+test('sendDraftToTikTok re-inits once after FAILED then succeeds', async () => {
+  let inits = 0;
+  const statusByPid = { pid1: 'FAILED', pid2: 'SEND_TO_USER_INBOX' };
+  const result = await sendDraftToTikTok('tok', 't', 'd', ['u1'], {
+    fetchFn: async (url, opts) => {
+      if (url.includes('/content/init/')) {
+        inits += 1;
+        return { ok: true, json: async () => ({ error: { code: 'ok' }, data: { publish_id: `pid${inits}` } }) };
+      }
+      const pid = JSON.parse(opts.body).publish_id;
+      return { ok: true, json: async () => ({ error: { code: 'ok' }, data: { status: statusByPid[pid] } }) };
+    },
+    sleep: async () => {},
+  });
+  assert.equal(inits, 2);
+  assert.equal(result.status, 'SEND_TO_USER_INBOX');
+});
+
+test('sendDraftToTikTok fails loudly when re-init also fails', async () => {
+  let inits = 0;
+  await assert.rejects(
+    sendDraftToTikTok('tok', 't', 'd', ['u1'], {
+      fetchFn: async url => {
+        if (url.includes('/content/init/')) {
+          inits += 1;
+          return { ok: true, json: async () => ({ error: { code: 'ok' }, data: { publish_id: `pid${inits}` } }) };
+        }
+        return { ok: true, json: async () => ({ error: { code: 'ok' }, data: { status: 'FAILED', fail_reason: 'pull_failed' } }) };
+      },
+      sleep: async () => {},
+    }),
+    /failed after re-init/
+  );
+  assert.equal(inits, 2);
+});
