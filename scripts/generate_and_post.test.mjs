@@ -153,3 +153,17 @@ test('word image scoring rejects irrelevant and graphic results', () => {
   assert.equal(scoreWordImage(bad, 'right direction'), -1);
   assert.equal(scoreWordImage(graphic, 'apple'), -1);
 });
+
+import { innerSlidesTemplate } from './generate_and_post.mjs';
+
+test('each draft type has its own explanation format', () => {
+  const grammar = innerSlidesTemplate(0);
+  const sentences = innerSlidesTemplate(1);
+  const words = innerSlidesTemplate(2);
+  assert.ok(grammar.includes('القاعدة ببساطة'));
+  assert.ok(sentences.includes('محادثة قصيرة') && sentences.includes('تُقال عندما'));
+  assert.ok(!sentences.includes('==🔑 أولاً: القاعدة ببساطة:=='));
+  assert.ok(words.includes('مراجعة الكلمات') && words.includes('[[IMG:'));
+  assert.ok(!words.includes('==🔑 أولاً: القاعدة ببساطة:=='));
+  assert.ok(sentences.includes('ممنوع أي صورة'));
+});
