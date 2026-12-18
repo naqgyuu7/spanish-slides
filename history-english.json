@@ -1,6 +1,6 @@
 {
-  "nextNumber": 29,
-  "themeIndex": 0,
+  "nextNumber": 30,
+  "themeIndex": 1,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -29,7 +29,8 @@
     "محادثة تأجير سيارة في السفر",
     "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة",
-    "محادثة استلام المفقودات في صالة الأمتعة بالمطار"
+    "محادثة استلام المفقودات في صالة الأمتعة بالمطار",
+    "استعمال التعبير اليومي Let me في 4 ردود عملية وسريعة في العمل والتواصل مع الزملاء"
   ],
   "usedWords": [
     "Essential",
@@ -197,6 +198,10 @@
     "Excuse me, my bag is missing.",
     "Here is my ticket and tag.",
     "It is a black suitcase with a red ribbon.",
-    "What is my reference number, please?"
+    "What is my reference number, please?",
+    "Let me check first.",
+    "Let me send it now.",
+    "Let me think about it.",
+    "Let me know when it's ready."
   ]
 }
