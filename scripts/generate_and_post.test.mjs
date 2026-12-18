@@ -171,7 +171,7 @@ test('each draft type has its own explanation format', () => {
 test('sentences draft is uncrowded: one phrase per slide, dialogue split', () => {
   const sentences = innerSlidesTemplate(1);
   assert.equal(innerSlideCount(1), 7);
-  assert.equal(innerSlideCount(0), 5);
+  assert.equal(innerSlideCount(0), 7);
   assert.equal(innerSlideCount(2), 5);
   assert.ok(sentences.includes('عبارة جاهزة واحدة فقط في كل شريحة'));
   assert.ok(sentences.includes('دوران فقط كحد أقصى في كل شريحة محادثة'));
@@ -265,4 +265,31 @@ test('sendDraftToTikTok fails loudly when re-init also fails', async () => {
     /failed after re-init/
   );
   assert.equal(inits, 2);
+});
+
+import { splitCrowdedSlides, wrapLongSlideLine } from './generate_and_post.mjs';
+
+test('grammar slides are uncrowded: 7 inner slides, max 7 short lines', () => {
+  const grammar = innerSlidesTemplate(0);
+  assert.ok(grammar.includes('7 أسطر قصيرة كحد أقصى'));
+  assert.ok(grammar.includes('45 حرفاً كحد أقصى'));
+  assert.ok(grammar.includes('لا تزاحم الجمل'));
+  assert.ok(!grammar.includes('9 أسطر'));
+  const crowded = ['==رابعاً: أخطاء شائعة:==\n\n❌ Voy en casa\n✅ Voy a casa\nالترجمة: أذهب إلى البيت.\n\n❌ Soy en España\n✅ Soy de España\nالترجمة: أنا من إسبانيا.\n\n❌ Voy a el parque\n✅ Voy al parque\nالترجمة: أذهب إلى الحديقة.'];
+  const split = splitCrowdedSlides(crowded);
+  assert.ok(split.length >= 2);
+  for (const slide of split) {
+    assert.ok(slide.split('\n').filter(l => l.trim()).length <= 7, slide);
+  }
+  const wrapped = wrapLongSlideLine('حرف En يعني في للمكان أو وسيلة النقل وحرف De يعني من للأصل أو للملكية دائماً');
+  assert.ok(wrapped.length >= 2);
+  assert.ok(wrapped.every(l => l.length <= 48));
+});
+
+test('render has safe side margins and per-line width overflow check', () => {
+  const html = buildRenderHtml(['شريحة قواعد طويلة للاختبار'], 'lined-blue', 'Cairo', {});
+  assert.ok(html.includes('padding: 34px 72px 24px 72px'));
+  assert.ok(html.includes('font-size: 19px'));
+  assert.ok(html.includes('lineWidthOverflow'));
+  assert.ok(html.includes('text-wrap: balance'));
 });
