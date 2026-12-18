@@ -1,6 +1,6 @@
 {
-  "nextNumber": 30,
-  "themeIndex": 1,
+  "nextNumber": 31,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -30,7 +30,8 @@
     "التسوق وتجربة الملابس وتجنب خطأ الترجمة الحرفية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة",
     "محادثة استلام المفقودات في صالة الأمتعة بالمطار",
-    "استعمال التعبير اليومي Let me في 4 ردود عملية وسريعة في العمل والتواصل مع الزملاء"
+    "استعمال التعبير اليومي Let me في 4 ردود عملية وسريعة في العمل والتواصل مع الزملاء",
+    "موقف كاونتر الجوازات في المطار عند السفر للخارج"
   ],
   "usedWords": [
     "Essential",
@@ -202,6 +203,10 @@
     "Let me check first.",
     "Let me send it now.",
     "Let me think about it.",
-    "Let me know when it's ready."
+    "Let me know when it's ready.",
+    "I'm here on vacation.",
+    "I'm staying for five days.",
+    "Here is my hotel booking.",
+    "My return flight is on Friday."
   ]
 }
