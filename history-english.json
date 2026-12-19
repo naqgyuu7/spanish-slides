@@ -1,6 +1,6 @@
 {
-  "nextNumber": 32,
-  "themeIndex": 3,
+  "nextNumber": 33,
+  "themeIndex": 4,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -32,7 +32,8 @@
     "محادثة استلام المفقودات في صالة الأمتعة بالمطار",
     "استعمال التعبير اليومي Let me في 4 ردود عملية وسريعة في العمل والتواصل مع الزملاء",
     "موقف كاونتر الجوازات في المطار عند السفر للخارج",
-    "اختبار فضول لمحادثة قصيرة داخل التاكسي أو أوبر لتحديد المستوى بين A1 وA2"
+    "اختبار فضول لمحادثة قصيرة داخل التاكسي أو أوبر لتحديد المستوى بين A1 وA2",
+    "خطأ شائع في المكالمات الهاتفية: قول Who are you بدلاً من الصيغ المهذبة والطبيعية"
   ],
   "usedWords": [
     "Essential",
@@ -212,6 +213,10 @@
     "I'm in a hurry.",
     "How long will it take?",
     "Can I open the window?",
-    "Drop me off here, please."
+    "Drop me off here, please.",
+    "Who's speaking, please?",
+    "You're breaking up.",
+    "Hold on a second, please.",
+    "Can I call you back?"
   ]
 }
