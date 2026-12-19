@@ -47,7 +47,8 @@ test('words draft has NO promo slide, only small book line on voting slide', () 
   assert.ok(!slides.includes('__PROMO_SLIDE__'));
   const last = slides[slides.length - 1];
   assert.match(last, /\(Sí\)/);
-  assert.ok(last.trimEnd().endsWith(BIO_BOOK_LINE));
+  assert.ok(!last.includes('احفظ الدرس'));
+  assert.ok(last.indexOf(BIO_BOOK_LINE) < last.indexOf('وشاركه مع صديق'));
   assert.equal(last.split(BIO_BOOK_LINE).length - 1, 1);
   const html = buildRenderHtml(slides, 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
   assert.ok(!html.includes('__PROMO_SLIDE__'));
@@ -377,13 +378,14 @@ test('voting slide: ordered short lines, Sí/No own line, book line one line', (
   assert.ok(lines.includes('ولو أردت أن نتعلم: الأرقام من 1 إلى 20'));
   assert.ok(lines.includes('اكتب ~~(No)~~ ⏳'));
   assert.doesNotMatch(slide, /كيف تقول مرحباً|كيف تعدّ/);
-  // save/share one line each
-  assert.ok(lines.includes('📌 احفظ الدرس للرجوع إليه لاحقاً'));
+  // ad text replaces save line, share line kept after it, exactly once
+  assert.ok(!lines.some(l => l.includes('احفظ الدرس')));
   assert.ok(lines.includes('وشاركه مع صديق يتعلم الإسبانية 👈'));
+  assert.equal(lines[lines.length - 2], BIO_BOOK_LINE);
+  assert.equal(lines[lines.length - 1], 'وشاركه مع صديق يتعلم الإسبانية 👈');
+  assert.equal(lines.filter(l => l === BIO_BOOK_LINE).length, 1);
   // every line short enough for one rendered line
-  for (const l of lines.slice(0, -1)) assert.ok(l.replace(/[#@~]/g, '').length <= 48, l); // book line: nowrap auto-fit
-  // small book line last, exactly once
-  assert.equal(lines[lines.length - 1], BIO_BOOK_LINE);
+  for (const l of lines.filter(l => l !== BIO_BOOK_LINE)) assert.ok(l.replace(/[#@~]/g, '').length <= 48, l); // book line: nowrap auto-fit
   const html = buildRenderHtml([slide], 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
   assert.match(html, /voting-one-line/);
   assert.match(html, /\.bio-book-line \{[^}]*white-space: nowrap/);
