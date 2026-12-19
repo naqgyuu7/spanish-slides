@@ -347,19 +347,19 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
   assert.equal(seriesForLesson(67, [], 0), null);
 });
 
-test('slide colors: pistachio main titles, yellow sub-titles, blue rules/keywords', () => {
+test('slide text design: yellow main/sub titles, mint-sky rules/keywords (Akai reference)', () => {
   const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
-  assert.match(html, /\.hl-pistachio \{[^}]*#b7e4c7/);
+  assert.match(html, /\.hl-pistachio \{[^}]*#f7ed7c/); assert.ok(!html.includes('#b7e4c7')); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
   assert.match(html, /\.hl-yellow \{[^}]*#f7ed7c/);
-  assert.match(html, /\.hl-blue \{[^}]*#bfdbfe/);
+  
   assert.ok(html.includes("h.replace(/@@(.+?)@@/g, '<span class=\"hl-pistachio\">$1</span>')"));
   assert.match(html, /hl-blue/);
   assert.doesNotMatch(html, /hl-cyan|hl-pink|#fecdd3/);
   for (const slot of [0, 1, 2]) {
     const tpl = innerSlidesTemplate(slot);
-    assert.match(tpl, /البيستاج @@\.\.\.@@ للعنوان الرئيسي/);
+    assert.match(tpl, /الأصفر @@\.\.\.@@ للعنوان الرئيسي/);
     assert.match(tpl, /الأصفر ==\.\.\.== للعناوين الفرعية/);
-    assert.match(tpl, /الأزرق ~~\.\.\.~~ للقواعد والكلمات/);
+    assert.match(tpl, /السماوي النعناعي ~~\.\.\.~~ للقواعد والكلمات/);
     assert.match(tpl, /# @@\[عنوان/);
   }
   assert.match(buildCoverSlide('لو أوقفك شرطي في إسبانيا'), /## @@تعلم اللغة الإسبانية/);
