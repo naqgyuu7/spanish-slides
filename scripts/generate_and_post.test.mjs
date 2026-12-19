@@ -108,10 +108,10 @@ test('instagram final slide is a light text-only books ad', () => {
   for (const word of banned) assert.ok(!slide.includes(word), word);
 });
 
-test('TikTok backgrounds rotate white dotted and creamy dotted only', () => {
+test('TikTok backgrounds rotate all light backgrounds', () => {
   // Default TARGET_PLATFORM in tests is tiktok. Akai 2026-12-19:
-  // white dotted reference + «كريمي منقّط» («اعتمده ايضا»).
-  assert.deepEqual(APPROVED_THEMES, ['dots-gray', 'cream-dashed']);
+  // «ارجع الخلفيات كلها» — all previous light themes + creamy dotted.
+  assert.deepEqual(APPROVED_THEMES, ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed']);
   const html = buildRenderHtml(['شريحة اختبار'], 'cream-dashed', 'Cairo', {});
   assert.match(html, /theme-cream-dashed/);
   assert.match(html, /#fdf9ef/);
@@ -431,16 +431,16 @@ import { validateVisualQa, LIGHT_THEMES } from './generate_and_post.mjs';
 const qaSlides = (slot = 0) => assembleLessonSlides(
   lesson, buildCoverSlide('لو أوقفك شرطي في إسبانيا، احفظ هذه الجمل 🚨'), inner, slot);
 
-test('visual QA gate passes a compliant draft on both dotted backgrounds', () => {
+test('visual QA gate passes a compliant draft on all light backgrounds', () => {
   for (const theme of LIGHT_THEMES) {
     assert.equal(validateVisualQa(qaSlides(0), { slot: 0, theme }).ok, true);
     assert.equal(validateVisualQa(qaSlides(2), { slot: 2, theme }).ok, true);
   }
-  assert.deepEqual(LIGHT_THEMES, ['dots-gray', 'cream-dashed']);
+  assert.deepEqual(LIGHT_THEMES, ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed']);
 });
 
-test('visual QA gate rejects non-dotted backgrounds', () => {
-  for (const theme of ['dark', 'dark-grid', 'easynotes', 'lined-blue', 'paper-warm']) {
+test('visual QA gate rejects dark backgrounds', () => {
+  for (const theme of ['dark', 'dark-grid', 'dark-dots', 'dark-check']) {
     assert.throws(() => validateVisualQa(qaSlides(0), { slot: 0, theme }), /Visual QA gate failed; draft NOT sent/);
   }
 });

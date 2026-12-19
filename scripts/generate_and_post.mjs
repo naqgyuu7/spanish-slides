@@ -45,11 +45,11 @@ const CAIRO_FONT_FACE_CSS = [600, 700, 800].map(weight => {
   return `@font-face { font-family: 'Cairo'; src: ${src} format('woff2'); font-weight: ${weight}; font-style: normal; font-display: swap; }`;
 }).filter(Boolean).join('\n  ');
 
-// TikTok: exactly two backgrounds rotating (Akai 2026-12-19): white
-// dotted (his reference slide) and creamy dotted «كريمي منقّط» from
-// Slides Studio («اعتمده ايضا») — no black/dark slides (2026-12-15).
+// TikTok: all light backgrounds rotating (Akai 2026-12-19: «ارجع
+// الخلفيات كلها») — previous light themes plus white dotted and
+// creamy dotted «كريمي منقّط»; no black/dark slides (2026-12-15).
 // Instagram keeps the full rotation including dark themes.
-const LIGHT_THEMES = ['dots-gray', 'cream-dashed'];
+const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed'];
 const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
 const APPROVED_THEMES = IS_INSTAGRAM
   ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
@@ -1275,12 +1275,12 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     };
 
     // فحص بصري على الشريحة المرسومة نفسها (Akai): عنوان سطر واحد، بلا قص،
-    // سطور مرتبة غير ملتصقة، خلفية منقطة، علم الغلاف، نص الإعلان مرة واحدة.
+    // سطور مرتبة غير ملتصقة، خلفية فاتحة معتمدة، علم الغلاف، نص الإعلان مرة واحدة.
     {
       const failures = [];
       const elRect = el.getBoundingClientRect();
-      if (!IS_INSTAGRAM && !/(theme-dots-gray|theme-cream-dashed)/.test(el.className)) {
-        failures.push('background is not creamy/white dotted: ' + el.className);
+      if (!IS_INSTAGRAM && !/(theme-easynotes|theme-lined-cream|theme-dots-gray|theme-lined-blue|theme-paper-warm|theme-cream-dashed)/.test(el.className)) {
+        failures.push('background is not an approved light background: ' + el.className);
       }
       const ps = [...body.querySelectorAll('p')];
       let prevRect = null;
@@ -1409,7 +1409,7 @@ function validateVisualQa(slides, { slot, theme } = {}) {
   const list = Array.isArray(slides) ? slides.map(x => String(x ?? '')) : [];
   if (list.length < 3) failures.push(`slide count ${list.length} < 3`);
   if (theme !== undefined && !LIGHT_THEMES.includes(theme)) {
-    failures.push(`background "${theme}" is not creamy/white dotted (${LIGHT_THEMES.join(', ')})`);
+    failures.push(`background "${theme}" is not an approved light background (${LIGHT_THEMES.join(', ')})`);
   }
   const cover = list[0] || '';
   if (!cover.includes('🇪🇸')) failures.push('cover slide has no Spain flag 🇪🇸');
@@ -1509,7 +1509,7 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
       if (renderedBioLines !== 1) {
         throw new Error(`Visual QA gate failed; draft NOT sent: small ad text rendered ${renderedBioLines} times, must be exactly once`);
       }
-      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, dotted background, no promo slide, ad text once, images words-only, flag on cover).`);
+      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, images words-only, flag on cover).`);
     }
     return files;
   } finally {
