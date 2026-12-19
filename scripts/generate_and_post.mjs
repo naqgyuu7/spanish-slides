@@ -409,8 +409,8 @@ function resolveDraftSlotIndex(lessonNumber, now = new Date()) {
   }
   return draftSlotIndex(lessonNumber);
 }
-function draftFormat(lessonNumber) {
-  return DRAFT_FORMATS[resolveDraftSlotIndex(lessonNumber)];
+function draftFormat(slot) {
+  return DRAFT_FORMATS[slot];
 }
 
 // سلاسل المنشورات المثبتة الناجحة (Akai 2026-12-19): إعادة نفس الصيغ
@@ -425,9 +425,8 @@ function pickUnusedSeriesItem(pool, usedTopics) {
   if (fresh.length) return fresh[0];
   return pool[used.size % pool.length];
 }
-function seriesForLesson(lessonNumber, usedTopics = []) {
+function seriesForLesson(lessonNumber, usedTopics = [], slot = resolveDraftSlotIndex(lessonNumber)) {
   if (IS_INSTAGRAM) return null;
-  const slot = resolveDraftSlotIndex(lessonNumber);
   if (slot === 1) {
     const item = pickUnusedSeriesItem(SITUATION_SERIES, usedTopics);
     return { name: 'مواقف في إسبانيا', topic: `سلسلة مواقف في إسبانيا: ${item}`,
@@ -472,8 +471,12 @@ function buildDescriptionWithPromiseFirstLine(description, coverHook) {
 }
 // الصور لمسودة الكلمات فقط (Akai): النموذج يضع علامات IMG أحياناً في
 // القواعد والمحادثات رغم التعليمات، فنحذفها حتمياً قبل العرض.
-function stripImageMarkers(slides, lessonNumber) {
-  if (resolveDraftSlotIndex(lessonNumber) === 2) return slides;
+function stripImageMarkers(slides, slot) {
+  // Deny by default: only an explicit words slot (2) may keep images.
+  // Lesson 67 (2026-12-18) was a grammar topic sent in the words hour,
+  // so slot-by-clock alone kept its images; callers must pass the one
+  // frozen slot for the whole run, never re-derive it from time/number.
+  if (slot === 2) return slides;
   return slides.map(slide => String(slide)
     .replace(/\[\[IMG(?:URL)?:[^\]]+\]\]/g, '')
     .replace(/\n{3,}/g, '\n\n')
@@ -481,8 +484,16 @@ function stripImageMarkers(slides, lessonNumber) {
 }
 // تجربة تيك توك الإسباني فقط: الخانة الثالثة (الكلمات) وحدها تحمل
 // الشريحة الترويجية الناعمة، والأوليان قيمة خالصة.
-function isTikTokPromoSlot(lessonNumber) {
-  return !IS_INSTAGRAM && resolveDraftSlotIndex(lessonNumber) === 2;
+function isTikTokPromoSlot(slot) {
+  return !IS_INSTAGRAM && slot === 2;
+}
+// Final gate before rendering: grammar/sentences leave with zero images.
+function enforceImagePolicy(slides, slot) {
+  const cleaned = stripImageMarkers(slides, slot);
+  if (slot !== 2 && cleaned.some(slide => /\[\[IMG(?:URL)?:/.test(String(slide)))) {
+    throw new Error('Image marker survived in a non-words draft; refusing to render');
+  }
+  return cleaned;
 }
 
 async function proofreadSlides(slides, title) {
@@ -574,7 +585,7 @@ function splitCrowdedSlides(slides, { maxLines = GRAMMAR_MAX_LINES, maxSlides = 
 }
 
 
-function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
+function assembleLessonSlides(parsed, coverSlide, innerSlides, slot) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
   if (IS_INSTAGRAM) {
@@ -582,7 +593,7 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
   }
   // تيك توك الإسباني (تجربة 2026-12-15): القواعد والمحادثات قيمة خالصة
   // تنتهي بشريحة التصويت، والكلمات وحدها تُختم بالترويج الناعم.
-  if (isTikTokPromoSlot(lessonNumber)) {
+  if (isTikTokPromoSlot(slot)) {
     return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-promo'), '__PROMO_SLIDE__'];
   }
   return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value')];
@@ -727,9 +738,9 @@ ${IS_INSTAGRAM ? '5' : '6'}) العنصر الأخير: ==مراجعة الكل�
 تستعمل فيها إحداهما اليوم.`;
 }
 
-async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1) {
+async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1, slot = resolveDraftSlotIndex(lessonNumber)) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
-  const series = seriesForLesson(lessonNumber, allUsed);
+  const series = seriesForLesson(lessonNumber, allUsed, slot);
   const assignedTopic = series ? series.topic : pickTopic(allUsed);
 
   const audienceInstruction = IS_INSTAGRAM
@@ -737,16 +748,16 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1)
     : 'الجمهور هو متعلمو الإسبانية العرب المبتدئون.';
   const promoInstruction = IS_INSTAGRAM
     ? ''
-    : (isTikTokPromoSlot(lessonNumber)
+    : (isTikTokPromoSlot(slot)
       ? 'هذه مسودة الكلمات، وستُختم بشريحة ترويجية ناعمة لكتابي جاهزة مسبقاً، فلا تذكر الكتاب أو الشراء في الشرائح أو الوصف.'
       : 'هذه مسودة قيمة خالصة: ممنوع ذكر أي كتاب أو شراء أو رابط أو ترويج في الشرائح أو الوصف، وركّز على الدرس والحفظ والتعليق فقط.');
-  const draftSlot = resolveDraftSlotIndex(lessonNumber);
+  const draftSlot = slot;
   const innerCount = innerSlideCount(draftSlot);
   const innerSlideList = Array.from({ length: innerCount }, (_, i) => `    "الشريحة ${i + 2}"`).join(',\n');
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 ${promoInstruction}
 ${audienceInstruction}
-موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(lessonNumber)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
+موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(draftSlot)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
@@ -815,7 +826,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         }
         innerSlides = innerSlides.slice(0, innerCount);
         parsed.topic = assignedTopic;
-        innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), lessonNumber);
+        innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), draftSlot);
         if (draftSlot === 0) innerSlides = splitCrowdedSlides(innerSlides);
 
         parsed.coverHook = cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' ');
@@ -823,7 +834,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         parsed.catchyTitle = ensureDistinctCatchyTitle(parsed.catchyTitle || parsed.title, parsed.coverHook, lessonNumber);
         parsed.title = parsed.catchyTitle;
         parsed.description = buildDescriptionWithPromiseFirstLine(parsed.description || '', parsed.coverHook);
-        parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber);
+        parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, draftSlot);
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
         return parsed;
       }
@@ -1631,7 +1642,8 @@ async function main() {
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
   const fontFamily = FONT_FAMILY;
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
-  const promoSlot = isTikTokPromoSlot(history.nextNumber);
+  const draftSlot = resolveDraftSlotIndex(history.nextNumber);
+  const promoSlot = isTikTokPromoSlot(draftSlot);
   const promoConfig = promoSlot
     ? buildPromoConfig()
     : { headline: '', images: [], body: '', subline: '', cta: '' };
@@ -1644,7 +1656,7 @@ async function main() {
   }
 
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
-  const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber);
+  const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber, draftSlot);
 
   const outDir = path.join(OUTPUT_ROOT, lessonId);
   {
@@ -1653,7 +1665,9 @@ async function main() {
     const hit = banned.find(w => all.includes(w));
     if (hit) throw new Error('Banned hype word found before sending: ' + hit);
   }
-  lesson.slides = await resolveWordImages(stripImageMarkers(lesson.slides, history.nextNumber));
+  lesson.slides = draftSlot === 2
+    ? await resolveWordImages(enforceImagePolicy(lesson.slides, draftSlot))
+    : enforceImagePolicy(lesson.slides, draftSlot);
   assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
   const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
 
@@ -1716,6 +1730,7 @@ export {
   resolveDraftSlotIndex,
   rankGeminiModels,
   stripImageMarkers,
+  enforceImagePolicy,
   enforceSpainVocabulary,
   scoreWordImage,
   resolveWordImages,

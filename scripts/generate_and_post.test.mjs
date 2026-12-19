@@ -26,13 +26,13 @@ test('slot order is grammar, conversations, words', () => {
   assert.equal(draftSlotIndex(52), 0);
   assert.equal(draftSlotIndex(53), 1);
   assert.equal(draftSlotIndex(54), 2);
-  assert.equal(isTikTokPromoSlot(52), false);
-  assert.equal(isTikTokPromoSlot(53), false);
-  assert.equal(isTikTokPromoSlot(54), true);
+  assert.equal(isTikTokPromoSlot(0), false);
+  assert.equal(isTikTokPromoSlot(1), false);
+  assert.equal(isTikTokPromoSlot(2), true);
 });
 
 test('grammar and conversation drafts end in Sí/No voting with one light bio-book line', () => {
-  for (const n of [52, 53]) {
+  for (const n of [0, 1]) {
     const slides = assembleLessonSlides(lesson, 'cover', inner, n);
     assert.equal(slides.length, 7);
     assert.ok(!slides.includes('__PROMO_SLIDE__'));
@@ -47,7 +47,7 @@ test('grammar and conversation drafts end in Sí/No voting with one light bio-bo
 });
 
 test('words draft ends with exactly one soft single-book promo slide', () => {
-  const slides = assembleLessonSlides(lesson, 'cover', inner, 54);
+  const slides = assembleLessonSlides(lesson, 'cover', inner, 2);
   assert.equal(slides.length, 8);
   assert.equal(slides.filter(s => s === '__PROMO_SLIDE__').length, 1);
   assert.equal(slides[slides.length - 1], '__PROMO_SLIDE__');
@@ -128,17 +128,32 @@ test('TikTok themes exclude black/dark slides', () => {
   }
 });
 
-import { stripImageMarkers, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';
+import { stripImageMarkers, enforceImagePolicy, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';
 
-test('image markers stripped from grammar and sentences, kept in words', () => {
+test('image markers stripped from grammar and sentences, kept only in explicit words slot', () => {
   const slides = ['درس\n[[IMG:coffee]]\nنص'];
-  process.env.LESSON_SLOT = 'grammar';
+  assert.equal(stripImageMarkers(slides, 0)[0].includes('[[IMG'), false);
   assert.equal(stripImageMarkers(slides, 1)[0].includes('[[IMG'), false);
-  process.env.LESSON_SLOT = 'sentences';
-  assert.equal(stripImageMarkers(slides, 2)[0].includes('[[IMG'), false);
-  process.env.LESSON_SLOT = 'words';
-  assert.equal(stripImageMarkers(slides, 3)[0].includes('[[IMG:coffee]]'), true);
-  delete process.env.LESSON_SLOT;
+  assert.equal(stripImageMarkers(slides, 2)[0].includes('[[IMG:coffee]]'), true);
+  // Deny by default: no/unknown slot never keeps images.
+  assert.equal(stripImageMarkers(slides)[0].includes('[[IMG'), false);
+  assert.equal(stripImageMarkers(slides, undefined)[0].includes('[[IMG'), false);
+});
+
+test('regression Lesson 67: grammar lesson with IMG markers leaves with zero images', () => {
+  // Este/Esta/Esto grammar content, model emitted word-card images.
+  const grammarSlides = [
+    'Este libro = هذا الكتاب\n[[IMG:book]]\nEste libro es bueno',
+    'Este coche = هذه السيارة\n[[IMG:car]]\n[[IMGURL:https://x.test/dollar.jpg]]',
+    'Esto = هذا\n[[IMG:box]]\n¿Qué es esto?',
+  ];
+  for (const slot of [0, 1]) {
+    const out = enforceImagePolicy(grammarSlides, slot);
+    assert.equal(out.some(slide => slide.includes('[[IMG')), false);
+    assert.match(out[0], /Este libro/);
+  }
+  // Words slot keeps markers for relevance-checked resolution.
+  assert.equal(enforceImagePolicy(grammarSlides, 2)[0].includes('[[IMG:book]]'), true);
 });
 
 test('Spain vocabulary enforced deterministically', () => {
@@ -319,4 +334,14 @@ test('catchy title distinct from hook; caption first line is the promise', () =>
   assert.equal(ensureDistinctCatchyTitle('تعلم اسباني 🇪🇸 جمل تنقذك', hook, 53), 'تعلم اسباني 🇪🇸 جمل تنقذك');
   const desc = buildDescriptionWithPromiseFirstLine('احفظ الدرس وعلّق', hook);
   assert.equal(desc.split('\n')[0], hook);
+});
+
+test('regression: pronunciation series is grammar slot and strips images', () => {
+  const series = seriesForLesson(52, [], 0);
+  assert.equal(series.name, 'أسرار النطق');
+  const out = enforceImagePolicy(['حرف C\n[[IMG:letter]]\ncasa'], 0);
+  assert.equal(out[0].includes('[[IMG'), false);
+  // Explicit slot wins over lesson-number rotation (desync guard).
+  assert.equal(seriesForLesson(67, [], 2).name, '10 كلمات');
+  assert.equal(seriesForLesson(67, [], 0), null);
 });
