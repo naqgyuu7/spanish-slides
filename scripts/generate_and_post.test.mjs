@@ -359,3 +359,33 @@ test('cover title stays on one line: nowrap, wide bar, auto-fit font', () => {
   assert.match(html, /\.slide-line-cover \{[^}]*white-space: nowrap;[^}]*width: calc\(100% \+ 88px\)/);
   assert.match(html, /while \(t\.scrollWidth > t\.clientWidth && coverSz > 18\)/);
 });
+
+import { buildVotingSlide } from './generate_and_post.mjs';
+
+test('voting slide: ordered short lines, Sí/No own line, book line one line', () => {
+  const slide = buildVotingSlide({
+    nextCategory: 'درس القواعد',
+    nextOption1: 'التحيات والتعارف: كيف تقول مرحباً وتعرّف بنفسك بالإسبانية بالتفصيل',
+    nextOption2: 'الأرقام من 1 إلى 20: كيف تعدّ وتسأل عن السعر بالإسبانية',
+  }, 'tiktok-value');
+  const lines = slide.split('\n').filter(l => l.trim());
+  // title one line
+  assert.match(lines[0], /^# @@💬 ما درس القواعد القادم الذي تفضله؟@@$/);
+  // long descriptions stripped to short topic, each option = topic line + Sí/No line
+  assert.ok(lines.includes('لو أردت أن نتعلم: التحيات والتعارف'));
+  assert.ok(lines.includes('اكتب ~~(Sí)~~ ❤️'));
+  assert.ok(lines.includes('ولو أردت أن نتعلم: الأرقام من 1 إلى 20'));
+  assert.ok(lines.includes('اكتب ~~(No)~~ ⏳'));
+  assert.doesNotMatch(slide, /كيف تقول مرحباً|كيف تعدّ/);
+  // save/share one line each
+  assert.ok(lines.includes('📌 احفظ الدرس للرجوع إليه لاحقاً'));
+  assert.ok(lines.includes('وشاركه مع صديق يتعلم الإسبانية 👈'));
+  // every line short enough for one rendered line
+  for (const l of lines.slice(0, -1)) assert.ok(l.replace(/[#@~]/g, '').length <= 48, l); // book line: nowrap auto-fit
+  // small book line last, exactly once
+  assert.equal(lines[lines.length - 1], BIO_BOOK_LINE);
+  const html = buildRenderHtml([slide], 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
+  assert.match(html, /voting-one-line/);
+  assert.match(html, /\.bio-book-line \{[^}]*white-space: nowrap/);
+  assert.match(html, /\.slide-voting-mode \.slide-body-content p \{ text-align: center !important/);
+});

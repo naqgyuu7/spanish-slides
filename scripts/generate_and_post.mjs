@@ -211,42 +211,52 @@ const BIO_BOOK_LINE = '📚 الكتاب الكامل «الإسبانية من 
 // variant: 'legacy' (إنستغرام، كما هو دون تغيير) أو 'tiktok-value'
 // (مسودة قيمة خالصة: خيارا التصويت Sí / No بقرار Akai 2026-12-15، ولا إشارة لأي شريحة ترويجية)
 // أو 'tiktok-promo' (مسودة الكلمات مع الشريحة الترويجية الناعمة بعدها).
+function shortVotingTopic(raw, fallback) {
+  // اسم موضوع قصير فقط: ما قبل النقطتين، بلا وصف طويل يلتفّ بشكل ملخبط
+  let t = cleanSlideText(raw || fallback).replace(/\n+/g, ' ').split(/[:：]/)[0].trim();
+  t = t.replace(/^[()«»"']+|[()«»"']+$/g, '').trim();
+  if (t.length > 30) {
+    t = t.slice(0, 30).replace(/\s+\S*$/, '').trim();
+  }
+  return t || fallback;
+}
+
 function buildVotingSlide(lesson, variant = 'legacy') {
   const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
-  const opt1 = cleanSlideText(
-    lesson.nextOption1 || 'التحيات والتعارف: كيف تقول مرحباً وتعرّف بنفسك بالإسبانية'
-  ).replace(/\n+/g, ' ');
-  const opt2 = cleanSlideText(
-    lesson.nextOption2 || 'الأرقام من 1 إلى 20: كيف تعدّ وتسأل عن السعر بالإسبانية'
-  ).replace(/\n+/g, ' ');
-
+  const opt1 = shortVotingTopic(lesson.nextOption1, 'التحيات والتعارف');
+  const opt2 = shortVotingTopic(lesson.nextOption2, 'الأرقام من 1 إلى 20');
+  // كل خيار سطران قصيران متوازنان: الموضوع، ثم اكتب Sí/No مظللة
+  const optionLines = [
+    `لو أردت أن نتعلم: ${opt1}`,
+    'اكتب ~~(Sí)~~ ❤️',
+    '',
+    `ولو أردت أن نتعلم: ${opt2}`,
+    'اكتب ~~(No)~~ ⏳',
+  ];
   if (variant === 'legacy') {
     return [
       `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
       '',
-      `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
-      '',
-      `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⏳`,
+      ...optionLines,
       '',
       'مستني كومنتاتكم تحت! 👇',
       '',
-      '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈',
+      '📌 احفظ الدرس للرجوع إليه لاحقاً',
+      'واسحب للشريحة الأخيرة 👈',
     ].join('\n');
   }
-  const closing = '📌 احفظ الدرس للرجوع إليه لاحقاً، وشاركه مع صديق يتعلم الإسبانية 👈';
   const lines = [
     `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
     '',
-    `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
-    '',
-    `ولو أردت أن نتعلم (${opt2})، اكتب ~~(No)~~ ⏳`,
+    ...optionLines,
     '',
     'مستني كومنتاتكم تحت! 👇',
     '',
-    closing,
+    '📌 احفظ الدرس للرجوع إليه لاحقاً',
+    'وشاركه مع صديق يتعلم الإسبانية 👈',
   ];
-  // Akai 2026-12-19: لا شريحة إعلان إطلاقاً. فقط سطر صغير أسفل
-  // شريحة التصويت الأخيرة في كل مسودات تيك توك.
+  // Akai 2026-12-19: لا شريحة إعلان إطلاقاً. فقط سطر صغير واحد
+  // أسفل شريحة التصويت الأخيرة في كل مسودات تيك توك.
   lines.push('', BIO_BOOK_LINE);
   return lines.join('\n');
 }
@@ -742,8 +752,8 @@ ${audienceInstruction}
   "coverHook": "هوك الغلاف: وعد أو موقف حقيقي في سطرين إلى 3 أسطر قصيرة، لا اسم الدرس أبداً (بدون رموز @@ أو == أو ~~ أو #)",
   "description": "السطر الأول وعد أو موقف حقيقي، ثم سطر يشجع على الحفظ والتعليق (بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
-  "nextOption1": "وصف مشوّق لموضوع درس قادم أول للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
-  "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
+  "nextOption1": "اسم موضوع درس قادم أول قصير جداً (2 إلى 5 كلمات فقط، بلا وصف ولا نقطتين) للمبتدئين تماماً A1 وغير موجود في القائمة السابقة",
+  "nextOption2": "اسم موضوع درس قادم ثانٍ قصير جداً (2 إلى 5 كلمات فقط، بلا وصف ولا نقطتين) للمبتدئين تماماً A1 وغير موجود في القائمة السابقة",
   "slides": [
 ${innerSlideList}
   ]
@@ -890,7 +900,10 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   .slide-body-content { display: flex; flex-direction: column; gap: 20px; width: 100%; flex: 1; justify-content: center; padding: 18px 0; }
   .slide-body-content p { text-wrap: balance; overflow-wrap: break-word; }
-  .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
+  .slide-voting-mode .slide-body-content { margin: auto 0; gap: 7px; padding: 8px 0; }
+  .slide-voting-mode .slide-body-content p { text-align: center !important; text-wrap: balance; line-height: 1.55; }
+  .slide-voting-mode .slide-line-spacer { height: 0.35em; }
+  .voting-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
   .slide-sentences-mode { line-height: 1.68; }
   .slide-sentences-mode .slide-body-content { margin: auto 0; gap: 17px; }
@@ -917,7 +930,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
 
   /* الشريحة 8: بطاقة إعلان الكتب المستقلة بمقاسات صارمة تمنع التمدد أو القص */
-  .bio-book-line { font-size: 15px !important; font-weight: 700; opacity: .88; line-height: 1.45; margin-top: 6px; }
+  .bio-book-line { font-size: 15px; font-weight: 700; opacity: .88; line-height: 1.45; margin-top: 6px; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   .promo-body {
     width: 100%;
     margin: auto 0;
@@ -1106,7 +1119,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
 
-    let currentSize = isCover ? 23 : 22.5;
+    let currentSize = isCover ? 23 : (isVoting ? 21 : 22.5);
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1151,6 +1164,8 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         if (clean.includes('الكتاب الكامل') && clean.includes('في البايو')) {
           p.className = 'bio-book-line';
           p.style.textAlign = 'center';
+        } else if (isVoting) {
+          p.className = 'voting-one-line';
         }
       }
       p.innerHTML = formatInline(clean);
@@ -1187,15 +1202,20 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     });
     applyHeadingSizes(currentSize);
     el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 13) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    // شريحة التصويت: كل سطر في سطر واحد (خيارا Sí/No والحفظ والمشاركة
+    // وسطر الكتاب الصغير) بتصغير تلقائي بدل الالتفاف الملخبط
+    el.querySelectorAll('.voting-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    el.querySelectorAll('.bio-book-line').forEach(t => { let ts = 15; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 10) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
 
     const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
-    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover)')].map(t => t.scrollWidth - t.clientWidth));
+    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
     while ((body.scrollHeight > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
       el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7';
       applyHeadingSizes(currentSize);
+      el.querySelectorAll('.voting-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     }
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));
     window.__slideOverflow = {
