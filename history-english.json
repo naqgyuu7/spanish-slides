@@ -1,6 +1,6 @@
 {
-  "nextNumber": 31,
-  "themeIndex": 2,
+  "nextNumber": 32,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -31,7 +31,8 @@
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون في المطار عند التأخر أو فقدان الأمتعة",
     "محادثة استلام المفقودات في صالة الأمتعة بالمطار",
     "استعمال التعبير اليومي Let me في 4 ردود عملية وسريعة في العمل والتواصل مع الزملاء",
-    "موقف كاونتر الجوازات في المطار عند السفر للخارج"
+    "موقف كاونتر الجوازات في المطار عند السفر للخارج",
+    "اختبار فضول لمحادثة قصيرة داخل التاكسي أو أوبر لتحديد المستوى بين A1 وA2"
   ],
   "usedWords": [
     "Essential",
@@ -207,6 +208,10 @@
     "I'm here on vacation.",
     "I'm staying for five days.",
     "Here is my hotel booking.",
-    "My return flight is on Friday."
+    "My return flight is on Friday.",
+    "I'm in a hurry.",
+    "How long will it take?",
+    "Can I open the window?",
+    "Drop me off here, please."
   ]
 }
