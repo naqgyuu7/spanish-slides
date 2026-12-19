@@ -172,7 +172,7 @@ test('sentences draft is uncrowded: one phrase per slide, dialogue split', () =>
   const sentences = innerSlidesTemplate(1);
   assert.equal(innerSlideCount(1), 7);
   assert.equal(innerSlideCount(0), 7);
-  assert.equal(innerSlideCount(2), 5);
+  assert.equal(innerSlideCount(2), 6);
   assert.ok(sentences.includes('عبارة جاهزة واحدة فقط في كل شريحة'));
   assert.ok(sentences.includes('دوران فقط كحد أقصى في كل شريحة محادثة'));
   assert.ok(sentences.includes('تكملة المحادثة'));
@@ -292,4 +292,31 @@ test('render has safe side margins and per-line width overflow check', () => {
   assert.ok(html.includes('font-size: 19px'));
   assert.ok(html.includes('lineWidthOverflow'));
   assert.ok(html.includes('text-wrap: balance'));
+});
+
+import { HOOK_STYLES, PINNED_TITLE_RULES, seriesForLesson, ensureDistinctCatchyTitle, buildDescriptionWithPromiseFirstLine } from './generate_and_post.mjs';
+
+test('pinned strategy: hooks are promise/situation, never lesson names', () => {
+  for (const hook of HOOK_STYLES) assert.doesNotMatch(hook, /تصريف أفعال|الفرق بين|ضمائر الفاعل|القاعدة المختصرة/);
+  assert.match(PINNED_TITLE_RULES, /وعد واضح أو موقف حقيقي/);
+  assert.match(PINNED_TITLE_RULES, /مختلف تماماً عن coverHook/);
+});
+
+test('series rotation: situations, 10 words, alternating pronunciation', () => {
+  assert.equal(seriesForLesson(53, []).name, 'مواقف في إسبانيا');
+  assert.equal(seriesForLesson(54, []).name, '10 كلمات');
+  assert.equal(seriesForLesson(49, []), null);
+  assert.equal(seriesForLesson(52, []).name, 'أسرار النطق');
+  const next = seriesForLesson(53, ['سلسلة مواقف في إسبانيا: أوقفك شرطي في الشارع']);
+  assert.doesNotMatch(next.topic, /شرطي/);
+  assert.equal(innerSlideCount(2), 6);
+  assert.match(innerSlidesTemplate(2), /10 كلمات بالضبط/);
+});
+
+test('catchy title distinct from hook; caption first line is the promise', () => {
+  const hook = 'لو أوقفك شرطي في إسبانيا، احفظ هذه الجمل';
+  assert.notEqual(ensureDistinctCatchyTitle(hook, hook, 53), hook);
+  assert.equal(ensureDistinctCatchyTitle('تعلم اسباني 🇪🇸 جمل تنقذك', hook, 53), 'تعلم اسباني 🇪🇸 جمل تنقذك');
+  const desc = buildDescriptionWithPromiseFirstLine('احفظ الدرس وعلّق', hook);
+  assert.equal(desc.split('\n')[0], hook);
 });

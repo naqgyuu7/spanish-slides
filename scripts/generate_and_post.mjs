@@ -53,17 +53,23 @@ const APPROVED_THEMES = IS_INSTAGRAM
   ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
   : LIGHT_THEMES;
 
-// 10 قوالب هوك عملية ومباشرة (بدون كلمات مبالغة)
+// قوالب هوك على نهج المنشورات المثبتة الناجحة (Akai 2026-12-19):
+// المثبتة 155K/233.6K/146K بدأت بوعد أو موقف، والحديثة 676/527/308
+// بدأت باسم الدرس. الهوك وعد أو موقف حقيقي دائماً، لا اسم قاعدة أبداً.
 const HOOK_STYLES = [
-  'ابدأ أي محادثة بالإسبانية بثقة في دقيقة: أول عبارات تحتاجها 🇪🇸',
-  'لا ترتبك بعد اليوم عند استخدام (...) 🇪🇸',
-  'التعلم بالإسبانية بدون تردد: القاعدة السهلة 👋',
-  'أول عبارات تحتاجها لتتحدث الإسبانية فوراً 🇪🇸',
-  'كيف تقول (...) بالإسبانية من أول مرة؟ 🇪🇸',
-  'لماذا يرتبك المبتدئون عند استخدام (...)؟ 🇪🇸',
-  'القاعدة المختصرة والواضحة لاستخدام (...) ✅🇪🇸',
-  'تحدث الإسبانية بثقة: (...) في موقف حقيقي 🇪🇸',
+  'لو أوقفك شرطي في إسبانيا، احفظ هذه الجمل قبل أن تسافر 🚨🇪🇸',
+  'تعرف تقول «أنا جائع» بالإسبانية... لكن هل تعرف تطلب أكلك؟ 🇪🇸',
+  '10 كلمات إسبانية سريعة وسهلة للمبتدئين ⚡🇪🇸',
+  'كيف تنطق الحروف التي يتغير صوتها في الإسبانية؟ 🇪🇸',
+  'في مطعم في مدريد: جمل تنقذك من أول مرة 🇪🇸',
+  'لا تقل «أنا جائع» بطريقة خاطئة! 🇪🇸',
+  'احفظها كلها في دقيقة واحدة، دون جدول طويل 🇪🇸',
+  'وصلت إلى الفندق ولا تعرف ماذا تقول؟ ابدأ بهذه الجمل 🇪🇸',
 ];
+const PINNED_TITLE_RULES = `قاعدة العناوين المثبتة الناجحة (Akai 2026-12-19، إلزامية):
+- coverHook وأول سطر في description: وعد واضح أو موقف حقيقي يعيشه المشاهد (مطعم، شرطة، فندق، مطار، سوق)، وممنوع نهائياً أن يبدأ أيٌّ منهما باسم الدرس أو القاعدة أو التصريف (لا «تصريف أفعال...» ولا «الفرق بين...» ولا «ضمائر الفاعل...»).
+- catchyTitle عنوان جذاب مختلف تماماً عن coverHook: لا يعيد صياغته ولا يشاركه عباراته، ويصلح لخانة Add a catchy title.
+- title هو نفس catchyTitle حرفياً.`;
 
 const THEMES_CSS = `
   .theme-easynotes { background-color:#e9eff7; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#182232; }
@@ -406,6 +412,64 @@ function resolveDraftSlotIndex(lessonNumber, now = new Date()) {
 function draftFormat(lessonNumber) {
   return DRAFT_FORMATS[resolveDraftSlotIndex(lessonNumber)];
 }
+
+// سلاسل المنشورات المثبتة الناجحة (Akai 2026-12-19): إعادة نفس الصيغ
+// الثلاث بمحتوى جديد كل مرة. الجمل = مواقف في إسبانيا، الكلمات =
+// 10 كلمات، والقواعد تتناوب بين درس قواعد وأسرار النطق.
+const SITUATION_SERIES = ['أوقفك شرطي في الشارع','طلب الطعام في مطعم','حجز غرفة في فندق','في المطار عند الجوازات','شراء تذكرة قطار','سؤال عن الاتجاهات في مدريد','في الصيدلية وأنت مريض','التسوق وسؤال عن الثمن','ركوب سيارة أجرة','في المستشفى','حجز طاولة بالهاتف','ضاع جواز سفرك'];
+const TEN_WORDS_SERIES = ['كلمات المطعم والطعام','كلمات السفر والمطار','كلمات الفندق','كلمات السوق والتسوق','كلمات الجسم والصحة','كلمات البيت','كلمات المدينة والاتجاهات','كلمات الوقت والأيام','كلمات العائلة','كلمات الملابس','كلمات الطقس','كلمات العمل والمهن'];
+const PRONUNCIATION_SERIES = ['حرفا C و Z وصوت الثاء','حرف G قبل e و i','حرف J القوي','حرف H الصامت','حرفا B و V','حرف Ñ','حرفا LL و Y','حرف R و RR','الحروف المتحركة الخمسة','حرفا D و T في آخر الكلمة','حرفا P و B','النبرة وعلامة الهمزة فوق الحرف'];
+function pickUnusedSeriesItem(pool, usedTopics) {
+  const used = new Set((usedTopics || []).map(t => String(t)));
+  const fresh = pool.filter(item => ![...used].some(t => t.includes(item)));
+  if (fresh.length) return fresh[0];
+  return pool[used.size % pool.length];
+}
+function seriesForLesson(lessonNumber, usedTopics = []) {
+  if (IS_INSTAGRAM) return null;
+  const slot = resolveDraftSlotIndex(lessonNumber);
+  if (slot === 1) {
+    const item = pickUnusedSeriesItem(SITUATION_SERIES, usedTopics);
+    return { name: 'مواقف في إسبانيا', topic: `سلسلة مواقف في إسبانيا: ${item}`,
+      instruction: `هذه حلقة من سلسلة «مواقف في إسبانيا»: كل العبارات والمحادثة من موقف واحد حقيقي هو «${item}»، بجمل جديدة لم تُستعمل في حلقات سابقة، والهوك يضع المشاهد داخل الموقف مباشرة.` };
+  }
+  if (slot === 2) {
+    const item = pickUnusedSeriesItem(TEN_WORDS_SERIES, usedTopics);
+    return { name: '10 كلمات', topic: `سلسلة 10 كلمات: ${item}`,
+      instruction: `هذه حلقة من سلسلة «10 كلمات»: عشر كلمات بالضبط في موضوع «${item}»، كلمات جديدة لم تُستعمل في حلقات سابقة، والهوك يعد بعشر كلمات سريعة وسهلة للمبتدئين.` };
+  }
+  const grammarCycle = Math.floor((lessonNumber - 1) / 3);
+  if (grammarCycle % 2 === 1) {
+    const item = pickUnusedSeriesItem(PRONUNCIATION_SERIES, usedTopics);
+    return { name: 'أسرار النطق', topic: `سلسلة أسرار النطق: ${item}`,
+      instruction: `هذه حلقة من سلسلة «أسرار النطق»: اشرح نطق «${item}» بنفس بنية درس القواعد (قاعدة، أمثلة، أخطاء شائعة، محادثة، مراجعة)، بأمثلة جديدة، والهوك سؤال أو وعد عن النطق الصحيح لا اسم الدرس.` };
+  }
+  return null;
+}
+const CATCHY_TITLE_FALLBACKS = [
+  'تعلم اسباني 🇪🇸 جمل تنقذك في إسبانيا',
+  'تعلم اسباني 🇪🇸 احفظها قبل سفرك',
+  'تعلم اسباني 🇪🇸 كلمات تستعملها كل يوم',
+  'تعلم اسباني 🇪🇸 انطقها صح من أول مرة',
+];
+function normalizeTitleForCompare(text) {
+  return String(text || '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function ensureDistinctCatchyTitle(catchyTitle, coverHook, lessonNumber = 1) {
+  const catchy = cleanSlideText(catchyTitle || '').replace(/\n+/g, ' ').trim();
+  const a = normalizeTitleForCompare(catchy);
+  const b = normalizeTitleForCompare(coverHook);
+  if (catchy && a && b && a !== b && !a.includes(b) && !b.includes(a)) return catchy.slice(0, 88);
+  return CATCHY_TITLE_FALLBACKS[Math.abs(lessonNumber) % CATCHY_TITLE_FALLBACKS.length];
+}
+function buildDescriptionWithPromiseFirstLine(description, coverHook) {
+  const hook = cleanSlideText(coverHook || '').replace(/\n+/g, ' ').trim();
+  const body = cleanSlideText(description || '');
+  if (!hook) return body;
+  const lines = body.split('\n').map(l => l.trim()).filter(Boolean)
+    .filter(l => normalizeTitleForCompare(l) !== normalizeTitleForCompare(hook));
+  return [hook, ...lines].join('\n');
+}
 // الصور لمسودة الكلمات فقط (Akai): النموذج يضع علامات IMG أحياناً في
 // القواعد والمحادثات رغم التعليمات، فنحذفها حتمياً قبل العرض.
 function stripImageMarkers(slides, lessonNumber) {
@@ -528,8 +592,8 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber) {
 // والجمل عبارات ومحادثة جاهزة، والكلمات بطاقات مفردات بصور ومراجعة.
 // الجمل عبارة واحدة في الشريحة (Akai: لا تزاحم الجمل) فتحتاج 7 شرائح
 // داخلية؛ القواعد والكلمات تبقى 5 كما هي.
-function innerSlideCount(slot) { return slot === 2 ? 5 : 7; }
-function innerSlidesTemplate(slot) {
+function innerSlideCount(slot) { return slot === 2 ? (IS_INSTAGRAM ? 5 : 6) : 7; }
+function innerSlidesTemplate(slot, series = null) {
   if (slot === 1) return `قواعد صارمة لبنية الشرائح الداخلية الـ 7:
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية (لا تستخدم التظليل الوردي نهائياً).
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس.
@@ -568,7 +632,7 @@ function innerSlidesTemplate(slot) {
 6) العنصر 6 (الشريحة 7): ==تكملة المحادثة:== دوران أخيران بنفس شكل الشريحة السابقة تماماً (أ ثم ب، سطر فارغ بين كل عنصر).
 7) العنصر 7 (الشريحة 8): ==احفظ هذه العبارات:== قائمة مراجعة سريعة بعبارات الدرس الأربع: كل سطر «[العبارة الإسبانية] = [معناها بالعربية]»، وسطر فارغ بين كل عبارة والتي تليها، ثم سطر أخير: اكتب في التعليقات عبارة ستستعملها اليوم.
 `;
-  if (slot === 2) return `قواعد صارمة لبنية الشرائح الداخلية الـ 5:
+  if (slot === 2) return `قواعد صارمة لبنية الشرائح الداخلية الـ ${IS_INSTAGRAM ? 5 : 6}:
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية (لا تستخدم التظليل الوردي نهائياً).
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس.
 - ممنوع نهائياً كتابة "Nivel A1" أو "Nivel A2" في أي مكان.
@@ -579,7 +643,7 @@ function innerSlidesTemplate(slot) {
 - السطر الذي يبدأ بـ >> يُعرض بخط إسباني كبير؛ استعمله للعبارة أو الكلمة الإسبانية الرئيسية فقط.
 
 هذه مسودة كلمات ببطاقات مفردات، وليست درس قواعد: ممنوع نهائياً عناوين «القاعدة ببساطة» و«أخطاء شائعة» و«متى نستخدمها» وشرح القواعد. كل شريحة كلمة واحدة أو كلمتان كحد أقصى، ولكل كلمة صورة حقيقية بعلامة [[IMG:english-noun]] في سطر مستقل بعد النطق مباشرة (اسم الشيء بالإنجليزية، صورة واحدة لكل كلمة، دون إيموجي).
-الشرائح الداخلية الـ 5 بهذا الشكل بالضبط:
+الشرائح الداخلية بهذا الشكل بالضبط:
 1) العنصر 1 (الشريحة 2): كلمتان:
 # ~~[عنوان موضوع الكلمات بالعربية]:~~
 >> ~~[الكلمة الإسبانية 1 مع أداة التعريف]~~ = [المعنى بالعربية]
@@ -592,8 +656,8 @@ function innerSlidesTemplate(slot) {
 مثال: [جملة إسبانية قصيرة فيها الكلمة] = [ترجمتها].
 2) العنصر 2 (الشريحة 3): كلمتان جديدتان بنفس شكل الشريحة السابقة تماماً، دون عنوان #.
 3) العنصر 3 (الشريحة 4): كلمتان جديدتان بنفس الشكل.
-4) العنصر 4 (الشريحة 5): كلمتان جديدتان بنفس الشكل. المجموع 8 كلمات.
-5) العنصر 5 (الشريحة 6): ==مراجعة الكلمات:== قائمة بكل الكلمات الثماني: كل سطر «[الكلمة الإسبانية] = [معناها بالعربية]»، ثم سطر أخير: كم كلمة حفظت؟ اكتب الرقم في التعليقات. ممنوع الصور في شريحة المراجعة.
+${IS_INSTAGRAM ? '4) العنصر 4 (الشريحة 5): كلمتان جديدتان بنفس الشكل. المجموع 8 كلمات.' : '4) العنصر 4 (الشريحة 5): كلمتان جديدتان بنفس الشكل.\n5) العنصر 5 (الشريحة 6): كلمتان جديدتان بنفس الشكل. المجموع 10 كلمات بالضبط، لا أقل ولا أكثر.'}
+${IS_INSTAGRAM ? '5' : '6'}) العنصر الأخير: ==مراجعة الكلمات:== قائمة بكل الكلمات ${IS_INSTAGRAM ? 'الثماني' : 'العشر'} (سطر قصير لكل كلمة): كل سطر «[الكلمة الإسبانية] = [معناها بالعربية]»، ثم سطر أخير: كم كلمة حفظت؟ اكتب الرقم في التعليقات. ممنوع الصور في شريحة المراجعة.
 `;
   return `قواعد صارمة لبنية الشرائح الداخلية الـ 7 (Akai 2026-12-18: «لمادا مازلت تزاحم الجمل» — شريحة خفيفة تتنفس خير من شريحة ممتلئة مقصوصة الحواف):
 - استخدم التظليل الأصفر ==...== لعنوان كل قسم، والتظليل السماوي ~~...~~ للكلمات والعبارات الإسبانية المفتاحية (لا تستخدم التظليل الوردي نهائياً).
@@ -665,7 +729,8 @@ function innerSlidesTemplate(slot) {
 
 async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1) {
   const allUsed = [...new Set([...BASE_USED_TOPICS, ...usedTopics])];
-  const assignedTopic = pickTopic(allUsed);
+  const series = seriesForLesson(lessonNumber, allUsed);
+  const assignedTopic = series ? series.topic : pickTopic(allUsed);
 
   const audienceInstruction = IS_INSTAGRAM
     ? 'الجمهور المستهدف هو متعلمو الإسبانية العرب المبتدئون، للسفر إلى إسبانيا أو من الصفر. اجعل الأمثلة من مواقف السفر والمطار والفندق والمطعم والتسوق في مدريد وبرشلونة كلما أمكن، واستعمل عربية فصيحة سهلة مفهومة للجميع. العنوان يجب أن يخاطب موقفاً يهم المسافر مباشرة.'
@@ -686,9 +751,10 @@ ${audienceInstruction}
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
   "topic": "${assignedTopic}",
-  "title": "عنوان هوك قوي ومباشر ل${PLATFORM_NAME} (أقل من 85 حرفاً مع إيموجي)",
-  "coverHook": "نص الهوك للغلاف في سطرين إلى 3 أسطر قصيرة (بدون رموز == أو ~~ أو #)",
-  "description": "وصف قصير مشوّق بالعربية يشجع على الحفظ والتعليق (سطران كحد أقصى، بدون هاشتاغات)",
+  "catchyTitle": "عنوان جذاب لخانة Add a catchy title، مختلف تماماً عن coverHook (أقل من 85 حرفاً مع إيموجي)",
+  "title": "نفس catchyTitle حرفياً",
+  "coverHook": "هوك الغلاف: وعد أو موقف حقيقي في سطرين إلى 3 أسطر قصيرة، لا اسم الدرس أبداً (بدون رموز == أو ~~ أو #)",
+  "description": "السطر الأول وعد أو موقف حقيقي، ثم سطر يشجع على الحفظ والتعليق (بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
   "nextOption1": "وصف مشوّق لموضوع درس قادم أول للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
   "nextOption2": "وصف مشوّق لموضوع درس قادم ثانٍ للمبتدئين تماماً A1 بدون أقواس خارجية وغير موجود في القائمة السابقة",
@@ -699,13 +765,15 @@ ${innerSlideList}
 
 قواعد صارمة للهوك والأسلوب اللغوي:
 - استوحِ صياغة coverHook من هذا الأسلوب بالتحديد: "${hookStyle}"
+${PINNED_TITLE_RULES}
+${series ? series.instruction : ''}
 - ممنوع نهائياً استخدام أي كلمات مبالغة أو مبتذلة مثل: (سحرية، سحري، مذهلة، خيالية، أسطورية، معجزة، لا تصدق، رهيبة) في أي شريحة أو عنوان.
 - ممنوع استخدام عبارة "أكبر خطأ يقع فيه 90% من مبتدئي الإسبانية".
 - في coverHook ضع الكلمات الإسبانية بين أقواس فقط بدون أي رموز تظليل == أو ~~.
 - ممنوع نهائياً استخدام علامة النجمة المفردة أو علامة \` (backtick) حول أي كلمة.
 - لا تضاعف الشرطة المائلة قبل فواصل الأسطر في JSON (استخدم فاصل سطر JSON قياسي واحد فقط).
 
-${innerSlidesTemplate(draftSlot)}`;
+${innerSlidesTemplate(draftSlot, series)}`;
 
   const candidates = await getAvailableGeminiModels();
   console.log('Available Gemini models:', candidates.slice(0, 8));
@@ -750,9 +818,11 @@ ${innerSlidesTemplate(draftSlot)}`;
         innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), lessonNumber);
         if (draftSlot === 0) innerSlides = splitCrowdedSlides(innerSlides);
 
-        const coverSlide = buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic);
-        parsed.title = cleanSlideText(parsed.title || parsed.topic).replace(/\n+/g, ' ');
-        parsed.description = cleanSlideText(parsed.description || '');
+        parsed.coverHook = cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' ');
+        const coverSlide = buildCoverSlide(parsed.coverHook);
+        parsed.catchyTitle = ensureDistinctCatchyTitle(parsed.catchyTitle || parsed.title, parsed.coverHook, lessonNumber);
+        parsed.title = parsed.catchyTitle;
+        parsed.description = buildDescriptionWithPromiseFirstLine(parsed.description || '', parsed.coverHook);
         parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, lessonNumber);
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
         return parsed;
@@ -1659,6 +1729,11 @@ export {
   fetchTikTokPublishStatus,
   pollTikTokDraftStatus,
   sendDraftToTikTok,
+  HOOK_STYLES,
+  PINNED_TITLE_RULES,
+  seriesForLesson,
+  ensureDistinctCatchyTitle,
+  buildDescriptionWithPromiseFirstLine,
 };
 
 const isDirectRun = process.argv[1] &&
