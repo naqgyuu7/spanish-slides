@@ -318,6 +318,12 @@ test('pinned strategy: hooks are promise/situation, never lesson names', () => {
   for (const hook of HOOK_STYLES) assert.doesNotMatch(hook, /تصريف أفعال|الفرق بين|ضمائر الفاعل|القاعدة المختصرة/);
   assert.match(PINNED_TITLE_RULES, /وعد واضح أو موقف حقيقي/);
   assert.match(PINNED_TITLE_RULES, /مختلف تماماً عن coverHook/);
+  assert.match(PINNED_TITLE_RULES, /أسْهَل|أسهل/);
+  assert.match(PINNED_TITLE_RULES, /8 إلى 16 كلمة/);
+  for (const hook of HOOK_STYLES) {
+    const words = hook.replace(/[🎯🚨⚡🇪🇸]/gu, '').trim().split(/\s+/).length;
+    assert.ok(words >= 6 && words <= 16, hook);
+  }
 });
 
 test('series rotation: situations, 10 words, alternating pronunciation', () => {
