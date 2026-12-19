@@ -431,6 +431,12 @@ function seriesForLesson(lessonNumber, usedTopics = [], slot = resolveDraftSlotI
     return { name: '10 كلمات', topic: `سلسلة 10 كلمات: ${item}`,
       instruction: `هذه حلقة من سلسلة «10 كلمات»: عشر كلمات بالضبط في موضوع «${item}»، كلمات جديدة لم تُستعمل في حلقات سابقة، والهوك يعد بعشر كلمات سريعة وسهلة للمبتدئين.` };
   }
+  // Akai 2026-12-19: طبّق قاعدة التصريف في الدرس القادم — أول درس
+  // قواعد من الدرس 71 هو تصريف بكل الضمائر، مرة واحدة حتى يُستعمل.
+  if (lessonNumber >= 71 && !(usedTopics || []).some(t => String(t).includes(NEXT_CONJUGATION_TOPIC))) {
+    return { name: 'تصريف بكل الضمائر', topic: NEXT_CONJUGATION_TOPIC,
+      instruction: `هذا درس تصريف: فعل hablar في ثلاثة أزمنة، كل زمن شريحة واحدة كاملة بكل الضمائر الثمانية (yo وtú وusted وél/ella وnosotros/as وvosotros/as وustedes وellos/ellas): شريحة الحاضر ثم شريحة الماضي ثم شريحة المستقبل، سطر مرتب لكل ضمير مع التصريف والنطق، ثم أمثلة قصيرة ومراجعة.` };
+  }
   const grammarCycle = Math.floor((lessonNumber - 1) / 3);
   if (grammarCycle % 2 === 1) {
     const item = pickUnusedSeriesItem(PRONUNCIATION_SERIES, usedTopics);
@@ -485,8 +491,45 @@ function enforceImagePolicy(slides, slot) {
   return cleaned;
 }
 
+// Akai 2026-12-19 «احفضها»: دروس التصريف بكل الضمائر في شريحة واحدة
+// لكل زمن (الحاضر شريحة، الماضي شريحة، وهكذا)، سطر مرتب لكل ضمير.
+const CONJUGATION_PRONOUNS = ['yo', 'tú', 'usted', 'él/ella', 'nosotros/as', 'vosotros/as', 'ustedes', 'ellos/ellas'];
+const CONJUGATION_RULES = `قاعدة التصريف الإلزامية (Akai): إن كان الدرس تصريف فعل، فكل زمن في شريحة واحدة كاملة بكل الضمائر الثمانية دون استثناء وبنفس الترتيب دائماً: yo ثم tú ثم usted ثم él/ella ثم nosotros/as ثم vosotros/as ثم ustedes ثم ellos/ellas. الشريحة الأولى للزمن الأول (الحاضر)، والشريحة التالية للزمن الثاني (الماضي)، ثم المستقبل إن كان في الموضوع، وهكذا. ممنوع تقسيم ضمائر الزمن الواحد على شريحتين وممنوع الاكتفاء ببعض الضمائر. كل ضمير في سطر مستقل مرتب بهذا الشكل بالضبط: «yo — ~~[التصريف]~~ ([النطق بالتشكيل])» وبلا أسطر فارغة بين الضمائر حتى تبقى الشريحة غير مزدحمة، وعنوان الشريحة سطر واحد مثل ==الحاضر: hablar==.`;
+const NEXT_CONJUGATION_TOPIC = 'تصريف فعل hablar في الحاضر والماضي والمستقبل بكل الضمائر';
+function isConjugationTopic(topic) { return /تصريف/.test(String(topic || '')); }
+const PRONOUN_LINE_PATTERNS = [
+  /^\s*yo\s*[—\-:]/im,
+  /^\s*t[úu]\s*[—\-:]/im,
+  /^\s*usted\s*[—\-:]/im,
+  /^\s*(?:él\/ella|ella\/él|él|ella)\s*[—\-:]/im,
+  /^\s*nosotros(?:\/as)?\s*[—\-:]/im,
+  /^\s*vosotros(?:\/as)?\s*[—\-:]/im,
+  /^\s*ustedes\s*[—\-:]/im,
+  /^\s*(?:ellos\/ellas|ellas\/ellos|ellos|ellas)\s*[—\-:]/im,
+];
+function pronounGroupsInSlide(slide) {
+  return PRONOUN_LINE_PATTERNS.filter(re => re.test(String(slide))).length;
+}
+// Deterministic gate: any slide that starts listing pronouns (>=3) is a
+// conjugation slide and must list ALL 8 groups; a conjugation lesson
+// must contain at least one complete tense slide.
+function validateConjugationSlides(slides, topic) {
+  let complete = 0;
+  for (const slide of slides) {
+    const groups = pronounGroupsInSlide(slide);
+    if (groups >= 3 && groups < CONJUGATION_PRONOUNS.length) {
+      throw new Error(`Conjugation slide lists ${groups}/8 pronouns; all pronouns required in one slide per tense`);
+    }
+    if (groups === CONJUGATION_PRONOUNS.length) complete++;
+  }
+  if (isConjugationTopic(topic) && complete === 0) {
+    throw new Error('Conjugation lesson has no complete all-pronouns tense slide');
+  }
+  return slides;
+}
+
 async function proofreadSlides(slides, title) {
-  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa (للبطاطس)، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. اختصر أي شريحة طويلة: 7 أسطر قصيرة كحد أقصى ولا يتجاوز السطر 45 حرفاً تقريباً، واكسر السطر الطويل يدوياً بسطر جديد قبل أن يصل إلى حافة الشريحة، احذف الحشو ولا تحذف المثالين. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل @@...@@ و==...== و~~...~~ ولا أسطر >> ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
+  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa (للبطاطس)، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. اختصر أي شريحة طويلة: 7 أسطر قصيرة كحد أقصى ولا يتجاوز السطر 45 حرفاً تقريباً، واكسر السطر الطويل يدوياً بسطر جديد قبل أن يصل إلى حافة الشريحة، احذف الحشو ولا تحذف المثالين. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. في شرائح التصريف احتفظ بكل الضمائر الثمانية (yo وtú وusted وél/ella وnosotros/as وvosotros/as وustedes وellos/ellas) في شريحة الزمن الواحدة ولا تحذف أي ضمير ولا تقسمها، وشريحة التصريف الكاملة (عنوان + 8 أسطر ضمائر) مستثناة من حد 7 أسطر. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل @@...@@ و==...== و~~...~~ ولا أسطر >> ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
 العنوان: ${title}
 الشرائح:
 ${JSON.stringify(slides)}`;
@@ -562,7 +605,10 @@ function splitCrowdedSlides(slides, { maxLines = GRAMMAR_MAX_LINES, maxSlides = 
     let cur = [];
     const flush = () => { if (cur.length) out.push(cur.map(b => b.join('\n')).join('\n\n')), cur = []; };
     for (const b of blocks) {
-      if (b.length > maxLines) {
+      if (pronounGroupsInSlide(b.join('\n')) >= 6) {
+        // Conjugation slide: all pronouns of one tense stay in ONE slide.
+        flush(); out.push(b.join('\n'));
+      } else if (b.length > maxLines) {
         flush();
         for (let i = 0; i < b.length; i += maxLines) out.push(b.slice(i, i + maxLines).join('\n'));
       } else if (cur.flat().length + b.length > maxLines) { flush(); cur = [b]; }
@@ -661,7 +707,8 @@ ${IS_INSTAGRAM ? '5' : '6'}) العنصر الأخير: ==مراجعة الكل�
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس.
 - ممنوع نهائياً كتابة "Nivel A1" أو "Nivel A2" في أي مكان، وممنوع أي صورة أو علامة [[IMG:...]].
 - تأكد أن النطق العربي بالتشكيل الكامل يطابق تصريف الكلمة الإسبانية المكتوبة حرفياً.
-- لا تزاحم الجمل: كل شريحة 7 أسطر قصيرة كحد أقصى، وكل سطر 45 حرفاً كحد أقصى. اكسر أي سطر أطول يدوياً إلى سطرين بسطر جديد، ولا تترك كلمة وحيدة يتيمة في آخر سطر. مثالان فقط في الشريحة الواحدة كحد أقصى، وسطر فارغ بين كل عنصر والذي يليه.
+- ${CONJUGATION_RULES}
+- لا تزاحم الجمل: كل شريحة 7 أسطر قصيرة كحد أقصى، وكل سطر 45 حرفاً كحد أقصى. (شريحة التصريف الكاملة مستثناة: عنوان + 8 أسطر ضمائر قصيرة). اكسر أي سطر أطول يدوياً إلى سطرين بسطر جديد، ولا تترك كلمة وحيدة يتيمة في آخر سطر. مثالان فقط في الشريحة الواحدة كحد أقصى، وسطر فارغ بين كل عنصر والذي يليه.
 - إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً.
 - عربية فصحى بسيطة فقط، وراجع الاتفاق النحوي (mucho/mucha/muchos/muchas) قبل الإخراج. لا تخترع عناوين غامضة؛ كل عنوان عربي سليم ومفهوم للمبتدئ.
 
@@ -741,7 +788,7 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1,
   const prompt = `أنت معلم لغة إسبانية محترف لحساب ${PLATFORM_NAME} عربي (${WATERMARK}).
 ${promoInstruction}
 ${audienceInstruction}
-موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(draftSlot)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع نهايات كل زمن لضمير أنا على الأقل ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
+موضوع هذا الدرس محدد مسبقاً ولا يجوز تغييره أو استبداله: «${assignedTopic}». نوع هذه المسودة: ${draftFormat(draftSlot)} الجمهور المستهدف دائماً المبتدئون، فاجعل كل شيء بسيطاً جداً. اكتب الدرس عن هذا الموضوع فقط، بمفردات وجمل قصيرة سهلة للمبتدئين تماماً A1، والحاضر البسيط فقط عند الحاجة. ممنوع موضوعات B1 أو أعلى والشرطية وضمائر المفعول به والأفعال الانعكاسية المعقدة. إن كان الموضوع عن الأزمنة الثلاثة، فالدرس عن تصريف الفعل نفسه في الماضي والحاضر والمستقبل: مثال hablar يصبح hablé (ماضٍ) وhablo (حاضر) وhablaré (مستقبل)، مع تصريف كل زمن بكل الضمائر الثمانية (yo وtú وusted وél/ella وnosotros/as وvosotros/as وustedes وellos/ellas) في شريحة واحدة لكل زمن ومثالين كاملين. لا تجعل الدرس عن كلمات ayer وhoy وmañana وحدها.
 
 أعد كائن JSON صالحاً فقط بهذه الحقول:
 {
@@ -812,6 +859,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         parsed.topic = assignedTopic;
         innerSlides = stripImageMarkers(await proofreadSlides(innerSlides, parsed.title || parsed.topic || ''), draftSlot);
         if (draftSlot === 0) innerSlides = splitCrowdedSlides(innerSlides);
+        validateConjugationSlides(innerSlides, assignedTopic);
 
         parsed.coverHook = cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' ');
         const coverSlide = buildCoverSlide(parsed.coverHook);
@@ -902,7 +950,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 7px; padding: 8px 0; }
   .slide-voting-mode .slide-body-content p { text-align: center !important; text-wrap: balance; line-height: 1.55; }
   .slide-voting-mode .slide-line-spacer { height: 0.35em; }
-  .voting-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
+  .voting-one-line, .conjugation-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
   .slide-sentences-mode { line-height: 1.68; }
   .slide-sentences-mode .slide-body-content { margin: auto 0; gap: 17px; }
@@ -1165,6 +1213,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
           p.style.textAlign = 'center';
         } else if (isVoting) {
           p.className = 'voting-one-line';
+        } else if (/^(yo|tú|tu|usted|él\\/ella|ella|él|nosotros(\\/as)?|vosotros(\\/as)?|ustedes|ellos\\/ellas|ellos|ellas)\\s*[—\\-:]/.test(clean)) {
+          // سطر ضمير تصريف: سطر واحد مرتب بلا التفاف
+          p.className = 'conjugation-one-line';
         }
       }
       p.innerHTML = formatInline(clean);
@@ -1203,18 +1254,18 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 13) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     // شريحة التصويت: كل سطر في سطر واحد (خيارا Sí/No والحفظ والمشاركة
     // وسطر الكتاب الصغير) بتصغير تلقائي بدل الالتفاف الملخبط
-    el.querySelectorAll('.voting-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     el.querySelectorAll('.bio-book-line').forEach(t => { let ts = 15; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 10) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
 
     const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
-    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
+    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.conjugation-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
     while ((body.scrollHeight > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
       el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7';
       applyHeadingSizes(currentSize);
-      el.querySelectorAll('.voting-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+      el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     }
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));
     window.__slideOverflow = {
@@ -1642,6 +1693,11 @@ export {
   innerSlideCount,
   splitCrowdedSlides,
   wrapLongSlideLine,
+  CONJUGATION_PRONOUNS,
+  CONJUGATION_RULES,
+  NEXT_CONJUGATION_TOPIC,
+  isConjugationTopic,
+  validateConjugationSlides,
   renderSlidesToJpg,
   waitForGitHubPages,
   waitForAllGitHubPages,

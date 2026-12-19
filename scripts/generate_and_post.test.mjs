@@ -391,3 +391,35 @@ test('voting slide: ordered short lines, Sí/No own line, book line one line', (
   assert.match(html, /\.bio-book-line \{[^}]*white-space: nowrap/);
   assert.match(html, /\.slide-voting-mode \.slide-body-content p \{ text-align: center !important/);
 });
+
+import { CONJUGATION_PRONOUNS, NEXT_CONJUGATION_TOPIC, validateConjugationSlides } from './generate_and_post.mjs';
+
+const conjSlide = ['==الحاضر: hablar==','yo — ~~hablo~~ (آبْلو)','tú — ~~hablas~~ (آبْلاس)','usted — ~~habla~~ (آبْلا)','él/ella — ~~habla~~ (آبْلا)','nosotros/as — ~~hablamos~~ (آبْلاموس)','vosotros/as — ~~habláis~~ (آبْلايس)','ustedes — ~~hablan~~ (آبْلان)','ellos/ellas — ~~hablan~~ (آبْلان)'].join('\n');
+
+test('conjugation: all 8 pronouns in one slide per tense (Akai)', () => {
+  assert.deepEqual(CONJUGATION_PRONOUNS, ['yo','tú','usted','él/ella','nosotros/as','vosotros/as','ustedes','ellos/ellas']);
+  assert.doesNotThrow(() => validateConjugationSlides([conjSlide], NEXT_CONJUGATION_TOPIC));
+  // partial pronoun list is rejected
+  assert.throws(() => validateConjugationSlides([conjSlide.split('\n').slice(0,5).join('\n')], NEXT_CONJUGATION_TOPIC), /8 pronouns|no complete/);
+  // conjugation lesson without a complete slide is rejected
+  assert.throws(() => validateConjugationSlides(['شرح عام بلا ضمائر'], NEXT_CONJUGATION_TOPIC), /no complete/);
+  // non-conjugation lesson untouched
+  assert.doesNotThrow(() => validateConjugationSlides(['شرح عام'], 'أدوات التعريف'));
+  // crowded-splitter keeps the 9-line conjugation slide whole
+  const split = splitCrowdedSlides([conjSlide]);
+  assert.equal(split.length, 1);
+  assert.equal(split[0].split('\n').length, 9);
+  // grammar template carries the rule
+  const tpl = innerSlidesTemplate(0);
+  assert.match(tpl, /كل زمن في شريحة واحدة كاملة بكل الضمائر الثمانية/);
+  assert.match(tpl, /nosotros\/as/);
+});
+
+test('next grammar lesson is the conjugation lesson, once', () => {
+  const next = seriesForLesson(73, [], 0);
+  assert.equal(next.topic, NEXT_CONJUGATION_TOPIC);
+  assert.match(next.instruction, /كل الضمائر الثمانية/);
+  // after it is used, normal rotation resumes (no repeat)
+  const after = seriesForLesson(76, [NEXT_CONJUGATION_TOPIC], 0);
+  assert.notEqual(after?.topic, NEXT_CONJUGATION_TOPIC);
+});
