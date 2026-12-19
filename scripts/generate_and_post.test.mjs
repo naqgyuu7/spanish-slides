@@ -366,3 +366,9 @@ test('slide text design: yellow main/sub titles, mint-sky rules/keywords (Akai r
 });
 
 test('cover title includes Spain flag emoji', () => { assert.match(fs.readFileSync(new URL('./generate_and_post.mjs', import.meta.url), 'utf8'), /@@تعلم اللغة الإسبانية 🇪🇸@@/); });
+
+test('cover title stays on one line: nowrap, wide bar, auto-fit font', () => {
+  const html = buildRenderHtml([buildCoverSlide('الدرس الثاني من الصفر: الأرقام من 1 إلى 10 بالإسبانية وطريقة نطقها')], 'cream-dashed', 'Cairo', {});
+  assert.match(html, /\.slide-line-cover \{[^}]*white-space: nowrap;[^}]*width: calc\(100% \+ 88px\)/);
+  assert.match(html, /while \(t\.scrollWidth > t\.clientWidth && coverSz > 18\)/);
+});

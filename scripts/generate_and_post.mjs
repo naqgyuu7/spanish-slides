@@ -927,7 +927,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 22px; }
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
   .slide-line-big { font-weight: 800; line-height: 1.4; }
-  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; white-space: nowrap; }
+  /* عنوان الغلاف في سطر واحد دائماً مثل مرجع Akai: شريط أصفر بعرض الشريحة تقريباً والعلم inline */
+  .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; flex-shrink: 0; }
+  .slide-line-cover .hl-pistachio { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
   .slide-line-spacer { height: 0.48em; }
   .slide-footer {
     display: flex;
@@ -1280,10 +1282,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 
     function applyHeadingSizes(sz) {
       el.querySelectorAll('.slide-line-cover').forEach(t => {
+        // auto-fit: أكبر خط يبقي «تعلم اللغة الإسبانية 🇪🇸» في سطر واحد داخل عرض الشريط
         let coverSz = Math.round(sz * 1.72);
         t.style.fontSize = coverSz + 'px';
-        while (t.scrollWidth > body.clientWidth && coverSz > 24) {
-          coverSz -= 1;
+        while (t.scrollWidth > t.clientWidth && coverSz > 18) {
+          coverSz -= 0.5;
           t.style.fontSize = coverSz + 'px';
         }
       });
@@ -1300,7 +1303,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     applyHeadingSizes(currentSize);
 
     const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
-    while ((body.scrollHeight > maxAllowedH || body.scrollWidth > body.clientWidth + 1) && currentSize > 13) {
+    // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
+    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover)')].map(t => t.scrollWidth - t.clientWidth));
+    while ((body.scrollHeight > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
       el.style.lineHeight = currentSize <= 17 ? '1.44' : '1.52';
@@ -1310,7 +1315,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     window.__slideOverflow = {
       idx,
       heightOverflow: Math.max(0, body.scrollHeight - maxAllowedH),
-      widthOverflow: Math.max(body.scrollWidth - body.clientWidth, lineWidthOverflow),
+      widthOverflow: lineWidthOverflow,
     };
 
     if (!isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
