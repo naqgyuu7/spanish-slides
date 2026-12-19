@@ -860,7 +860,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 <style>
   ${CAIRO_FONT_FACE_CSS}
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Cairo', 'Tajawal', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { font-family: 'Cairo', 'Tajawal', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ${THEMES_CSS}
 
   .hl-yellow {

@@ -205,7 +205,7 @@ test('slides always use bundled Cairo, no Google Fonts network dependency', () =
   assert.equal(FONT_FAMILY, 'Cairo');
   const html = buildRenderHtml(['شريحة اختبار'], 'dots-gray', 'Tajawal', {});
   assert.ok(!html.includes('fonts.googleapis.com'));
-  assert.match(html, /font-family: 'Cairo', 'Tajawal', sans-serif/);
+  assert.match(html, /font-family: 'Cairo', 'Tajawal', 'Noto Color Emoji'/);
   for (const weight of [600, 700, 800]) {
     assert.ok(CAIRO_FONT_FACE_CSS.includes(`cairo-${weight}.woff2`) || CAIRO_FONT_FACE_CSS.includes('data:font/woff2;base64,'), `weight ${weight}`);
     assert.ok(fs.existsSync(new URL(`../assets/fonts/cairo-${weight}.woff2.b64`, import.meta.url)));
@@ -364,3 +364,5 @@ test('slide colors: pistachio main titles, yellow sub-titles, blue rules/keyword
   }
   assert.match(buildCoverSlide('لو أوقفك شرطي في إسبانيا'), /## @@تعلم اللغة الإسبانية/);
 });
+
+test('cover title includes Spain flag emoji', () => { assert.match(fs.readFileSync(new URL('./generate_and_post.mjs', import.meta.url), 'utf8'), /@@تعلم اللغة الإسبانية 🇪🇸@@/); });
