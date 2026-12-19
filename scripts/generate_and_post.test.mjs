@@ -88,7 +88,7 @@ test('slot resolves from explicit input and scheduled UTC hour', () => {
 test('cover slide is the previous text design: no photo, no marker', () => {
   const cover = buildCoverSlide('أهم أدوات التعريف (El و La و Los و Las) لتبدأ التحدث بالإسبانية بشكل صحيح');
   assert.doesNotMatch(cover, /COVERIMG|COVERURL|\[\[|https?:\/\//);
-  assert.match(cover, /## ==تعلم اللغة الإسبانية/);
+  assert.match(cover, /## @@تعلم اللغة الإسبانية/);
   assert.match(cover, /اسحب لليسار لتفهم القاعدة في دقيقة/);
   const html = buildRenderHtml([cover], 'dots-gray', 'Tajawal', {});
   assert.doesNotMatch(html, /photo-cover-mode|COVERURL|COVERIMG/);
@@ -344,4 +344,22 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
   // Explicit slot wins over lesson-number rotation (desync guard).
   assert.equal(seriesForLesson(67, [], 2).name, '10 كلمات');
   assert.equal(seriesForLesson(67, [], 0), null);
+});
+
+test('slide colors: pistachio main titles, yellow sub-titles, blue rules/keywords', () => {
+  const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
+  assert.match(html, /\.hl-pistachio \{[^}]*#b7e4c7/);
+  assert.match(html, /\.hl-yellow \{[^}]*#f7ed7c/);
+  assert.match(html, /\.hl-blue \{[^}]*#bfdbfe/);
+  assert.ok(html.includes("h.replace(/@@(.+?)@@/g, '<span class=\"hl-pistachio\">$1</span>')"));
+  assert.match(html, /hl-blue/);
+  assert.doesNotMatch(html, /hl-cyan|hl-pink|#fecdd3/);
+  for (const slot of [0, 1, 2]) {
+    const tpl = innerSlidesTemplate(slot);
+    assert.match(tpl, /البيستاج @@\.\.\.@@ للعنوان الرئيسي/);
+    assert.match(tpl, /الأصفر ==\.\.\.== للعناوين الفرعية/);
+    assert.match(tpl, /الأزرق ~~\.\.\.~~ للقواعد والكلمات/);
+    assert.match(tpl, /# @@\[عنوان/);
+  }
+  assert.match(buildCoverSlide('لو أوقفك شرطي في إسبانيا'), /## @@تعلم اللغة الإسبانية/);
 });
