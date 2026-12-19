@@ -120,9 +120,13 @@ test('instagram final slide is a light text-only books ad', () => {
   for (const word of banned) assert.ok(!slide.includes(word), word);
 });
 
-test('TikTok background is white dotted only (Akai reference slide)', () => {
-  // Default TARGET_PLATFORM in tests is tiktok.
-  assert.deepEqual(APPROVED_THEMES, ['dots-gray']);
+test('TikTok backgrounds rotate white dotted and creamy dotted only', () => {
+  // Default TARGET_PLATFORM in tests is tiktok. Akai 2026-12-19:
+  // white dotted reference + «كريمي منقّط» («اعتمده ايضا»).
+  assert.deepEqual(APPROVED_THEMES, ['dots-gray', 'cream-dashed']);
+  const html = buildRenderHtml(['شريحة اختبار'], 'cream-dashed', 'Cairo', {});
+  assert.match(html, /theme-cream-dashed/);
+  assert.match(html, /#fdf9ef/);
 });
 
 import { stripImageMarkers, enforceImagePolicy, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';
