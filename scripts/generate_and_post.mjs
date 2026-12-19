@@ -59,19 +59,17 @@ const APPROVED_THEMES = IS_INSTAGRAM
 // المثبتة 155K/233.6K/146K بدأت بوعد أو موقف، والحديثة 676/527/308
 // بدأت باسم الدرس. الهوك وعد أو موقف حقيقي دائماً، لا اسم قاعدة أبداً.
 const HOOK_STYLES = [
-  '🎯 أسهل شرح لتعلّم الإسبانية من الصفر بثقة في دقيقة',
-  'هل تتردد عندما تقول «أنا جائع»؟ تعلّم القاعدة في دقيقة 🇪🇸',
-  'تحدّث الإسبانية بطلاقة الآن: أسهل طريقة بقاعدة واحدة بسيطة 🇪🇸',
-  'في أقل من دقيقة: احفظ أهم الكلمات مع النطق الصحيح 🇪🇸',
-  'لو أوقفك شرطي في إسبانيا 🚨 لازم تحفظ الجمل دي',
-  'أول درس لك من الصفر: كيف تبدأ أي محادثة بثقة؟ 🇪🇸',
-  '10 كلمات إسبانية لازم تعرفها قبل سفرك إلى إسبانيا ⚡',
-  'أسرار النطق: حروف يتغيّر صوتها، تعلّمها في دقيقة 🇪🇸',
+  'لو أوقفك شرطي في إسبانيا، احفظ هذه الجمل قبل أن تسافر 🚨🇪🇸',
+  'تعرف تقول «أنا جائع» بالإسبانية... لكن هل تعرف تطلب أكلك؟ 🇪🇸',
+  '10 كلمات إسبانية سريعة وسهلة للمبتدئين ⚡🇪🇸',
+  'كيف تنطق الحروف التي يتغير صوتها في الإسبانية؟ 🇪🇸',
+  'في مطعم في مدريد: جمل تنقذك من أول مرة 🇪🇸',
+  'لا تقل «أنا جائع» بطريقة خاطئة! 🇪🇸',
+  'احفظها كلها في دقيقة واحدة، دون جدول طويل 🇪🇸',
+  'وصلت إلى الفندق ولا تعرف ماذا تقول؟ ابدأ بهذه الجمل 🇪🇸',
 ];
 const PINNED_TITLE_RULES = `قاعدة العناوين المثبتة الناجحة (Akai 2026-12-19، إلزامية):
 - coverHook وأول سطر في description: وعد واضح أو موقف حقيقي يعيشه المشاهد (مطعم، شرطة، فندق، مطار، سوق)، وممنوع نهائياً أن يبدأ أيٌّ منهما باسم الدرس أو القاعدة أو التصريف (لا «تصريف أفعال...» ولا «الفرق بين...» ولا «ضمائر الفاعل...»).
-- صيغ الهوك المستلهمة من المثبتة وآخر المنشورات، اختر واحدة وكيّفها مع الموضوع: «🎯 أسهل شرح لتعلّم...» / «هل تتردد عندما تقول...؟ تعلّم القاعدة في دقيقة» / «تحدّث الإسبانية بطلاقة الآن: أسهل طريقة... قاعدة واحدة بسيطة» / «في أقل من دقيقة: احفظ... مع النطق الصحيح» / «لو... في إسبانيا 🚨 لازم تحفظ الجمل دي» / «أول درس لك من الصفر: كيف...؟».
-- كلمات الوعد: أسهل، في دقيقة، من الصفر، بطلاقة، بثقة، لازم تعرفها. الهوك 8 إلى 16 كلمة، نطاق محدد ملموس (عدد أو موقف أو نتيجة)، إيموجي واحد أو اثنان فقط، وهمزات وتشكيل صحيحان (أسْهَل، تحدَّث، تعلَّم).
 - catchyTitle عنوان جذاب مختلف تماماً عن coverHook: لا يعيد صياغته ولا يشاركه عباراته، ويصلح لخانة Add a catchy title.
 - title هو نفس catchyTitle حرفياً.`;
 
@@ -235,9 +233,7 @@ function buildVotingSlide(lesson, variant = 'legacy') {
       '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈',
     ].join('\n');
   }
-  const closing = variant === 'tiktok-promo'
-    ? '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈'
-    : '📌 احفظ الدرس للرجوع إليه لاحقاً، وشاركه مع صديق يتعلم الإسبانية 👈';
+  const closing = '📌 احفظ الدرس للرجوع إليه لاحقاً، وشاركه مع صديق يتعلم الإسبانية 👈';
   const lines = [
     `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
     '',
@@ -249,9 +245,9 @@ function buildVotingSlide(lesson, variant = 'legacy') {
     '',
     closing,
   ];
-  // مسودتا القيمة: سطر خفيف واحد للكتاب في البايو. مسودة الكلمات
-  // لها شريحتها الترويجية الناعمة بعد التصويت، فلا نكرر السطر فيها.
-  if (variant === 'tiktok-value') lines.push('', BIO_BOOK_LINE);
+  // Akai 2026-12-19: لا شريحة إعلان إطلاقاً. فقط سطر صغير أسفل
+  // شريحة التصويت الأخيرة في كل مسودات تيك توك.
+  lines.push('', BIO_BOOK_LINE);
   return lines.join('\n');
 }
 
@@ -267,27 +263,6 @@ function buildInstagramBooksSlide() {
     '~~الرابط في البايو 🔗~~',
   ].join('\n');
 }
-
-// الشريحة الأخيرة في مسودة الكلمات فقط (تجربة Akai 2026-12-15):
-// ترويج ناعم لكتاب واحد بدل إعلان المكتبة الخماسي. مسودتا القواعد
-// والمحادثات قيمة خالصة بلا أي شريحة كتاب أو دعوة شراء.
-function buildPromoConfig() {
-  const book4 = loadBookCoverDataUri('book4'); // الإسبانية من الصفر إلى الطلاقة (الجديد)
-
-  return {
-    headline: '@@📚 الإسبانية من الصفر إلى الطلاقة@@',
-    images: [book4].filter(Boolean),
-    bodyLines: [
-      'جمعت هذه الدروس كلها في كتاب واحد:',
-      '==الإسبانية من الصفر إلى الطلاقة==',
-      '50 درساً من أول حرف حتى C1',
-      'وكل جملة مع الترجمة والنطق بالعربية',
-    ],
-    subline: 'نسخة رقمية على هاتفك، للمراجعة في أي وقت 🇪🇸',
-    cta: 'الرابط في البايو 🔗',
-  };
-}
-
 
 // Pure ranking, exported for tests: Flash (high quota) before Pro,
 // newer versions first within a tier, lite/preview last.
@@ -492,11 +467,6 @@ function stripImageMarkers(slides, slot) {
     .replace(/\n{3,}/g, '\n\n')
     .trim());
 }
-// تجربة تيك توك الإسباني فقط: الخانة الثالثة (الكلمات) وحدها تحمل
-// الشريحة الترويجية الناعمة، والأوليان قيمة خالصة.
-function isTikTokPromoSlot(slot) {
-  return !IS_INSTAGRAM && slot === 2;
-}
 // Final gate before rendering: grammar/sentences leave with zero images.
 function enforceImagePolicy(slides, slot) {
   const cleaned = stripImageMarkers(slides, slot);
@@ -601,11 +571,8 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot) {
   if (IS_INSTAGRAM) {
     return [coverSlide, ...innerSlides, buildVotingSlide(parsed), buildInstagramBooksSlide()];
   }
-  // تيك توك الإسباني (تجربة 2026-12-15): القواعد والمحادثات قيمة خالصة
-  // تنتهي بشريحة التصويت، والكلمات وحدها تُختم بالترويج الناعم.
-  if (isTikTokPromoSlot(slot)) {
-    return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-promo'), '__PROMO_SLIDE__'];
-  }
+  // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
+  // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
   return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value')];
 }
 
@@ -758,9 +725,7 @@ async function generateLessonWithGemini(usedTopics, hookStyle, lessonNumber = 1,
     : 'الجمهور هو متعلمو الإسبانية العرب المبتدئون.';
   const promoInstruction = IS_INSTAGRAM
     ? ''
-    : (isTikTokPromoSlot(slot)
-      ? 'هذه مسودة الكلمات، وستُختم بشريحة ترويجية ناعمة لكتابي جاهزة مسبقاً، فلا تذكر الكتاب أو الشراء في الشرائح أو الوصف.'
-      : 'هذه مسودة قيمة خالصة: ممنوع ذكر أي كتاب أو شراء أو رابط أو ترويج في الشرائح أو الوصف، وركّز على الدرس والحفظ والتعليق فقط.');
+    : 'هذه مسودة قيمة خالصة: ممنوع ذكر أي كتاب أو شراء أو رابط أو ترويج في الشرائح أو الوصف، وركّز على الدرس والحفظ والتعليق فقط.';
   const draftSlot = slot;
   const innerCount = innerSlideCount(draftSlot);
   const innerSlideList = Array.from({ length: innerCount }, (_, i) => `    "الشريحة ${i + 2}"`).join(',\n');
@@ -952,6 +917,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
 
   /* الشريحة 8: بطاقة إعلان الكتب المستقلة بمقاسات صارمة تمنع التمدد أو القص */
+  .bio-book-line { font-size: 15px !important; font-weight: 700; opacity: .88; line-height: 1.45; margin-top: 6px; }
   .promo-body {
     width: 100%;
     margin: auto 0;
@@ -1131,107 +1097,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const mount = document.getElementById('mount');
     mount.innerHTML = '';
 
-    // الشريحة 8: بطاقة إعلان الكتب المستقلة
-    if (SLIDES[idx] === '__PROMO_SLIDE__') {
-      const el = document.createElement('div');
-      el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '');
-
-      const body = document.createElement('div');
-      body.className = 'promo-body';
-
-      const hl = document.createElement('p');
-      hl.className = 'promo-headline';
-      hl.innerHTML = formatInline(PROMO.headline);
-      body.appendChild(hl);
-
-      if (Array.isArray(PROMO.images) && PROMO.images.length >= 3) {
-        const stage = document.createElement('div');
-        stage.className = 'promo-stage-fan' + (PROMO.images.length >= 5 ? ' is-five' : (PROMO.images.length === 4 ? ' is-four' : ''));
-        const slotClasses = PROMO.images.length >= 4
-          ? ['slot-1', 'slot-2', 'slot-3', 'slot-4', 'slot-5']
-          : ['slot-left', 'slot-center', 'slot-right'];
-        PROMO.images.slice(0, 5).forEach((src, i) => {
-          const slot = document.createElement('div');
-          slot.className = 'promo-fan-slot ' + slotClasses[i];
-          const img = document.createElement('img');
-          img.src = src;
-          slot.appendChild(img);
-          stage.appendChild(slot);
-        });
-        body.appendChild(stage);
-      } else if (Array.isArray(PROMO.images) && PROMO.images.length > 0) {
-        const stage = document.createElement('div');
-        stage.className = 'promo-stage-single' + (PROMO.images.length === 2 ? ' is-pair' : '');
-        PROMO.images.forEach(src => {
-          const img = document.createElement('img');
-          img.src = src;
-          stage.appendChild(img);
-        });
-        body.appendChild(stage);
-      }
-
-      const desc = document.createElement('div');
-      desc.className = 'promo-desc';
-      (PROMO.bodyLines || [PROMO.body]).forEach(line => {
-        const lp = document.createElement('p');
-        lp.innerHTML = formatInline(line);
-        desc.appendChild(lp);
-      });
-      body.appendChild(desc);
-
-      let subEl = null;
-      if (PROMO.subline) {
-        subEl = document.createElement('p');
-        subEl.className = 'promo-subline';
-        subEl.innerHTML = formatInline(PROMO.subline);
-        body.appendChild(subEl);
-      }
-
-      const cta = document.createElement('div');
-      cta.className = 'promo-cta-pill';
-      cta.innerHTML = formatInline(PROMO.cta);
-      body.appendChild(cta);
-
-      const footer = document.createElement('div');
-      footer.className = 'slide-footer';
-      footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + '/' + SLIDES.length + '</span>';
-
-      el.appendChild(body);
-      el.appendChild(footer);
-      mount.appendChild(el);
-
-      const imgs = Array.from(el.querySelectorAll('img'));
-      await Promise.all(imgs.map(img => img.decode().catch(() => {})));
-
-      let hlSize = 24;
-      while (hl.scrollWidth > hl.clientWidth && hlSize > 15) { hlSize -= 0.5; hl.style.fontSize = hlSize + 'px'; }
-      const maxAllowedH = 675 - 54 - footer.offsetHeight - 8;
-      let scale = 1;
-      while (body.scrollHeight > maxAllowedH && scale > 0.68) {
-        scale = Math.round((scale - 0.04) * 100) / 100;
-        body.style.gap = Math.max(6, Math.round(12 * scale)) + 'px';
-        hl.style.fontSize = Math.round(24 * scale) + 'px';
-        desc.style.fontSize = Math.round(19 * scale) + 'px';
-        if (subEl) subEl.style.fontSize = Math.round(17 * scale) + 'px';
-        cta.style.fontSize = Math.round(19 * scale) + 'px';
-
-        const singleStage = body.querySelector('.promo-stage-single');
-        if (singleStage) {
-          singleStage.style.height = Math.round(232 * scale) + 'px';
-          singleStage.querySelectorAll('img').forEach(img => {
-            img.style.maxHeight = Math.round(224 * scale) + 'px';
-          });
-        }
-        const fanStage = body.querySelector('.promo-stage-fan');
-        if (fanStage) {
-          fanStage.style.height = Math.round(215 * scale) + 'px';
-          fanStage.style.transform = 'scale(' + scale + ')';
-          fanStage.style.transformOrigin = 'top center';
-        }
-      }
-      return;
-    }
-
     // الشرائح 1 إلى 7 (الغلاف + الشرح + التصويت)
     const rawText = String(SLIDES[idx] || '').replace(/\\\\r\\\\n|\\\\n/g, '\\n').replace(/\\r\\n?/g, '\\n');
     const lines = rawText.split('\\n');
@@ -1283,6 +1148,10 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
         p.style.textAlign = isCover ? 'center' : (hasArabic(clean) ? 'right' : 'left');
+        if (clean.includes('الكتاب الكامل') && clean.includes('في البايو')) {
+          p.className = 'bio-book-line';
+          p.style.textAlign = 'center';
+        }
       }
       p.innerHTML = formatInline(clean);
       body.appendChild(p);
@@ -1670,17 +1539,8 @@ async function main() {
   const fontFamily = FONT_FAMILY;
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
   const draftSlot = resolveDraftSlotIndex(history.nextNumber);
-  const promoSlot = isTikTokPromoSlot(draftSlot);
-  const promoConfig = promoSlot
-    ? buildPromoConfig()
-    : { headline: '', images: [], body: '', subline: '', cta: '' };
-  if (promoSlot) {
-    // تنبيه داخلي في سجل التشغيل فقط، لا يظهر في المنشور: هذه المسودة
-    // محتوى تجاري، وعلى Akai تفعيل إفصاح تيك توك «Your brand» عند نشرها.
-    console.log('PROMO DRAFT (words slot): enable TikTok commercial-content disclosure "Your brand" when publishing this draft.');
-  } else if (!IS_INSTAGRAM) {
-    console.log('Value-only TikTok draft: no book slide, no purchase CTA.');
-  }
+  const promoConfig = { headline: '', images: [], body: '', subline: '', cta: '' };
+  if (!IS_INSTAGRAM) console.log('TikTok draft: no promo slide; small book line at bottom of voting slide only.');
 
   console.log(`Generating ${lessonId} with theme: ${theme}, font: ${fontFamily}`);
   const lesson = await generateLessonWithGemini(history.usedTopics, hookStyle, history.nextNumber, draftSlot);
@@ -1748,12 +1608,10 @@ export {
   assertNoLeakedMarkers,
   buildCoverSlide,
   assembleLessonSlides,
-  buildPromoConfig,
   buildRenderHtml,
   buildVotingSlide,
   buildInstagramBooksSlide,
   draftSlotIndex,
-  isTikTokPromoSlot,
   resolveDraftSlotIndex,
   rankGeminiModels,
   stripImageMarkers,

@@ -8,10 +8,8 @@ import {
   BIO_BOOK_LINE,
   buildCoverSlide,
   buildInstagramBooksSlide,
-  buildPromoConfig,
   buildRenderHtml,
   draftSlotIndex,
-  isTikTokPromoSlot,
 } from './generate_and_post.mjs';
 
 const lesson = {
@@ -26,9 +24,6 @@ test('slot order is grammar, conversations, words', () => {
   assert.equal(draftSlotIndex(52), 0);
   assert.equal(draftSlotIndex(53), 1);
   assert.equal(draftSlotIndex(54), 2);
-  assert.equal(isTikTokPromoSlot(0), false);
-  assert.equal(isTikTokPromoSlot(1), false);
-  assert.equal(isTikTokPromoSlot(2), true);
 });
 
 test('grammar and conversation drafts end in Sí/No voting with one light bio-book line', () => {
@@ -46,28 +41,18 @@ test('grammar and conversation drafts end in Sí/No voting with one light bio-bo
   }
 });
 
-test('words draft ends with exactly one soft single-book promo slide', () => {
+test('words draft has NO promo slide, only small book line on voting slide', () => {
   const slides = assembleLessonSlides(lesson, 'cover', inner, 2);
-  assert.equal(slides.length, 8);
-  assert.equal(slides.filter(s => s === '__PROMO_SLIDE__').length, 1);
-  assert.equal(slides[slides.length - 1], '__PROMO_SLIDE__');
-  assert.match(slides[slides.length - 2], /\(Sí\)/);
-  assert.match(slides[slides.length - 2], /\(No\)/);
-  assert.ok(!slides[slides.length - 2].includes(BIO_BOOK_LINE));
-
-  const promo = buildPromoConfig();
-  assert.equal(promo.images.length, 1);
-  assert.match(promo.headline, /الإسبانية من الصفر إلى الطلاقة/);
-  assert.ok(Array.isArray(promo.bodyLines) && promo.bodyLines.length === 4);
-  assert.ok(promo.bodyLines.every(l => l.length <= 42));
-  assert.match(promo.bodyLines[0], /جمعت هذه الدروس كلها في كتاب واحد/);
-  assert.match(promo.cta, /الرابط في البايو/);
-  const all = [promo.headline, ...promo.bodyLines, promo.subline, promo.cta].join('\n');
-  for (const word of banned) assert.ok(!all.includes(word), word);
-
-  const html = buildRenderHtml(slides, 'easynotes', 'Tajawal', promo);
-  assert.match(html, /promo-stage-single|PROMO/);
-  assert.ok(html.includes('جمعت هذه الدروس كلها في كتاب واحد'));
+  assert.equal(slides.length, 7);
+  assert.ok(!slides.includes('__PROMO_SLIDE__'));
+  const last = slides[slides.length - 1];
+  assert.match(last, /\(Sí\)/);
+  assert.ok(last.trimEnd().endsWith(BIO_BOOK_LINE));
+  assert.equal(last.split(BIO_BOOK_LINE).length - 1, 1);
+  const html = buildRenderHtml(slides, 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
+  assert.ok(!html.includes('__PROMO_SLIDE__'));
+  assert.match(html, /bio-book-line/);
+  assert.match(html, /font-size: 15px/);
 });
 
 test('TikTok caption hashtags stay at exactly five', () => {
@@ -318,12 +303,6 @@ test('pinned strategy: hooks are promise/situation, never lesson names', () => {
   for (const hook of HOOK_STYLES) assert.doesNotMatch(hook, /تصريف أفعال|الفرق بين|ضمائر الفاعل|القاعدة المختصرة/);
   assert.match(PINNED_TITLE_RULES, /وعد واضح أو موقف حقيقي/);
   assert.match(PINNED_TITLE_RULES, /مختلف تماماً عن coverHook/);
-  assert.match(PINNED_TITLE_RULES, /أسْهَل|أسهل/);
-  assert.match(PINNED_TITLE_RULES, /8 إلى 16 كلمة/);
-  for (const hook of HOOK_STYLES) {
-    const words = hook.replace(/[🎯🚨⚡🇪🇸]/gu, '').trim().split(/\s+/).length;
-    assert.ok(words >= 6 && words <= 16, hook);
-  }
 });
 
 test('series rotation: situations, 10 words, alternating pronunciation', () => {
