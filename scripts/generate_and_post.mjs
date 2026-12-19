@@ -199,7 +199,7 @@ function buildCoverSlide(coverHook) {
     '',
     `# ${cleanHook}`,
     '',
-    '~~اسحب لليسار لتفهم القاعدة في دقيقة 👈~~',
+    '~~اسحب لليسار 👈~~',
   ].join('\n');
 }
 
@@ -222,7 +222,7 @@ function buildVotingSlide(lesson, variant = 'legacy') {
 
   if (variant === 'legacy') {
     return [
-      `# @@💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟@@`,
+      `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
       '',
       `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
       '',
@@ -237,7 +237,7 @@ function buildVotingSlide(lesson, variant = 'legacy') {
     ? '📌 احفظ الدرس للرجوع إليه لاحقاً، واسحب للشريحة الأخيرة 👈'
     : '📌 احفظ الدرس للرجوع إليه لاحقاً، وشاركه مع صديق يتعلم الإسبانية 👈';
   const lines = [
-    `# @@💬 ما هو ${category} القادم الذي تفضله في (سلسلة المبتدئين الشاملة)؟@@`,
+    `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
     '',
     `لو أردت أن نتعلم (${opt1})، اكتب ~~(Sí)~~ ❤️`,
     '',
@@ -915,13 +915,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    font-size: 19px;
-    line-height: 1.62;
+    font-size: 21px;
+    line-height: 1.7;
     font-weight: 700;
     word-wrap: break-word;
     overflow-wrap: anywhere;
   }
-  .slide-body-content { display: flex; flex-direction: column; gap: 9px; width: 100%; }
+  .slide-body-content { display: flex; flex-direction: column; gap: 20px; width: 100%; flex: 1; justify-content: center; padding: 18px 0; }
   .slide-body-content p { text-wrap: balance; overflow-wrap: break-word; }
   .slide-voting-mode .slide-body-content { margin: auto 0; gap: 11px; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
@@ -929,8 +929,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-sentences-mode .slide-body-content { margin: auto 0; gap: 17px; }
   .slide-sentences-mode .slide-line-spacer { height: 0.9em; }
   .slide-sentences-mode .slide-line-big { margin: 8px 0; line-height: 1.5; }
-  .slide-cover-mode .slide-body-content { margin: auto 0; align-items: center; text-align: center; gap: 22px; }
-  .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; }
+  .slide-cover-mode .slide-body-content { align-items: center; text-align: center; gap: 34px; }
+  .slide-line-title { text-align: center; font-weight: 800; line-height: 1.5; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
+  .slide-line-title .hl-pistachio, .slide-line-title .hl-yellow { white-space: nowrap; }
   .slide-line-big { font-weight: 800; line-height: 1.4; }
   /* عنوان الغلاف في سطر واحد دائماً مثل مرجع Akai: شريط أصفر بعرض الشريحة تقريباً والعلم inline */
   .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.4; margin-bottom: 6px; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; flex-shrink: 0; }
@@ -1238,9 +1239,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
 
-    let currentSize = isCover ? 23 : 20.5;
+    let currentSize = isCover ? 23 : 22.5;
     el.style.fontSize = currentSize + 'px';
-    el.style.lineHeight = '1.52';
+    el.style.lineHeight = '1.7';
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
@@ -1314,6 +1315,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       if (!im.naturalWidth) (im.parentElement || im).remove();
     });
     applyHeadingSizes(currentSize);
+    el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 13) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
 
     const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
@@ -1321,7 +1323,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     while ((body.scrollHeight > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 17 ? '1.44' : '1.52';
+      el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7';
       applyHeadingSizes(currentSize);
     }
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));

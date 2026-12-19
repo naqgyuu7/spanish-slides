@@ -91,7 +91,7 @@ test('cover slide is the previous text design: no photo, no marker', () => {
   const cover = buildCoverSlide('أهم أدوات التعريف (El و La و Los و Las) لتبدأ التحدث بالإسبانية بشكل صحيح');
   assert.doesNotMatch(cover, /COVERIMG|COVERURL|\[\[|https?:\/\//);
   assert.match(cover, /## @@تعلم اللغة الإسبانية/);
-  assert.match(cover, /اسحب لليسار لتفهم القاعدة في دقيقة/);
+  assert.match(cover, /اسحب لليسار/);
   const html = buildRenderHtml([cover], 'dots-gray', 'Tajawal', {});
   assert.doesNotMatch(html, /photo-cover-mode|COVERURL|COVERIMG/);
 });
