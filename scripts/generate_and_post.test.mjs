@@ -120,12 +120,9 @@ test('instagram final slide is a light text-only books ad', () => {
   for (const word of banned) assert.ok(!slide.includes(word), word);
 });
 
-test('TikTok themes exclude black/dark slides', () => {
+test('TikTok background is white dotted only (Akai reference slide)', () => {
   // Default TARGET_PLATFORM in tests is tiktok.
-  assert.ok(APPROVED_THEMES.length >= 4);
-  for (const theme of APPROVED_THEMES) {
-    assert.ok(!theme.startsWith('dark'), `dark theme in TikTok rotation: ${theme}`);
-  }
+  assert.deepEqual(APPROVED_THEMES, ['dots-gray']);
 });
 
 import { stripImageMarkers, enforceImagePolicy, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';

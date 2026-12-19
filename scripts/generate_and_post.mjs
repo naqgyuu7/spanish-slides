@@ -45,9 +45,10 @@ const CAIRO_FONT_FACE_CSS = [600, 700, 800].map(weight => {
   return `@font-face { font-family: 'Cairo'; src: ${src} format('woff2'); font-weight: ${weight}; font-style: normal; font-display: swap; }`;
 }).filter(Boolean).join('\n  ');
 
-// TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
+// TikTok: white dotted background only, matching Akai's reference slide
+// (2026-12-19) — no black/dark slides (2026-12-15), no other backgrounds.
 // Instagram keeps the full rotation including dark themes.
-const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm'];
+const LIGHT_THEMES = ['dots-gray'];
 const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
 const APPROVED_THEMES = IS_INSTAGRAM
   ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
@@ -74,7 +75,7 @@ const PINNED_TITLE_RULES = `قاعدة العناوين المثبتة النا�
 const THEMES_CSS = `
   .theme-easynotes { background-color:#e9eff7; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#182232; }
   .theme-paper-warm { background-color:#eeece7; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
-  .theme-dots-gray { background-color:#ffffff; background-image:radial-gradient(rgba(148,163,184,.35) 3px,transparent 3px); background-size:36px 36px; background-position:0 0,18px 18px; color:#182232; }
+  .theme-dots-gray { background-color:#fdfdfd; background-image:radial-gradient(rgba(148,163,184,.45) 2.5px,transparent 2.5px); background-size:36px 36px; background-position:18px 18px; color:#182232; }
   .theme-lined-blue { background-color:#ffffff; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(147,197,253,.55) 33px,rgba(147,197,253,.55) 34.5px); color:#182232; }
   .theme-lined-cream { background-color:#fffaf0; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(217,188,145,.45) 33px,rgba(217,188,145,.45) 34.5px); color:#23190f; }
   .theme-dark { background-color:#111827; background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 0); background-size:20px 20px; color:#f8fafc; }
