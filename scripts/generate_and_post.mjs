@@ -1274,6 +1274,46 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       widthOverflow: lineWidthOverflow,
     };
 
+    // فحص بصري على الشريحة المرسومة نفسها (Akai): عنوان سطر واحد، بلا قص،
+    // سطور مرتبة غير ملتصقة، خلفية منقطة، علم الغلاف، نص الإعلان مرة واحدة.
+    {
+      const failures = [];
+      const elRect = el.getBoundingClientRect();
+      if (!IS_INSTAGRAM && !/(theme-dots-gray|theme-cream-dashed)/.test(el.className)) {
+        failures.push('background is not creamy/white dotted: ' + el.className);
+      }
+      const ps = [...body.querySelectorAll('p')];
+      let prevRect = null;
+      for (const t of ps) {
+        const r = t.getBoundingClientRect();
+        const label = (t.textContent || '').trim().slice(0, 40);
+        if (r.left < elRect.left - 3 || r.right > elRect.right + 3 || r.top < elRect.top - 3 || r.bottom > elRect.bottom + 3) {
+          failures.push('clipped line outside slide: ' + label);
+        }
+        // Cover hook (slide-line-title on cover) wraps by design over
+        // 2-3 centered lines; only the yellow title bar is one line.
+        const isCoverHook = isCover && t.classList.contains('slide-line-title');
+        if (!isCoverHook && t.scrollWidth > t.clientWidth + 4) failures.push('line wider than slide (clipped): ' + label);
+        if (!isCoverHook && /(slide-line-cover|slide-line-title|voting-one-line|conjugation-one-line|bio-book-line)/.test(t.className)) {
+          const fs = parseFloat(getComputedStyle(t).fontSize) || 0;
+          if (fs && r.height > fs * 2.1) failures.push('one-line title/line wrapped to two lines: ' + label);
+        }
+        if (prevRect && r.top < prevRect.bottom - 4) failures.push('lines stuck/overlapping: ' + label);
+        if (r.height > 0) prevRect = r;
+      }
+      const imgs = [...el.querySelectorAll('img')];
+      if (imgs.some(im => !im.naturalWidth)) failures.push('broken image rendered');
+      if (idx === 0 && !IS_INSTAGRAM && !(el.textContent || '').includes('🇪🇸')) {
+        failures.push('cover flag 🇪🇸 not rendered');
+      }
+      window.__slideQa = {
+        idx,
+        failures,
+        imageCount: imgs.length,
+        bioLineCount: el.querySelectorAll('.bio-book-line').length,
+      };
+    }
+
     if (!isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
       body.style.margin = 'auto 0';
       body.style.gap = '8px';
@@ -1359,7 +1399,63 @@ function assertNoLeakedMarkers(texts) {
   }
 }
 
-async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir) {
+// بوابة تحقق بصري fail-closed (Akai 2026-12-19): «افحص وتحقق من كل شيء
+// قبل اعطائه لي» + «اذا لم تستوفي الشروط لن تصل للمسودة». أي شرط يسقط
+// = throw قبل الرفع وقبل الإرسال إلى تيك توك، فلا تصل مسودة معيبة أبداً.
+// طبقتان: فحص نصي هنا، وفحص مرئي على DOM المرسوم في renderSlide
+// (window.__slideQa) يُفرض في renderSlidesToJpg قبل إرجاع أي ملف.
+function validateVisualQa(slides, { slot, theme } = {}) {
+  const failures = [];
+  const list = Array.isArray(slides) ? slides.map(x => String(x ?? '')) : [];
+  if (list.length < 3) failures.push(`slide count ${list.length} < 3`);
+  if (theme !== undefined && !LIGHT_THEMES.includes(theme)) {
+    failures.push(`background "${theme}" is not creamy/white dotted (${LIGHT_THEMES.join(', ')})`);
+  }
+  const cover = list[0] || '';
+  if (!cover.includes('🇪🇸')) failures.push('cover slide has no Spain flag 🇪🇸');
+  if (!cover.includes('تعلم اللغة الإسبانية')) failures.push('cover slide missing «تعلم اللغة الإسبانية» title');
+  if (!/^##\s/m.test(cover)) failures.push('cover title line (##) missing');
+  const last = list[list.length - 1] || '';
+  if (!last.includes('مستني كومنتاتكم')) failures.push('last slide is not the voting slide');
+  if (!last.includes('(Sí)') || !last.includes('(No)')) failures.push('voting slide missing Sí/No options');
+  const bioCount = list.join('\n').split(BIO_BOOK_LINE).length - 1;
+  if (bioCount !== 1) failures.push(`small ad text appears ${bioCount} times, must be exactly once`);
+  if (!last.includes(BIO_BOOK_LINE)) failures.push('small ad text is not on the voting slide');
+  list.forEach((slide, i) => {
+    const n = i + 1;
+    if (/__PROMO_SLIDE__|promo-headline|promo-cta/.test(slide)) failures.push(`slide ${n}: promo slide present`);
+    if (/\$\s?\d|\d+\s?\$|اشترِ الآن|اشتري الآن|شراء الآن|الرابط في البايو 🔗/.test(slide)) {
+      failures.push(`slide ${n}: price/purchase CTA present (promo)`);
+    }
+    if (slot !== 2 && /\[\[IMG(?:URL)?:/.test(slide)) {
+      failures.push(`slide ${n}: image marker outside words slot`);
+    }
+    const lines = slide.split('\n').filter(l => l.trim());
+    if (!lines.length) failures.push(`slide ${n}: empty slide`);
+    if (lines.length > 12) failures.push(`slide ${n}: crowded (${lines.length} lines > 12)`);
+    for (const line of lines) {
+      const tr = line.trim();
+      if (/^\[\[IMGURL:/.test(tr) || tr === BIO_BOOK_LINE) continue;
+      if (tr.length > 95) failures.push(`slide ${n}: overlong line (${tr.length} chars) risks clipping`);
+      if (/^#{1,2}\s/.test(tr) && tr.replace(/@@|==|~~/g, '').length > 80) {
+        failures.push(`slide ${n}: title too long for one line`);
+      }
+    }
+    for (const marker of ['@@', '==', '~~']) {
+      if ((slide.split(marker).length - 1) % 2 !== 0) {
+        failures.push(`slide ${n}: unbalanced ${marker} highlight marker`);
+      }
+    }
+  });
+  if (failures.length) {
+    throw new Error('Visual QA gate failed; draft NOT sent: ' + failures.join('; '));
+  }
+  return { ok: true, slides: list.length };
+}
+
+async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir, qaOptions = {}) {
+  // Fail closed BEFORE rendering/pushing/sending (TikTok only; Instagram unchanged).
+  if (!IS_INSTAGRAM) validateVisualQa(slides, { slot: qaOptions.slot, theme });
   fs.mkdirSync(outDir, { recursive: true });
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
@@ -1380,18 +1476,40 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir)
       await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 22px "Cairo"`).catch(() => [])));
       return document.fonts.check('700 22px "Cairo"');
     });
-    if (!cairoLoaded) console.warn('Cairo font did not load; falling back to Tajawal/sans-serif stack.');
+    if (!cairoLoaded) throw new Error('Visual QA gate failed; draft NOT sent: Cairo font did not load');
 
     const files = [];
+    let renderedImages = 0;
+    let renderedBioLines = 0;
     for (let i = 0; i < slides.length; i++) {
       await page.evaluate(async idx => await window.renderSlide(idx), i);
       const overflow = await page.evaluate(() => window.__slideOverflow || null);
       if (overflow && (overflow.heightOverflow > 4 || overflow.widthOverflow > 4)) {
         throw new Error(`Slide ${i + 1} still overflows after shrinking (h=${overflow.heightOverflow}px w=${overflow.widthOverflow}px); aborting so no clipped lesson is sent`);
       }
+      // Rendered visual QA: any failure throws here, before gitPush and
+      // before sendDraftToTikTok, so the draft never reaches TikTok.
+      const qa = await page.evaluate(() => window.__slideQa || null);
+      if (!IS_INSTAGRAM) {
+        if (!qa) throw new Error(`Visual QA gate failed; draft NOT sent: slide ${i + 1} produced no QA report`);
+        if (qa.failures.length) {
+          throw new Error(`Visual QA gate failed; draft NOT sent: slide ${i + 1}: ${qa.failures.join('; ')}`);
+        }
+        renderedImages += qa.imageCount;
+        renderedBioLines += qa.bioLineCount;
+      }
       const filename = `${String(i + 1).padStart(2, '0')}.jpg`;
       await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
       files.push(filename);
+    }
+    if (!IS_INSTAGRAM) {
+      if (qaOptions.slot !== 2 && renderedImages > 0) {
+        throw new Error(`Visual QA gate failed; draft NOT sent: ${renderedImages} rendered image(s) outside words slot`);
+      }
+      if (renderedBioLines !== 1) {
+        throw new Error(`Visual QA gate failed; draft NOT sent: small ad text rendered ${renderedBioLines} times, must be exactly once`);
+      }
+      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, dotted background, no promo slide, ad text once, images words-only, flag on cover).`);
     }
     return files;
   } finally {
@@ -1626,7 +1744,7 @@ async function main() {
     ? await resolveWordImages(enforceImagePolicy(lesson.slides, draftSlot))
     : enforceImagePolicy(lesson.slides, draftSlot);
   assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
-  const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir);
+  const files = await renderSlidesToJpg(lesson.slides, theme, fontFamily, promoConfig, outDir, { slot: draftSlot });
 
   if (DRY_RUN) {
     console.log(`Dry run only: rendered ${files.length} slides in ${outDir}; nothing was pushed or published.`);
@@ -1699,6 +1817,8 @@ export {
   isConjugationTopic,
   validateConjugationSlides,
   renderSlidesToJpg,
+  validateVisualQa,
+  LIGHT_THEMES,
   waitForGitHubPages,
   waitForAllGitHubPages,
   fetchTikTokPublishStatus,

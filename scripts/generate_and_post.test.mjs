@@ -423,3 +423,82 @@ test('next grammar lesson is the conjugation lesson, once', () => {
   const after = seriesForLesson(76, [NEXT_CONJUGATION_TOPIC], 0);
   assert.notEqual(after?.topic, NEXT_CONJUGATION_TOPIC);
 });
+
+import { validateVisualQa, LIGHT_THEMES } from './generate_and_post.mjs';
+
+// Akai 2026-12-19: visual verification gate — if conditions are not met,
+// the draft must NOT be sent. Every failure below must throw.
+const qaSlides = (slot = 0) => assembleLessonSlides(
+  lesson, buildCoverSlide('لو أوقفك شرطي في إسبانيا، احفظ هذه الجمل 🚨'), inner, slot);
+
+test('visual QA gate passes a compliant draft on both dotted backgrounds', () => {
+  for (const theme of LIGHT_THEMES) {
+    assert.equal(validateVisualQa(qaSlides(0), { slot: 0, theme }).ok, true);
+    assert.equal(validateVisualQa(qaSlides(2), { slot: 2, theme }).ok, true);
+  }
+  assert.deepEqual(LIGHT_THEMES, ['dots-gray', 'cream-dashed']);
+});
+
+test('visual QA gate rejects non-dotted backgrounds', () => {
+  for (const theme of ['dark', 'dark-grid', 'easynotes', 'lined-blue', 'paper-warm']) {
+    assert.throws(() => validateVisualQa(qaSlides(0), { slot: 0, theme }), /Visual QA gate failed; draft NOT sent/);
+  }
+});
+
+test('visual QA gate rejects cover without Spain flag', () => {
+  const slides = qaSlides(0);
+  slides[0] = slides[0].replace(' 🇪🇸', '');
+  assert.throws(() => validateVisualQa(slides, { slot: 0, theme: 'dots-gray' }), /no Spain flag/);
+});
+
+test('visual QA gate rejects a promo slide / price CTA', () => {
+  const withPromo = [...qaSlides(2), '__PROMO_SLIDE__'];
+  assert.throws(() => validateVisualQa(withPromo, { slot: 2, theme: 'cream-dashed' }), /promo|voting/);
+  const withPrice = qaSlides(0);
+  withPrice[1] += '\nالكتاب كاملاً بـ $24.99 فقط';
+  assert.throws(() => validateVisualQa(withPrice, { slot: 0, theme: 'dots-gray' }), /price\/purchase CTA/);
+});
+
+test('visual QA gate requires small ad text exactly once, on voting slide', () => {
+  const missing = qaSlides(0);
+  missing[missing.length - 1] = missing[missing.length - 1].replace(BIO_BOOK_LINE, '');
+  assert.throws(() => validateVisualQa(missing, { slot: 0, theme: 'dots-gray' }), /exactly once/);
+  const twice = qaSlides(0);
+  twice[1] += '\n' + BIO_BOOK_LINE;
+  assert.throws(() => validateVisualQa(twice, { slot: 0, theme: 'dots-gray' }), /exactly once/);
+  const notVotingLast = [...qaSlides(0), 'شريحة إضافية بعد التصويت'];
+  assert.throws(() => validateVisualQa(notVotingLast, { slot: 0, theme: 'dots-gray' }), /not the voting slide/);
+});
+
+test('visual QA gate allows images only in words slot', () => {
+  const img = '[[IMGURL:https://example.com/house.jpg]]';
+  const grammar = qaSlides(0); grammar[1] += '\n' + img;
+  assert.throws(() => validateVisualQa(grammar, { slot: 0, theme: 'dots-gray' }), /outside words slot/);
+  const sentences = qaSlides(1); sentences[1] += '\n' + img;
+  assert.throws(() => validateVisualQa(sentences, { slot: 1, theme: 'dots-gray' }), /outside words slot/);
+  const words = qaSlides(2); words[1] += '\n' + img;
+  assert.equal(validateVisualQa(words, { slot: 2, theme: 'cream-dashed' }).ok, true);
+});
+
+test('visual QA gate rejects crowded, overlong, and unbalanced slides', () => {
+  const crowded = qaSlides(0);
+  crowded[1] = Array.from({ length: 13 }, (_, i) => `سطر ${i + 1}`).join('\n');
+  assert.throws(() => validateVisualQa(crowded, { slot: 0, theme: 'dots-gray' }), /crowded/);
+  const long = qaSlides(0);
+  long[1] = 'كلمة '.repeat(30).trim();
+  assert.throws(() => validateVisualQa(long, { slot: 0, theme: 'dots-gray' }), /overlong line/);
+  const unbalanced = qaSlides(0);
+  unbalanced[1] = 'عنوان @@غير مغلق';
+  assert.throws(() => validateVisualQa(unbalanced, { slot: 0, theme: 'dots-gray' }), /unbalanced/);
+  const empty = qaSlides(0); empty[2] = '   ';
+  assert.throws(() => validateVisualQa(empty, { slot: 0, theme: 'dots-gray' }), /empty slide/);
+});
+
+test('rendered visual QA is wired into the render HTML and send path', () => {
+  const html = buildRenderHtml(qaSlides(0), 'cream-dashed', 'Cairo', { headline: '', images: [], body: '', subline: '', cta: '' });
+  assert.match(html, /__slideQa/);
+  assert.match(html, /one-line title\/line wrapped/);
+  assert.match(html, /clipped line outside slide/);
+  assert.match(html, /lines stuck\/overlapping/);
+  assert.match(html, /cover flag/);
+});
