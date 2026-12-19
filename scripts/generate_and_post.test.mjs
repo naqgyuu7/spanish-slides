@@ -58,9 +58,11 @@ test('words draft ends with exactly one soft single-book promo slide', () => {
   const promo = buildPromoConfig();
   assert.equal(promo.images.length, 1);
   assert.match(promo.headline, /الإسبانية من الصفر إلى الطلاقة/);
-  assert.match(promo.body, /جمعت هذه الدروس كلها في كتاب واحد/);
+  assert.ok(Array.isArray(promo.bodyLines) && promo.bodyLines.length === 4);
+  assert.ok(promo.bodyLines.every(l => l.length <= 42));
+  assert.match(promo.bodyLines[0], /جمعت هذه الدروس كلها في كتاب واحد/);
   assert.match(promo.cta, /الرابط في البايو/);
-  const all = [promo.headline, promo.body, promo.subline, promo.cta].join('\n');
+  const all = [promo.headline, ...promo.bodyLines, promo.subline, promo.cta].join('\n');
   for (const word of banned) assert.ok(!all.includes(word), word);
 
   const html = buildRenderHtml(slides, 'easynotes', 'Tajawal', promo);

@@ -275,8 +275,13 @@ function buildPromoConfig() {
   return {
     headline: '@@📚 الإسبانية من الصفر إلى الطلاقة@@',
     images: [book4].filter(Boolean),
-    body: 'جمعت هذه الدروس كلها في كتاب واحد: ==الإسبانية من الصفر إلى الطلاقة==، 50 درساً من أول حرف حتى C1، وكل جملة مع الترجمة والنطق بالحروف العربية.',
-    subline: 'نسخة رقمية جاهزة على هاتفك للمراجعة في أي وقت 🇪🇸',
+    bodyLines: [
+      'جمعت هذه الدروس كلها في كتاب واحد:',
+      '==الإسبانية من الصفر إلى الطلاقة==',
+      '50 درساً من أول حرف حتى C1',
+      'وكل جملة مع الترجمة والنطق بالعربية',
+    ],
+    subline: 'نسخة رقمية على هاتفك، للمراجعة في أي وقت 🇪🇸',
     cta: 'الرابط في البايو 🔗',
   };
 }
@@ -951,13 +956,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 12px;
+    gap: 16px;
   }
-  .promo-headline { font-size: 21px; font-weight: 800; line-height: 1.48; max-width: 100%; }
+  .promo-headline { font-size: 24px; font-weight: 800; line-height: 1.4; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; flex-shrink: 0; }
+  .promo-headline .hl-pistachio { white-space: nowrap; }
 
   .promo-stage-single {
     width: 100%;
-    height: 245px;
+    height: 232px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -970,7 +976,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     display: block;
     width: auto;
     height: auto;
-    max-height: 236px;
+    max-height: 224px;
     max-width: 390px;
     object-fit: contain;
     border-radius: 14px;
@@ -1069,8 +1075,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     border: 2px solid rgba(255, 255, 255, 0.8);
   }
 
-  .promo-desc { font-size: 18.5px; line-height: 1.52; font-weight: 700; max-width: 96%; }
-  .promo-subline { font-size: 16px; line-height: 1.48; opacity: 0.86; font-weight: 700; max-width: 96%; }
+  .promo-desc { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 19px; line-height: 1.5; font-weight: 700; }
+  .promo-desc p { white-space: nowrap; }
+  .promo-subline { font-size: 17px; white-space: nowrap; line-height: 1.48; opacity: 0.86; font-weight: 700; max-width: 96%; }
   .promo-cta-pill {
     display: inline-block;
     margin-top: 2px;
@@ -1160,9 +1167,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         body.appendChild(stage);
       }
 
-      const desc = document.createElement('p');
+      const desc = document.createElement('div');
       desc.className = 'promo-desc';
-      desc.innerHTML = formatInline(PROMO.body);
+      (PROMO.bodyLines || [PROMO.body]).forEach(line => {
+        const lp = document.createElement('p');
+        lp.innerHTML = formatInline(line);
+        desc.appendChild(lp);
+      });
       body.appendChild(desc);
 
       let subEl = null;
@@ -1189,21 +1200,23 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       const imgs = Array.from(el.querySelectorAll('img'));
       await Promise.all(imgs.map(img => img.decode().catch(() => {})));
 
+      let hlSize = 24;
+      while (hl.scrollWidth > hl.clientWidth && hlSize > 15) { hlSize -= 0.5; hl.style.fontSize = hlSize + 'px'; }
       const maxAllowedH = 675 - 54 - footer.offsetHeight - 8;
       let scale = 1;
       while (body.scrollHeight > maxAllowedH && scale > 0.68) {
         scale = Math.round((scale - 0.04) * 100) / 100;
         body.style.gap = Math.max(6, Math.round(12 * scale)) + 'px';
-        hl.style.fontSize = Math.round(21 * scale) + 'px';
-        desc.style.fontSize = Math.round(18.5 * scale) + 'px';
-        if (subEl) subEl.style.fontSize = Math.round(16 * scale) + 'px';
+        hl.style.fontSize = Math.round(24 * scale) + 'px';
+        desc.style.fontSize = Math.round(19 * scale) + 'px';
+        if (subEl) subEl.style.fontSize = Math.round(17 * scale) + 'px';
         cta.style.fontSize = Math.round(19 * scale) + 'px';
 
         const singleStage = body.querySelector('.promo-stage-single');
         if (singleStage) {
-          singleStage.style.height = Math.round(245 * scale) + 'px';
+          singleStage.style.height = Math.round(232 * scale) + 'px';
           singleStage.querySelectorAll('img').forEach(img => {
-            img.style.maxHeight = Math.round(236 * scale) + 'px';
+            img.style.maxHeight = Math.round(224 * scale) + 'px';
           });
         }
         const fanStage = body.querySelector('.promo-stage-fan');
