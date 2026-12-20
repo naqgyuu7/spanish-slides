@@ -6,6 +6,9 @@ import {
   assertNoLeakedMarkers,
   assembleLessonSlides,
   BIO_BOOK_LINE,
+  VOTING_BOOK_TEXT,
+  VOTING_CTA_LINE,
+  arabicOrdinal,
   buildCoverSlide,
   buildInstagramBooksSlide,
   buildRenderHtml,
@@ -26,34 +29,39 @@ test('slot order is grammar, conversations, words', () => {
   assert.equal(draftSlotIndex(54), 2);
 });
 
-test('grammar and conversation drafts end in Sí/No voting with one light bio-book line', () => {
+test('grammar and conversation drafts end in Akai voting slide, no share line', () => {
   for (const n of [0, 1]) {
-    const slides = assembleLessonSlides(lesson, 'cover', inner, n);
+    const slides = assembleLessonSlides(lesson, 'cover', inner, n, 4);
     assert.equal(slides.length, 7);
     assert.ok(!slides.includes('__PROMO_SLIDE__'));
     const last = slides[slides.length - 1];
     assert.match(last, /\(Sí\)/);
     assert.match(last, /\(No\)/);
-    assert.doesNotMatch(last, /الخيار الأول|الخيار الثاني/);
-    assert.ok(last.includes(BIO_BOOK_LINE));
-    assert.equal(last.split(BIO_BOOK_LINE).length - 1, 1);
-    assert.doesNotMatch(last, /شراء|اشتر|\$/);
+    assert.ok(last.startsWith('# ==ما هو الدرس الخامس الذي تريده من الصفر؟=='));
+    assert.ok(last.includes(VOTING_BOOK_TEXT));
+    assert.equal(last.split(VOTING_BOOK_TEXT).length - 1, 1);
+    assert.ok(!last.includes(BIO_BOOK_LINE));
+    assert.doesNotMatch(last, /وشاركه مع صديق|مستني كومنتاتكم|شراء|اشتر|\$/);
   }
+  assert.equal(arabicOrdinal(5), 'الخامس');
+  assert.equal(arabicOrdinal(74), 'الرابع والسبعون');
 });
 
-test('words draft has NO promo slide, only small book line on voting slide', () => {
-  const slides = assembleLessonSlides(lesson, 'cover', inner, 2);
+test('words draft has NO promo slide and no share line, book text once', () => {
+  const slides = assembleLessonSlides(lesson, 'cover', inner, 2, 73);
   assert.equal(slides.length, 7);
   assert.ok(!slides.includes('__PROMO_SLIDE__'));
   const last = slides[slides.length - 1];
   assert.match(last, /\(Sí\)/);
+  assert.ok(last.startsWith('# ==ما هو الدرس الرابع والسبعون الذي تريده من الصفر؟=='));
   assert.ok(!last.includes('احفظ الدرس'));
-  assert.ok(last.indexOf(BIO_BOOK_LINE) < last.indexOf('وشاركه مع صديق'));
-  assert.equal(last.split(BIO_BOOK_LINE).length - 1, 1);
+  assert.ok(!last.includes('وشاركه مع صديق'));
+  assert.equal(last.split(VOTING_BOOK_TEXT).length - 1, 1);
+  assert.ok(last.trimEnd().endsWith(VOTING_CTA_LINE));
   const html = buildRenderHtml(slides, 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
   assert.ok(!html.includes('__PROMO_SLIDE__'));
-  assert.match(html, /bio-book-line/);
-  assert.match(html, /font-size: 15px/);
+  assert.match(html, /voting-book-text/);
+  assert.match(html, /voting-wrap-line/);
 });
 
 test('TikTok caption hashtags stay at exactly five', () => {
@@ -367,32 +375,28 @@ test('cover title stays on one line: nowrap, wide bar, auto-fit font', () => {
 
 import { buildVotingSlide } from './generate_and_post.mjs';
 
-test('voting slide: ordered short lines, Sí/No own line, book line one line', () => {
+test('voting slide: Akai exact structure, example topics, no share line', () => {
   const slide = buildVotingSlide({
-    nextCategory: 'درس القواعد',
-    nextOption1: 'التحيات والتعارف: كيف تقول مرحباً وتعرّف بنفسك بالإسبانية بالتفصيل',
-    nextOption2: 'الأرقام من 1 إلى 20: كيف تعدّ وتسأل عن السعر بالإسبانية',
-  }, 'tiktok-value');
-  const lines = slide.split('\n').filter(l => l.trim());
-  // title one line
-  assert.match(lines[0], /^# @@💬 ما درس القواعد القادم الذي تفضله؟@@$/);
-  // long descriptions stripped to short topic, each option = topic line + Sí/No line
-  assert.ok(lines.includes('لو أردت أن نتعلم: التحيات والتعارف'));
-  assert.ok(lines.includes('اكتب ~~(Sí)~~ ❤️'));
-  assert.ok(lines.includes('ولو أردت أن نتعلم: الأرقام من 1 إلى 20'));
-  assert.ok(lines.includes('اكتب ~~(No)~~ ⏳'));
-  assert.doesNotMatch(slide, /كيف تقول مرحباً|كيف تعدّ/);
-  // ad text replaces save line, share line kept after it, exactly once
-  assert.ok(!lines.some(l => l.includes('احفظ الدرس')));
-  assert.ok(lines.includes('وشاركه مع صديق يتعلم الإسبانية 👈'));
-  assert.equal(lines[lines.length - 2], BIO_BOOK_LINE);
-  assert.equal(lines[lines.length - 1], 'وشاركه مع صديق يتعلم الإسبانية 👈');
-  assert.equal(lines.filter(l => l === BIO_BOOK_LINE).length, 1);
-  // every line short enough for one rendered line
-  for (const l of lines.filter(l => l !== BIO_BOOK_LINE)) assert.ok(l.replace(/[#@~]/g, '').length <= 48, l); // book line: nowrap auto-fit
+    nextOption1: 'كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر',
+    nextOption2: 'الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها',
+  }, 'tiktok-value', 4);
+  assert.equal(slide, [
+    '# ==ما هو الدرس الخامس الذي تريده من الصفر؟==',
+    '',
+    'إذا أردت درساً عن (كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر)، اكتب ~~(Sí)~~',
+    '',
+    'وإذا أردت درساً عن (الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها)، اكتب ~~(No)~~',
+    '',
+    'شاركنا اختيارك في التعليقات.',
+    '',
+    'توقّف عن التشتّت بين الدروس المتفرقة.',
+    VOTING_BOOK_TEXT,
+    VOTING_CTA_LINE,
+  ].join('\n'));
+  assert.doesNotMatch(slide, /وشاركه مع صديق|مستني كومنتاتكم/);
+  assert.ok(!slide.includes(BIO_BOOK_LINE));
   const html = buildRenderHtml([slide], 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
-  assert.match(html, /voting-one-line/);
-  assert.match(html, /\.bio-book-line \{[^}]*white-space: nowrap/);
+  assert.match(html, /voting-wrap-line/);
   assert.match(html, /\.slide-voting-mode \.slide-body-content p \{ text-align: center !important/);
 });
 
@@ -463,17 +467,24 @@ test('visual QA gate rejects a promo slide / price CTA', () => {
   assert.throws(() => validateVisualQa(withPrice, { slot: 0, theme: 'dots-gray' }), /price\/purchase CTA/);
 });
 
-test('small ad text mentions the book with Arabic pronunciation (Akai 2026-12-20)', () => {
-  assert.equal(BIO_BOOK_LINE, '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو');
+test('voting book text is Akai exact wording (2026-12-20)', () => {
+  assert.equal(VOTING_BOOK_TEXT, '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.');
+  assert.equal(VOTING_CTA_LINE, 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~');
 });
 
-test('visual QA gate requires small ad text exactly once, on voting slide', () => {
+test('visual QA gate requires voting book text exactly once, on voting slide', () => {
   const missing = qaSlides(0);
-  missing[missing.length - 1] = missing[missing.length - 1].replace(BIO_BOOK_LINE, '');
+  missing[missing.length - 1] = missing[missing.length - 1].replace(VOTING_BOOK_TEXT, '');
   assert.throws(() => validateVisualQa(missing, { slot: 0, theme: 'dots-gray' }), /exactly once/);
   const twice = qaSlides(0);
-  twice[1] += '\n' + BIO_BOOK_LINE;
+  twice[1] += '\n' + VOTING_BOOK_TEXT;
   assert.throws(() => validateVisualQa(twice, { slot: 0, theme: 'dots-gray' }), /exactly once/);
+  const share = qaSlides(0);
+  share[share.length - 1] += '\nوشاركه مع صديق يتعلم الإسبانية 👈';
+  assert.throws(() => validateVisualQa(share, { slot: 0, theme: 'dots-gray' }), /deleted share/);
+  const oldAd = qaSlides(0);
+  oldAd[oldAd.length - 1] += '\n' + BIO_BOOK_LINE;
+  assert.throws(() => validateVisualQa(oldAd, { slot: 0, theme: 'dots-gray' }), /old small ad line/);
   const notVotingLast = [...qaSlides(0), 'شريحة إضافية بعد التصويت'];
   assert.throws(() => validateVisualQa(notVotingLast, { slot: 0, theme: 'dots-gray' }), /not the voting slide/);
 });

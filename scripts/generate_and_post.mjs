@@ -207,6 +207,24 @@ function buildCoverSlide(coverHook) {
 // سطر واحد بلا غلاف ولا سعر ولا دعوة شراء.
 // Akai 2026-12-20: نص الإعلان يذكر الكتاب المصمم مع النطق بالعربي.
 const BIO_BOOK_LINE = '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو';
+// Akai 2026-12-20: شريحة التصويت الأخيرة بنصه حرفياً، بلا سطر مشاركة
+// وبلا سطر الإعلان الصغير القديم (النص أدناه هو الإعلان الوحيد، مرة واحدة).
+const VOTING_BOOK_TEXT = '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.';
+const VOTING_CTA_LINE = 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~';
+
+// العدد الترتيبي العربي لعنوان «ما هو الدرس ... الذي تريده من الصفر؟»
+function arabicOrdinal(n) {
+  const ones = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع'];
+  const tens = ['', 'العاشر', 'العشرون', 'الثلاثون', 'الأربعون', 'الخمسون', 'الستون', 'السبعون', 'الثمانون', 'التسعون'];
+  n = Math.trunc(Number(n));
+  if (!Number.isFinite(n) || n < 1) return 'الخامس';
+  if (n > 99) return String(n);
+  if (n < 10) return ones[n];
+  if (n === 10) return 'العاشر';
+  if (n < 20) return (n === 11 ? 'الحادي' : ones[n - 10].replace(/^ال/, 'ال')) + ' عشر';
+  const o = n % 10, t = Math.floor(n / 10);
+  return o === 0 ? tens[t] : (o === 1 ? 'الحادي' : ones[o]) + ' و' + tens[t];
+}
 
 // الشريحة 7: التصويت والتفاعل فقط
 // variant: 'legacy' (إنستغرام، كما هو دون تغيير) أو 'tiktok-value'
@@ -222,7 +240,16 @@ function shortVotingTopic(raw, fallback) {
   return t || fallback;
 }
 
-function buildVotingSlide(lesson, variant = 'legacy') {
+function votingTopic(raw, fallback) {
+  // موضوع وصفي كامل كما في مثال Akai (قد يحوي نقطتين داخل قوسين)،
+  // بلا قصّ عند أول نقطتين؛ حدّ طول فقط حتى لا تزدحم الشريحة.
+  let t = cleanSlideText(raw || fallback).replace(/\n+/g, ' ').trim();
+  t = t.replace(/^[()«»"']+|[()«»"']+$/g, '').trim();
+  if (t.length > 78) t = t.slice(0, 78).replace(/\s+\S*$/, '').trim();
+  return t || fallback;
+}
+
+function buildVotingSlide(lesson, variant = 'legacy', lessonNumber) {
   const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
   const opt1 = shortVotingTopic(lesson.nextOption1, 'التحيات والتعارف');
   const opt2 = shortVotingTopic(lesson.nextOption2, 'الأرقام من 1 إلى 20');
@@ -246,19 +273,25 @@ function buildVotingSlide(lesson, variant = 'legacy') {
       'واسحب للشريحة الأخيرة 👈',
     ].join('\n');
   }
-  const lines = [
-    `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
+  // Akai 2026-12-20: بنيته حرفياً — حذف «وشاركه مع صديق» نهائياً،
+  // ولا سطر إعلان صغير مكرر؛ نص الكتاب أدناه هو الوحيد.
+  const optA = votingTopic(lesson.nextOption1, 'كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر');
+  const optB = votingTopic(lesson.nextOption2, 'الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها');
+  const nextNumber = Number.isFinite(Number(lessonNumber)) && Number(lessonNumber) > 0
+    ? Number(lessonNumber) + 1 : null;
+  return [
+    `# ==ما هو الدرس ${arabicOrdinal(nextNumber)} الذي تريده من الصفر؟==`,
     '',
-    ...optionLines,
+    `إذا أردت درساً عن (${optA})، اكتب ~~(Sí)~~`,
     '',
-    'مستني كومنتاتكم تحت! 👇',
+    `وإذا أردت درساً عن (${optB})، اكتب ~~(No)~~`,
     '',
-    // Akai 2026-12-19: نص الإعلان الصغير مكان سطر «احفظ الدرس»،
-    // مرة واحدة فقط، بلا شريحة إعلان وبلا تكرار أسفل الشريحة.
-    BIO_BOOK_LINE,
-    'وشاركه مع صديق يتعلم الإسبانية 👈',
-  ];
-  return lines.join('\n');
+    'شاركنا اختيارك في التعليقات.',
+    '',
+    'توقّف عن التشتّت بين الدروس المتفرقة.',
+    VOTING_BOOK_TEXT,
+    VOTING_CTA_LINE,
+  ].join('\n');
 }
 
 
@@ -627,7 +660,7 @@ function splitCrowdedSlides(slides, { maxLines = GRAMMAR_MAX_LINES, maxSlides = 
 }
 
 
-function assembleLessonSlides(parsed, coverSlide, innerSlides, slot) {
+function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumber) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
   if (IS_INSTAGRAM) {
@@ -635,7 +668,7 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot) {
   }
   // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
   // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
-  return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value')];
+  return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value', lessonNumber)];
 }
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
@@ -803,8 +836,8 @@ ${audienceInstruction}
   "coverHook": "هوك الغلاف: وعد أو موقف حقيقي في سطرين إلى 3 أسطر قصيرة، لا اسم الدرس أبداً (بدون رموز @@ أو == أو ~~ أو #)",
   "description": "السطر الأول وعد أو موقف حقيقي، ثم سطر يشجع على الحفظ والتعليق (بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
-  "nextOption1": "اسم موضوع درس قادم أول قصير جداً (2 إلى 5 كلمات فقط، بلا وصف ولا نقطتين) للمبتدئين تماماً A1 وغير موجود في القائمة السابقة",
-  "nextOption2": "اسم موضوع درس قادم ثانٍ قصير جداً (2 إلى 5 كلمات فقط، بلا وصف ولا نقطتين) للمبتدئين تماماً A1 وغير موجود في القائمة السابقة",
+  "nextOption1": "موضوع درس قادم أول وصفي للمبتدئين تماماً A1 وغير موجود في القائمة السابقة، بصيغة مثال: كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر (حتى 12 كلمة)",
+  "nextOption2": "موضوع درس قادم ثانٍ وصفي للمبتدئين تماماً A1 وغير موجود في القائمة السابقة، بصيغة مثال: الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها (حتى 12 كلمة)",
   "slides": [
 ${innerSlideList}
   ]
@@ -871,7 +904,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         parsed.catchyTitle = ensureDistinctCatchyTitle(parsed.catchyTitle || parsed.title, parsed.coverHook, lessonNumber);
         parsed.title = parsed.catchyTitle;
         parsed.description = buildDescriptionWithPromiseFirstLine(parsed.description || '', parsed.coverHook);
-        parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, draftSlot);
+        parsed.slides = assembleLessonSlides(parsed, coverSlide, innerSlides, draftSlot, lessonNumber);
         console.log(`Lesson generated successfully with ${modelName} (${parsed.slides.length} slides)`);
         return parsed;
       }
@@ -960,6 +993,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-voting-mode .slide-line-title { font-size: 23px; line-height: 1.45; }
   .slide-voting-mode .slide-line-spacer { display: none; }
   .slide-voting-mode .bio-book-line { margin-top: 0; }
+  .voting-wrap-line, .voting-book-text { width: 100%; align-self: center; }
   .voting-one-line, .conjugation-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
   .slide-sentences-mode { line-height: 1.68; }
@@ -1171,7 +1205,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const rawText = String(SLIDES[idx] || '').replace(/\\\\r\\\\n|\\\\n/g, '\\n').replace(/\\r\\n?/g, '\\n');
     const lines = rawText.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
-    const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('مستني كومنتاتكم');
+    const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
     const el = document.createElement('div');
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
@@ -1218,9 +1252,12 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
         p.style.textAlign = isCover ? 'center' : (hasArabic(clean) ? 'right' : 'left');
-        if (clean.includes('مع النطق بالعربي') && clean.includes('في البايو')) {
-          p.className = 'bio-book-line';
+        if (clean.includes('كتاب تعلّم الإسبانية من الصفر للطلاقة')) {
+          p.className = 'voting-book-text';
           p.style.textAlign = 'center';
+        } else if (isVoting && !IS_INSTAGRAM) {
+          // سطور التصويت الطويلة تلتفّ متوازنة كما في مثال Akai، لا تُصغَّر لسطر واحد
+          p.className = 'voting-wrap-line';
         } else if (isVoting) {
           p.className = 'voting-one-line';
         } else if (/^(yo|tú|tu|usted|él\\/ella|ella|él|nosotros(\\/as)?|vosotros(\\/as)?|ustedes|ellos\\/ellas|ellos|ellas)\\s*[—\\-:]/.test(clean)) {
@@ -1320,7 +1357,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         idx,
         failures,
         imageCount: imgs.length,
-        bioLineCount: el.querySelectorAll('.bio-book-line').length,
+        bioLineCount: el.querySelectorAll('.voting-book-text').length,
       };
     }
 
@@ -1426,11 +1463,13 @@ function validateVisualQa(slides, { slot, theme } = {}) {
   if (!cover.includes('تعلم اللغة الإسبانية')) failures.push('cover slide missing «تعلم اللغة الإسبانية» title');
   if (!/^##\s/m.test(cover)) failures.push('cover title line (##) missing');
   const last = list[list.length - 1] || '';
-  if (!last.includes('مستني كومنتاتكم')) failures.push('last slide is not the voting slide');
+  if (!last.includes('شاركنا اختيارك في التعليقات')) failures.push('last slide is not the voting slide');
   if (!last.includes('(Sí)') || !last.includes('(No)')) failures.push('voting slide missing Sí/No options');
-  const bioCount = list.join('\n').split(BIO_BOOK_LINE).length - 1;
-  if (bioCount !== 1) failures.push(`small ad text appears ${bioCount} times, must be exactly once`);
-  if (!last.includes(BIO_BOOK_LINE)) failures.push('small ad text is not on the voting slide');
+  if (/وشاركه مع صديق|مستني كومنتاتكم/.test(last)) failures.push('voting slide still has deleted share/comment line');
+  const bookCount = list.join('\n').split(VOTING_BOOK_TEXT).length - 1;
+  if (bookCount !== 1) failures.push(`voting book text appears ${bookCount} times, must be exactly once`);
+  if (!last.includes(VOTING_BOOK_TEXT)) failures.push('voting book text is not on the voting slide');
+  if (list.join('\n').includes(BIO_BOOK_LINE)) failures.push('old small ad line still present (duplicate)');
   list.forEach((slide, i) => {
     const n = i + 1;
     if (/__PROMO_SLIDE__|promo-headline|promo-cta/.test(slide)) failures.push(`slide ${n}: promo slide present`);
@@ -1445,7 +1484,7 @@ function validateVisualQa(slides, { slot, theme } = {}) {
     if (lines.length > 12) failures.push(`slide ${n}: crowded (${lines.length} lines > 12)`);
     for (const line of lines) {
       const tr = line.trim();
-      if (tr === BIO_BOOK_LINE) continue;
+      if (tr === VOTING_BOOK_TEXT) continue;
       if (tr.length > 95) failures.push(`slide ${n}: overlong line (${tr.length} chars) risks clipping`);
       if (/^#{1,2}\s/.test(tr) && tr.replace(/@@|==|~~/g, '').length > 80) {
         failures.push(`slide ${n}: title too long for one line`);
@@ -1517,7 +1556,7 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
         throw new Error(`Visual QA gate failed; draft NOT sent: ${renderedImages} rendered image(s) in TikTok draft (no images allowed)`);
       }
       if (renderedBioLines !== 1) {
-        throw new Error(`Visual QA gate failed; draft NOT sent: small ad text rendered ${renderedBioLines} times, must be exactly once`);
+        throw new Error(`Visual QA gate failed; draft NOT sent: voting book text rendered ${renderedBioLines} times, must be exactly once`);
       }
       console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, flag on cover).`);
     }
@@ -1802,6 +1841,9 @@ export {
   FONT_FAMILY,
   CAIRO_FONT_FACE_CSS,
   BIO_BOOK_LINE,
+  VOTING_BOOK_TEXT,
+  VOTING_CTA_LINE,
+  arabicOrdinal,
   HASHTAGS,
   assertNoLeakedMarkers,
   buildCoverSlide,
