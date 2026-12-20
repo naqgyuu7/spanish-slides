@@ -128,6 +128,25 @@ function buildClosingSlide(lesson) {
     (lesson.nextOption2 || 'عبارات المطعم والتسوق').trim()
   );
 
+  if (!IS_INSTAGRAM) {
+    // TikTok final slide (Akai 2026-12-20): no promo slide; longer
+    // voting + English book-series text like the Spanish final slide.
+    return [
+      '# ==ما هو الدرس القادم الذي تريده؟==',
+      '',
+      'اكتبوا في التعليقات الدرس القادم الذي تبون شرحه 👇',
+      '',
+      `إذا أردت درساً عن (${opt1})، اكتب ~~(Yes)~~`,
+      `وإذا أردت درساً عن (${opt2})، اكتب ~~(No)~~`,
+      '',
+      'شاركنا اختيارك في التعليقات.',
+      '',
+      'توقّف عن التشتّت بين الدروس المتفرقة.',
+      '==سلسلة كتب تعلّم الإنجليزية== تجمع لك جميع المستويات من A1 إلى C2 في سلسلة واحدة، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.',
+      '',
+      'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~',
+    ].join('\n');
+  }
   return [
     '# ==💬 دورك الآن!==',
     '',
@@ -140,7 +159,7 @@ function buildClosingSlide(lesson) {
     `لو أردت (${opt1})، اكتب ~~(Yes)~~ ❤️`,
     `ولو أردت (${opt2})، اكتب ~~(No)~~ ⏳`,
     '',
-    IS_INSTAGRAM ? '📌 اسحب للشريحة الأخيرة 👈' : '📌 اسحب للشريحة الأخيرة لترى سلسلة الإنجليزية الكاملة 👈',
+    '📌 اسحب للشريحة الأخيرة 👈',
   ].join('\n');
 }
 
@@ -300,7 +319,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
           buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic),
           ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
           buildClosingSlide(parsed),
-          IS_INSTAGRAM ? buildInstagramBooksSlide() : '__PROMO_SLIDE__',
+          ...(IS_INSTAGRAM ? [buildInstagramBooksSlide()] : []),
         ];
         console.log(`English lesson generated successfully with ${modelName} (${slides.length} slides)`);
         return {
