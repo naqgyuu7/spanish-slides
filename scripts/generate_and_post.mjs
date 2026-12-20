@@ -1023,7 +1023,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   ${THEMES_CSS}
 
   .hl-yellow {
-    background: linear-gradient(180deg, transparent 16%, #ffe873 16%, #ffe873 86%, transparent 86%);
+    /* == أصفر (Akai legend): pale yellow #f2ea84 sampled from Akai heading screenshots (~240,232,120),
+       not orange #ffe873; distinct from @@ pistachio lime #eef78f and ~~ mint #a9e8e2 */
+    background: linear-gradient(180deg, transparent 16%, #f2ea84 16%, #f2ea84 86%, transparent 86%);
     padding: 0 5px;
     margin: 0 2px;
     border-radius: 3px;

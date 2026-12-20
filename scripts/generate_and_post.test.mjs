@@ -379,8 +379,8 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
 
 test('slide text design: == yellow, @@ pistachio, ~~ mint (Akai legend بيستاج)', () => {
   const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
-  assert.match(html, /\.hl-pistachio \{[^}]*#eef78f/); assert.ok(!/\.hl-pistachio \{[^}]*#ffe873/.test(html)); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
-  assert.match(html, /\.hl-yellow \{[^}]*#ffe873/);
+  assert.match(html, /\.hl-pistachio \{[^}]*#eef78f/); assert.ok(!/\.hl-pistachio \{[^}]*#f2ea84/.test(html)); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
+  assert.match(html, /\.hl-yellow \{[^}]*#f2ea84/);
   
   assert.ok(html.includes("'<span class=\"hl-pistachio\">$1</span>'"));
   assert.match(html, /\.hl-mint \{[^}]*#a9e8e2/);
