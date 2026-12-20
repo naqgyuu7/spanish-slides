@@ -25,7 +25,7 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram-english' : 'slides';
 const WATERMARK = IS_INSTAGRAM ? '@mr.spanish1229' : '@1omniscient13';
 const HASHTAGS = IS_INSTAGRAM
   ? '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish'
-  : '#improveyourenglish #تعلم_اللغة_الإنجليزية #learnenglish #englishvocabulary #LearnOnTiktok #fyp #foryou';
+  : '#improveyourenglish #تعلم_اللغة_الإنجليزية #learnenglish #تعلم_الانجليزية #foryou';
 
 // TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
 // Instagram keeps the full rotation including dark themes.
