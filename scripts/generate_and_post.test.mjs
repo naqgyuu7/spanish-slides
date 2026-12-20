@@ -397,6 +397,20 @@ test('slide text design: == yellow, @@ pistachio, ~~ mint (Akai legend بيست�
   assert.match(buildCoverSlide('لو أوقفك شرطي في إسبانيا'), /## @@تعلم اللغة الإسبانية/);
 });
 
+test('cover hook shortened deterministically so slide 1 title passes QA', async () => {
+  const { shortenCoverHook } = await import('./generate_and_post.mjs');
+  const long = 'لو أوقفك شرطي في إسبانيا وسألك عن أوراقك ولم تفهم كلمة واحدة منه احفظ هذه الجمل القصيرة ورد بثقة من أول مرة';
+  const short = shortenCoverHook(long);
+  assert.ok(short.length <= 76, short);
+  assert.ok(long.startsWith(short));
+  assert.ok(!/[،,—-]$/.test(short));
+  const cover = buildCoverSlide(long, 1);
+  for (const line of cover.split('\n')) {
+    if (/^#{1,2}\s/.test(line.trim())) assert.ok(line.trim().replace(/@@|==|~~/g, '').length <= 80, line);
+  }
+  assert.equal(shortenCoverHook('هوك قصير'), 'هوك قصير');
+});
+
 test('cover title includes Spain flag emoji', () => { assert.match(fs.readFileSync(new URL('./generate_and_post.mjs', import.meta.url), 'utf8'), /@@تعلم اللغة الإسبانية 🇪🇸@@/); });
 
 test('cover title stays on one line: nowrap, wide bar, auto-fit font', () => {

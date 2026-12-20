@@ -189,11 +189,30 @@ function loadBookCoverDataUri(baseName) {
   return '';
 }
 
+// Lesson74 (2026-12-20) failed visual QA twice: cover hook title too
+// long (>80 chars with '# '). Shorten deterministically at a word
+// boundary so '# ' + hook always fits the one-line title limit.
+const COVER_HOOK_MAX_CHARS = 76;
+function shortenCoverHook(hook, maxChars = COVER_HOOK_MAX_CHARS) {
+  const text = String(hook || '').replace(/\s+/g, ' ').trim();
+  if (text.length <= maxChars) return text;
+  let cut = text.slice(0, maxChars + 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  if (lastSpace > maxChars * 0.5) cut = cut.slice(0, lastSpace);
+  else cut = text.slice(0, maxChars);
+  cut = cut.replace(/[\s،,؛:—\-]+$/u, '').trim();
+  // Drop dangling connectors/demonstratives left by the cut (e.g. «احفظ هذه»).
+  while (/\s+(و|أو|ثم|في|من|إلى|على|هذه|هذا|تلك|ذلك|احفظ|تعلّم|تعلم)$/u.test(cut)) {
+    cut = cut.replace(/\s+(و|أو|ثم|في|من|إلى|على|هذه|هذا|تلك|ذلك|احفظ|تعلّم|تعلم)$/u, '').replace(/[\s،,؛:—\-]+$/u, '').trim();
+  }
+  return cut;
+}
+
 // الشريحة 1: الغلاف النصي المعتمد
 function buildCoverSlide(coverHook, slot) {
-  const cleanHook = cleanSlideText(
+  const cleanHook = shortenCoverHook(cleanSlideText(
     String(coverHook || '').replace(/@@|==|~~|\+\+|^\s*#+\s*/g, '').replace(/\n+/g, ' ').trim()
-  );
+  ));
   // Akai 2026-12-20 sentences/conversations slot (2nd daily): cover
   // @@محادثات إسبانية للمبتدئين 🇪🇸@@ yellow/pistachio + mint swipe line.
   if (!IS_INSTAGRAM && slot === 1) {
@@ -991,7 +1010,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         if (draftSlot === 0) innerSlides = splitCrowdedSlides(innerSlides);
         validateConjugationSlides(innerSlides, assignedTopic);
 
-        parsed.coverHook = cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' ');
+        parsed.coverHook = shortenCoverHook(cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' '));
         const coverSlide = buildCoverSlide(parsed.coverHook, draftSlot);
         parsed.catchyTitle = ensureDistinctCatchyTitle(parsed.catchyTitle || parsed.title, parsed.coverHook, lessonNumber);
         parsed.title = parsed.catchyTitle;
@@ -2016,6 +2035,7 @@ export {
   HASHTAGS,
   assertNoLeakedMarkers,
   buildCoverSlide,
+  shortenCoverHook,
   colorizeLabels,
   assembleLessonSlides,
   buildRenderHtml,
