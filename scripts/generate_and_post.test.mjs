@@ -383,9 +383,9 @@ test('voting slide: Akai exact structure, example topics, no share line', () => 
   assert.equal(slide, [
     '# ==ما هو الدرس الخامس الذي تريده من الصفر؟==',
     '',
-    'إذا أردت درساً عن (كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر)، اكتب ~~(Sí)~~',
+    'إذا أردت درساً عن (كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر)، اكتب ~~(Sí)~~',
     '',
-    'وإذا أردت درساً عن (الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها)، اكتب ~~(No)~~',
+    'وإذا أردت درساً عن (الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها)، اكتب ~~(No)~~',
     '',
     'شاركنا اختيارك في التعليقات.',
     '',
@@ -397,7 +397,10 @@ test('voting slide: Akai exact structure, example topics, no share line', () => 
   assert.ok(!slide.includes(BIO_BOOK_LINE));
   const html = buildRenderHtml([slide], 'cream-dashed', 'Cairo', { headline:'', images:[], body:'', subline:'', cta:'' });
   assert.match(html, /voting-wrap-line/);
-  assert.match(html, /\.slide-voting-mode \.slide-body-content p \{ text-align: center !important/);
+  // Akai 2026-12-20: voting text starts from the right (RTL), never centered
+  assert.match(html, /\.slide-voting-rtl \.slide-body-content p \{ text-align: right !important; text-wrap: pretty/);
+  assert.match(html, /slide-voting-rtl/);
+  assert.match(html, /voting line not right-aligned \(RTL\)/);
 });
 
 import { CONJUGATION_PRONOUNS, NEXT_CONJUGATION_TOPIC, validateConjugationSlides } from './generate_and_post.mjs';
@@ -468,7 +471,7 @@ test('visual QA gate rejects a promo slide / price CTA', () => {
 });
 
 test('voting book text is Akai exact wording (2026-12-20)', () => {
-  assert.equal(VOTING_BOOK_TEXT, '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.');
+  assert.equal(VOTING_BOOK_TEXT, '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.');
   assert.equal(VOTING_CTA_LINE, 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~');
 });
 

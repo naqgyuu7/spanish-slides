@@ -209,7 +209,7 @@ function buildCoverSlide(coverHook) {
 const BIO_BOOK_LINE = '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو';
 // Akai 2026-12-20: شريحة التصويت الأخيرة بنصه حرفياً، بلا سطر مشاركة
 // وبلا سطر الإعلان الصغير القديم (النص أدناه هو الإعلان الوحيد، مرة واحدة).
-const VOTING_BOOK_TEXT = '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.';
+const VOTING_BOOK_TEXT = '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.';
 const VOTING_CTA_LINE = 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~';
 
 // العدد الترتيبي العربي لعنوان «ما هو الدرس ... الذي تريده من الصفر؟»
@@ -282,9 +282,9 @@ function buildVotingSlide(lesson, variant = 'legacy', lessonNumber) {
   return [
     `# ==ما هو الدرس ${arabicOrdinal(nextNumber)} الذي تريده من الصفر؟==`,
     '',
-    `إذا أردت درساً عن (${optA})، اكتب ~~(Sí)~~`,
+    `إذا أردت درساً عن (${optA})، اكتب ~~(Sí)~~`,
     '',
-    `وإذا أردت درساً عن (${optB})، اكتب ~~(No)~~`,
+    `وإذا أردت درساً عن (${optB})، اكتب ~~(No)~~`,
     '',
     'شاركنا اختيارك في التعليقات.',
     '',
@@ -993,6 +993,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-voting-mode .slide-line-title { font-size: 23px; line-height: 1.45; }
   .slide-voting-mode .slide-line-spacer { display: none; }
   .slide-voting-mode .bio-book-line { margin-top: 0; }
+  /* Akai 2026-12-20: شريحة التصويت في تيك توك مثل صورته حرفياً —
+     نص عربي يبدأ من اليمين (RTL)، لا في الوسط؛ التظليل inline،
+     وشريط العنوان الأصفر بعرض الشريحة والنص يبدأ من اليمين. */
+  .slide-voting-rtl { padding: 34px 36px 24px 36px; }
+  .slide-voting-rtl .slide-body-content { justify-content: space-between; align-items: stretch; gap: 18px; padding: 10px 0 16px; }
+  .slide-voting-rtl .slide-body-content p { text-align: right !important; text-wrap: pretty; line-height: 1.6; }
+  .slide-voting-rtl .slide-line-title { width: 100%; align-self: stretch; text-align: right !important; }
+  .slide-voting-rtl .slide-line-title .hl-yellow { display: block; text-align: right; padding: 2px 10px; white-space: nowrap; }
   .voting-wrap-line, .voting-book-text { width: 100%; align-self: center; }
   .voting-one-line, .conjugation-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
@@ -1208,9 +1216,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
     const el = document.createElement('div');
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
-    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
+    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? 22 : 22.5);
+    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : 22.5);
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1254,7 +1262,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         p.style.textAlign = isCover ? 'center' : (hasArabic(clean) ? 'right' : 'left');
         if (clean.includes('كتاب تعلّم الإسبانية من الصفر للطلاقة')) {
           p.className = 'voting-book-text';
-          p.style.textAlign = 'center';
+          p.style.textAlign = (isVoting && !IS_INSTAGRAM) ? 'right' : 'center';
         } else if (isVoting && !IS_INSTAGRAM) {
           // سطور التصويت الطويلة تلتفّ متوازنة كما في مثال Akai، لا تُصغَّر لسطر واحد
           p.className = 'voting-wrap-line';
@@ -1347,6 +1355,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         }
         if (prevRect && r.top < prevRect.bottom - 4) failures.push('lines stuck/overlapping: ' + label);
         if (r.height > 0) prevRect = r;
+      }
+      if (isVoting && !IS_INSTAGRAM) {
+        for (const t of ps) {
+          if (getComputedStyle(t).textAlign !== 'right') failures.push('voting line not right-aligned (RTL): ' + (t.textContent || '').trim().slice(0, 40));
+        }
       }
       const imgs = [...el.querySelectorAll('img')];
       if (imgs.some(im => !im.naturalWidth)) failures.push('broken image rendered');
