@@ -199,7 +199,7 @@ function buildCoverSlide(coverHook) {
     '',
     `# ${cleanHook}`,
     '',
-    '~~اسحب لليسار 👈~~',
+    IS_INSTAGRAM ? '~~اسحب لليسار 👈~~' : '~~اسحب لليسار للبدء~~',
   ].join('\n');
 }
 
@@ -534,18 +534,18 @@ function enforceImagePolicy(slides, slot, isInstagram = IS_INSTAGRAM) {
 // Akai 2026-12-19 «احفضها»: دروس التصريف بكل الضمائر في شريحة واحدة
 // لكل زمن (الحاضر شريحة، الماضي شريحة، وهكذا)، سطر مرتب لكل ضمير.
 const CONJUGATION_PRONOUNS = ['yo', 'tú', 'usted', 'él/ella', 'nosotros/as', 'vosotros/as', 'ustedes', 'ellos/ellas'];
-const CONJUGATION_RULES = `قاعدة التصريف الإلزامية (Akai): إن كان الدرس تصريف فعل، فكل زمن في شريحة واحدة كاملة بكل الضمائر الثمانية دون استثناء وبنفس الترتيب دائماً: yo ثم tú ثم usted ثم él/ella ثم nosotros/as ثم vosotros/as ثم ustedes ثم ellos/ellas. الشريحة الأولى للزمن الأول (الحاضر)، والشريحة التالية للزمن الثاني (الماضي)، ثم المستقبل إن كان في الموضوع، وهكذا. ممنوع تقسيم ضمائر الزمن الواحد على شريحتين وممنوع الاكتفاء ببعض الضمائر. كل ضمير في سطر مستقل مرتب بهذا الشكل بالضبط: «yo — ~~[التصريف]~~ ([النطق بالتشكيل])» وبلا أسطر فارغة بين الضمائر حتى تبقى الشريحة غير مزدحمة، وعنوان الشريحة سطر واحد مثل ==الحاضر: hablar==.`;
+const CONJUGATION_RULES = `قاعدة التصريف الإلزامية (Akai): إن كان الدرس تصريف فعل، فكل زمن في شريحة واحدة كاملة بكل الضمائر الثمانية دون استثناء وبنفس الترتيب دائماً: yo ثم tú ثم usted ثم él/ella ثم nosotros/as ثم vosotros/as ثم ustedes ثم ellos/ellas. الشريحة الأولى للزمن الأول (الحاضر)، والشريحة التالية للزمن الثاني (الماضي)، ثم المستقبل إن كان في الموضوع، وهكذا. ممنوع تقسيم ضمائر الزمن الواحد على شريحتين وممنوع الاكتفاء ببعض الضمائر. كل ضمير في سطر مستقل مرتب بهذا الشكل بالضبط: «• yo — @@[التصريف]@@ ([النطق بالتشكيل])» وبلا أسطر فارغة بين الضمائر حتى تبقى الشريحة غير مزدحمة، وعنوان الشريحة سطر واحد مثل ==الحاضر: hablar==.`;
 const NEXT_CONJUGATION_TOPIC = 'تصريف فعل hablar في الحاضر والماضي والمستقبل بكل الضمائر';
 function isConjugationTopic(topic) { return /تصريف/.test(String(topic || '')); }
 const PRONOUN_LINE_PATTERNS = [
-  /^\s*yo\s*[—\-:]/im,
-  /^\s*t[úu]\s*[—\-:]/im,
-  /^\s*usted\s*[—\-:]/im,
-  /^\s*(?:él\/ella|ella\/él|él|ella)\s*[—\-:]/im,
-  /^\s*nosotros(?:\/as)?\s*[—\-:]/im,
-  /^\s*vosotros(?:\/as)?\s*[—\-:]/im,
-  /^\s*ustedes\s*[—\-:]/im,
-  /^\s*(?:ellos\/ellas|ellas\/ellos|ellos|ellas)\s*[—\-:]/im,
+  /^\s*•?\s*yo\s*[—\-:]/im,
+  /^\s*•?\s*t[úu]\s*[—\-:]/im,
+  /^\s*•?\s*usted\s*[—\-:]/im,
+  /^\s*•?\s*(?:él\/ella|ella\/él|él|ella)\s*[—\-:]/im,
+  /^\s*•?\s*nosotros(?:\/as)?\s*[—\-:]/im,
+  /^\s*•?\s*vosotros(?:\/as)?\s*[—\-:]/im,
+  /^\s*•?\s*ustedes\s*[—\-:]/im,
+  /^\s*•?\s*(?:ellos\/ellas|ellas\/ellos|ellos|ellas)\s*[—\-:]/im,
 ];
 function pronounGroupsInSlide(slide) {
   return PRONOUN_LINE_PATTERNS.filter(re => re.test(String(slide))).length;
@@ -569,7 +569,7 @@ function validateConjugationSlides(slides, topic) {
 }
 
 async function proofreadSlides(slides, title) {
-  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa (للبطاطس)، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. اختصر أي شريحة طويلة: 7 أسطر قصيرة كحد أقصى ولا يتجاوز السطر 45 حرفاً تقريباً، واكسر السطر الطويل يدوياً بسطر جديد قبل أن يصل إلى حافة الشريحة، احذف الحشو ولا تحذف المثالين. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. في شرائح التصريف احتفظ بكل الضمائر الثمانية (yo وtú وusted وél/ella وnosotros/as وvosotros/as وustedes وellos/ellas) في شريحة الزمن الواحدة ولا تحذف أي ضمير ولا تقسمها، وشريحة التصريف الكاملة (عنوان + 8 أسطر ضمائر) مستثناة من حد 7 أسطر. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل @@...@@ و==...== و~~...~~ ولا أسطر >> ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
+  const prompt = `أنت مدقق لغوي صارم لدرس إسبانية للعرب المبتدئين. راجع الشرائح التالية وصحّح كل خطأ: قواعد الإسبانية واتفاق الجنس والعدد (mucho/mucha/muchos/muchas وغيرها)، الإملاء، الترجمة العربية، النطق العربي بالتشكيل، والعربية الركيكة أو اللهجية أو المبتذلة أو السوقية؛ الشرح بعربية فصيحة بسيطة محترمة فقط، واستبدل أي كلمة مبتذلة أو ركيكة بكلمة فصيحة واضحة. ممنوع كلمات المبالغة والتسويق مثل: السحرية، الذهبية، السر، الخارقة، المذهلة، الرائعة جداً، بلا منازع، في دقيقة واحدة، فوراً؛ استعمل وصفاً بسيطاً صادقاً بدلها. إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa (للبطاطس)، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. اختصر أي شريحة شرح طويلة: 7 أسطر قصيرة كحد أقصى ولا يتجاوز السطر 45 حرفاً تقريباً (شرائح الأمثلة المرقمة والمحادثة مستثناة من حد الأسطر)، واكسر السطر الطويل يدوياً بسطر جديد قبل أن يصل إلى حافة الشريحة، احذف الحشو ولا تحذف المثالين. تحقق أيضاً أن عناوين الشرائح قصيرة وفي سطر واحد، وأنه لا توجد كلمات أجنبية زائدة في العناوين. احذف أي تكرار للكلمة أو النطق أو الترجمة. في شرائح التصريف احتفظ بكل الضمائر الثمانية (yo وtú وusted وél/ella وnosotros/as وvosotros/as وustedes وellos/ellas) في شريحة الزمن الواحدة ولا تحذف أي ضمير ولا تقسمها، وشريحة التصريف الكاملة (عنوان + 8 أسطر ضمائر) مستثناة من حد 7 أسطر. خيارا التصويت في أي شريحة هما Sí وNo حرفيًا، لا تستبدلهما بـ«الخيار الأول/الثاني» ولا تحذف همزة Sí. لا تغيّر البنية ولا التظليل @@...@@ و==...== و~~...~~ ولا نقاط • ولا ترقيم الأمثلة ولا أسطر >> ولا علامات الصور [[IMG:...]] ولا عدد الشرائح، ولا تضف أمثلة جديدة. أعد JSON فقط: {"slides":[...]} بنفس عدد الشرائح ونفس ترتيبها.
 العنوان: ${title}
 الشرائح:
 ${JSON.stringify(slides)}`;
@@ -634,7 +634,10 @@ function wrapLongSlideLine(line, maxChars = GRAMMAR_MAX_LINE_CHARS) {
 function splitCrowdedSlides(slides, { maxLines = GRAMMAR_MAX_LINES, maxSlides = 8 } = {}) {
   const out = [];
   for (const slide of slides) {
-    const lines = String(slide).split('\n').flatMap(l => l.trim() ? wrapLongSlideLine(l) : ['']);
+    const rawLines = String(slide).split('\n');
+    // Akai format: numbered-example and dialogue slides stay whole (font auto-shrinks), like his Slides Studio result.
+    if (!IS_INSTAGRAM && (rawLines.some(l => /^\s*\d+\.\s/.test(l)) || rawLines.filter(l => l.includes('الترجمة:')).length >= 3)) { out.push(slide); continue; }
+    const lines = rawLines.flatMap(l => l.trim() && !/@@|==|~~/.test(l) ? wrapLongSlideLine(l) : [l]);
     const blocks = [];
     let block = [];
     for (const l of lines) {
@@ -676,7 +679,59 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumbe
 // الجمل عبارة واحدة في الشريحة (Akai: لا تزاحم الجمل) فتحتاج 7 شرائح
 // داخلية؛ القواعد والكلمات تبقى 5 كما هي.
 function innerSlideCount(slot) { return slot === 2 ? (IS_INSTAGRAM ? 5 : 6) : 7; }
+
+// Akai 2026-12-20: TikTok slides replicate HIS Slides Studio format exactly
+// (screenshots + Lesson 5 text): right-aligned RTL, # ~~الدرس...~~ mint
+// title, ==أولاً:...== yellow section headings, bullets
+// • @@Spanish@@ — Arabic (pronunciation), numbered examples with Spanish
+// LTR on the left and الترجمة/النطق on the right, dialogue on the right,
+// sections separated per slide. Highlights: == yellow, @@ mint, ~~ mint.
+// No images, no share line. Instagram templates below are unchanged.
+function tiktokInnerTemplate(slot) {
+  const common = `قواعد صارمة لبنية الشرائح الداخلية بصيغة Akai بالضبط:
+- التظليل إلزامي: السماوي النعناعي @@...@@ للكلمات والعبارات الإسبانية، والأصفر ==...== لعناوين الأقسام (أولاً، ثانياً...)، والسماوي النعناعي ~~...~~ لعنوان الدرس. لا ألوان أخرى نهائياً، وممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.
+- النص العربي يبدأ من اليمين دائماً، مرتب من الأعلى إلى الأسفل، ولا تزاحم الجمل: شرائح الشرح 7 أسطر قصيرة كحد أقصى وكل سطر 45 حرفاً كحد أقصى.
+- كل كلمة أو أداة في سطر نقطة بهذا الشكل بالضبط: «• @@[الإسبانية]@@ — [المعنى بالعربية] ([النطق بالتشكيل])».
+- الأمثلة الكاملة مرقمة: سطر «1. [الجملة الإسبانية]» ثم سطر «الترجمة: [...]» ثم سطر «النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
+- المحادثة: كل دور ثلاثة أسطر «[الاسم]: [الجملة الإسبانية]» ثم «الترجمة: [...]» ثم «النطق: ([...]).» وسطر فارغ بين كل دور والذي يليه.
+- ${CONJUGATION_RULES}
+- إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. عربية فصحى بسيطة، وراجع الاتفاق النحوي قبل الإخراج. ممنوع "Nivel A1" و"Nivel A2".
+- الشريحة الداخلية الأولى تبدأ بعنوان الدرس: # ~~الدرس [العدد الترتيبي بالعربية]: [موضوع الدرس]~~ ثم سطر أو سطرا مقدمة قصيرة، ثم عنوان القسم الأول.
+`;
+  if (slot === 1) return common + `
+هذه مسودة جمل ومحادثات جاهزة، وليست درس قواعد: ممنوع عناوين «القاعدة ببساطة» و«أخطاء شائعة». عبارة جاهزة واحدة فقط في كل شريحة عبارات، ودوران فقط كحد أقصى في كل شريحة محادثة.
+الشرائح الداخلية الـ 7:
+1) # ~~الدرس [الترتيبي]: [عنوان الموقف]~~ ثم مقدمة قصيرة، ثم ==أولاً: عبارة جاهزة للموقف== ومثال مرقم واحد «1. [عبارة إسبانية]» و«الترجمة: [...]» و«النطق: ([...]).» ثم سطر «تُقال عندما: [سطر قصير].»
+2) ==ثانياً: عبارة أخرى تحتاجها== ومثال مرقم واحد بنفس الشكل مع تُقال عندما.
+3) ==ثالثاً: عبارة أخرى تحتاجها== ومثال مرقم واحد بنفس الشكل.
+4) ==رابعاً: جرّب بنفسك== ومثال مرقم واحد جديد بنفس الشكل.
+5) ==خامساً: محادثة قصيرة== دوران فقط، كل دور: الاسم: الجملة الإسبانية / الترجمة / النطق.
+6) ==سادساً: تكملة المحادثة== دوران أخيران بنفس الشكل.
+7) ==سابعاً: احفظ هذه العبارات== نقاط «• @@[العبارة الإسبانية]@@ — [معناها] ([النطق])» لعبارات الدرس الأربع، ثم سطر: اكتب في التعليقات عبارة ستستعملها اليوم.
+`;
+  if (slot === 2) return common + `
+هذه مسودة كلمات، وليست درس قواعد: ممنوع عناوين «القاعدة ببساطة» و«أخطاء شائعة». 10 كلمات بالضبط، كلمتان في كل شريحة.
+الشرائح الداخلية الـ 6:
+1) # ~~الدرس [الترتيبي]: [موضوع الكلمات]~~ ثم مقدمة قصيرة، ثم ==أولاً: كلمات تحتاجها== ونقطتا كلمتين «• @@[الكلمة مع أداة التعريف]@@ — [المعنى] ([النطق])» وبعد كل كلمة مثال مرقم قصير «1. [جملة فيها الكلمة]» و«الترجمة: [...]» و«النطق: ([...]).»
+2) ==ثانياً: كلمات جديدة== كلمتان جديدتان بنفس الشكل تماماً.
+3) ==ثالثاً: كلمات جديدة== كلمتان جديدتان بنفس الشكل.
+4) ==رابعاً: كلمات جديدة== كلمتان جديدتان بنفس الشكل.
+5) ==خامساً: كلمات جديدة== كلمتان جديدتان بنفس الشكل. المجموع 10 كلمات بالضبط، لا أقل ولا أكثر.
+6) ==سادساً: مراجعة الكلمات== نقاط الكلمات العشر «• @@[الكلمة]@@ — [معناها] ([النطق])» ثم سطر: كم كلمة حفظت؟ اكتب الرقم في التعليقات.
+`;
+  return common + `
+الشرائح الداخلية الـ 7، قسم واحد في كل شريحة:
+1) # ~~الدرس [الترتيبي]: [موضوع الدرس]~~ ثم مقدمة قصيرة (سطر أو سطران)، ثم ==أولاً: القاعدة ببساطة== ونقاط الكلمات أو الأدوات «• @@[الإسبانية]@@ — [المعنى] ([النطق])» (4 نقاط كحد أقصى).
+2) ==ثانياً: كلمات إضافية ستحتاجها يومياً== سطر توجيه قصير ثم نقاط، وإن لزم سطر «ملاحظة بسيطة: [...]».
+3) ==ثالثاً: كلمات قصيرة تساعدك على تكوين الجملة== سطر توجيه قصير ثم نقاط.
+4) ==رابعاً: كوّن 4 جمل كاملة الآن== سطر توجيه قصير ثم 4 أمثلة مرقمة: «1. [الجملة الإسبانية]» و«الترجمة: [...]» و«النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
+5) ==خامساً: اقرأ هذه المحادثة القصيرة للتطبيق== سطر توجيه قصير ثم محادثة من 3 أدوار: الاسم: الجملة الإسبانية / الترجمة / النطق، وسطر فارغ بين كل دور والذي يليه.
+6) ==سادساً: تكملة المحادثة== 3 أدوار أخيرة بنفس الشكل تماماً.
+7) ==سابعاً: احفظ الفرق== نقاط مراجعة سريعة «• @@[الأداة]@@ — [معناها باختصار] ([النطق])» ثم سطر: اكتب في التعليقات جملة تستعمل فيها إحداها اليوم.
+`;
+}
 function innerSlidesTemplate(slot, series = null) {
+  if (!IS_INSTAGRAM) return tiktokInnerTemplate(slot);
   if (slot === 1) return `قواعد صارمة لبنية الشرائح الداخلية الـ 7:
 - الألوان إلزامية (Akai 2026-12-19): التظليل الأصفر @@...@@ للعنوان الرئيسي، والتظليل الأصفر ==...== للعناوين الفرعية، والتظليل السماوي النعناعي ~~...~~ للقواعد والكلمات والعبارات الإسبانية المهمة (لا ألوان أخرى نهائياً).
 - اترك مسافة واضحة دائماً بين حرف العطف العربي (و) وأي كلمة إسبانية أو قوس.
@@ -967,6 +1022,30 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     background: linear-gradient(180deg, transparent 16%, rgba(147,197,253,.34) 16%, rgba(147,197,253,.34) 86%, transparent 86%);
     color: #bfdbfe;
   }
+  .hl-mint {
+    background: linear-gradient(180deg, transparent 12%, #a9e8e2 12%, #a9e8e2 90%, transparent 90%);
+    padding: 0 5px;
+    margin: 0 2px;
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* Akai Slides Studio format (TikTok): 4:5, right-aligned RTL top-down,
+     ~25px, rounded inner border, footer @handle right + n / total left. */
+  .slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }
+  .slide-his-mode::after { content: ''; position: absolute; inset: 10px; border: 1.5px solid rgba(100,116,139,.38); border-radius: 22px; pointer-events: none; }
+  .slide-his-mode .slide-body-content { justify-content: flex-start; gap: 8px; padding: 14px 6px 0; margin: 0; }
+  .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.52; }
+  .slide-his-mode .slide-line-spacer { height: 0.22em; }
+  .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: right; white-space: normal; overflow-wrap: break-word; word-break: normal; }
+  .slide-his-mode .slide-line-cover { width: 100%; max-width: 100%; }
+  .slide-his-mode.slide-cover-mode .slide-body-content { justify-content: center; align-items: center; text-align: center; gap: 30px; padding-top: 0; }
+  .slide-his-mode.slide-cover-mode .slide-line-title { text-align: center; }
+  .slide-his-mode .slide-line-example { font-weight: 800; margin-top: 4px; }
+  .slide-his-mode.slide-dense .slide-body-content { gap: 3px; padding-top: 8px; }
+  .slide-his-mode.slide-dense .slide-body-content p { line-height: 1.38; }
+  .slide-his-mode.slide-dense .slide-line-spacer { height: 0.1em; }
+  .slide-his-mode .slide-footer { padding: 8px 6px 0; font-size: 13px; }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
 
   .slide-canvas-inner {
@@ -1197,7 +1276,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   function formatInline(raw){
     let h = escapeHtml(raw);
-    h = h.replace(/@@(.+?)@@/g, '<span class="hl-pistachio">$1</span>');
+    h = h.replace(/@@(.+?)@@/g, IS_INSTAGRAM ? '<span class="hl-pistachio">$1</span>' : '<span class="hl-mint">$1</span>');
     h = h.replace(/==(.+?)==/g, '<span class="hl-yellow">$1</span>');
     h = h.replace(/~~(.+?)~~/g, '<span class="hl-blue">$1</span>');
     h = h.replace(/\\+\\+(.+?)\\+\\+/g, '<span class="hl-blue">$1</span>');
@@ -1215,10 +1294,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isCover = lines.some(l => l.trim().startsWith('## '));
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
     const el = document.createElement('div');
+    const isDense = !IS_INSTAGRAM && lines.filter(l => l.trim()).length > 14;
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
-    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '');
+    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (IS_INSTAGRAM ? '' : ' slide-his-mode') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '') + (isDense ? ' slide-dense' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : 22.5);
+    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : 21.5));
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1268,18 +1348,21 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
           p.className = 'voting-wrap-line';
         } else if (isVoting) {
           p.className = 'voting-one-line';
-        } else if (/^(yo|tú|tu|usted|él\\/ella|ella|él|nosotros(\\/as)?|vosotros(\\/as)?|ustedes|ellos\\/ellas|ellos|ellas)\\s*[—\\-:]/.test(clean)) {
+        } else if (/^\d+\.\s/.test(clean) && !hasArabic(clean)) {
+          p.className = 'slide-line-example';
+        } else if (/^•?\s*(yo|tú|tu|usted|él\\/ella|ella|él|nosotros(\\/as)?|vosotros(\\/as)?|ustedes|ellos\\/ellas|ellos|ellas)\\s*[—\\-:]/.test(clean)) {
           // سطر ضمير تصريف: سطر واحد مرتب بلا التفاف
           p.className = 'conjugation-one-line';
         }
       }
+      if (!IS_INSTAGRAM && !isVoting && clean.startsWith('==')) p.classList.add('slide-line-heading');
       p.innerHTML = formatInline(clean);
       body.appendChild(p);
     });
 
     const footer = document.createElement('div');
     footer.className = 'slide-footer';
-    footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + '/' + SLIDES.length + '</span>';
+    footer.innerHTML = '<span dir="ltr">' + WATERMARK + '</span><span dir="ltr">' + (idx + 1) + (IS_INSTAGRAM ? '/' : ' / ') + SLIDES.length + '</span>';
 
     el.appendChild(body);
     el.appendChild(footer);
@@ -1288,7 +1371,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     function applyHeadingSizes(sz) {
       el.querySelectorAll('.slide-line-cover').forEach(t => {
         // auto-fit: أكبر خط يبقي «تعلم اللغة الإسبانية 🇪🇸» في سطر واحد داخل عرض الشريط
-        let coverSz = Math.round(sz * 1.72);
+        let coverSz = Math.round(sz * (IS_INSTAGRAM ? 1.72 : 1.38));
         t.style.fontSize = coverSz + 'px';
         while (t.scrollWidth > t.clientWidth && coverSz > 18) {
           coverSz -= 0.5;
@@ -1307,6 +1390,8 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     });
     applyHeadingSizes(currentSize);
     el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 13) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    if (!IS_INSTAGRAM) el.querySelectorAll('.slide-line-heading').forEach(t => { let ts = currentSize; while (t.getBoundingClientRect().height > ts * 1.9 && ts > 15) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    if (!IS_INSTAGRAM && !isCover) el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 1.9 && ts > 15) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     // شريحة التصويت: كل سطر في سطر واحد (خيارا Sí/No والحفظ والمشاركة
     // وسطر الكتاب الصغير) بتصغير تلقائي بدل الالتفاف الملخبط
     el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
@@ -1374,7 +1459,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       };
     }
 
-    if (!isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
+    if (IS_INSTAGRAM && !isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
       body.style.margin = 'auto 0';
       body.style.gap = '8px';
     }
@@ -1494,11 +1579,12 @@ function validateVisualQa(slides, { slot, theme } = {}) {
     }
     const lines = slide.split('\n').filter(l => l.trim());
     if (!lines.length) failures.push(`slide ${n}: empty slide`);
-    if (lines.length > 12) failures.push(`slide ${n}: crowded (${lines.length} lines > 12)`);
+    const maxLines = (lines.some(l => /^\s*\d+\.\s/.test(l)) || lines.filter(l => l.includes('الترجمة:')).length >= 3) ? 22 : 12;
+    if (lines.length > maxLines) failures.push(`slide ${n}: crowded (${lines.length} lines > ${maxLines})`);
     for (const line of lines) {
       const tr = line.trim();
       if (tr === VOTING_BOOK_TEXT) continue;
-      if (tr.length > 95) failures.push(`slide ${n}: overlong line (${tr.length} chars) risks clipping`);
+      if (tr.length > 170) failures.push(`slide ${n}: overlong line (${tr.length} chars) risks clipping`); // his intro paragraphs wrap naturally; rendered QA catches real clipping
       if (/^#{1,2}\s/.test(tr) && tr.replace(/@@|==|~~/g, '').length > 80) {
         failures.push(`slide ${n}: title too long for one line`);
       }

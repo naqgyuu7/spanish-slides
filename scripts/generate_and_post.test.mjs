@@ -181,7 +181,7 @@ test('each draft type has its own explanation format', () => {
   assert.ok(words.includes('مراجعة الكلمات') && !words.includes('[[IMG:english'));
   assert.ok(words.includes('ممنوع نهائياً أي صورة'));
   assert.ok(!words.includes('==🔑 أولاً: القاعدة ببساطة:=='));
-  assert.ok(sentences.includes('ممنوع أي صورة'));
+  assert.ok(sentences.includes('ممنوع نهائياً أي صورة'));
 });
 
 test('sentences draft is uncrowded: one phrase per slide, dialogue split', () => {
@@ -291,7 +291,10 @@ test('grammar slides are uncrowded: 7 inner slides, max 7 short lines', () => {
   assert.ok(grammar.includes('45 حرفاً كحد أقصى'));
   assert.ok(grammar.includes('لا تزاحم الجمل'));
   assert.ok(!grammar.includes('9 أسطر'));
-  const crowded = ['==رابعاً: أخطاء شائعة:==\n\n❌ Voy en casa\n✅ Voy a casa\nالترجمة: أذهب إلى البيت.\n\n❌ Soy en España\n✅ Soy de España\nالترجمة: أنا من إسبانيا.\n\n❌ Voy a el parque\n✅ Voy al parque\nالترجمة: أذهب إلى الحديقة.'];
+  const crowded = ['==رابعاً: أخطاء شائعة:==\n\n❌ Voy en casa\n✅ Voy a casa\nمعناها: أذهب إلى البيت.\n\n❌ Soy en España\n✅ Soy de España\nمعناها: أنا من إسبانيا.\n\n❌ Voy a el parque\n✅ Voy al parque\nمعناها: أذهب إلى الحديقة.'];
+  // Akai format: numbered-example / dialogue slides stay whole like his result
+  const examples = ['==رابعاً: كوّن 4 جمل كاملة الآن==\n\n1. ¿Qué es esto?\nالترجمة: ما هذا؟\nالنطق: (كِي إِس إِسْتُو؟).\n\n2. ¿Dónde está el baño?\nالترجمة: أين يوجد الحمام؟\nالنطق: (دُونْدِي إِسْتَا إِل بَانْيُو؟).'];
+  assert.equal(splitCrowdedSlides(examples).length, 1);
   const split = splitCrowdedSlides(crowded);
   assert.ok(split.length >= 2);
   for (const slide of split) {
@@ -304,10 +307,13 @@ test('grammar slides are uncrowded: 7 inner slides, max 7 short lines', () => {
 
 test('render has safe side margins and per-line width overflow check', () => {
   const html = buildRenderHtml(['شريحة قواعد طويلة للاختبار'], 'lined-blue', 'Cairo', {});
-  assert.ok(html.includes('padding: 34px 72px 24px 72px'));
-  assert.ok(html.includes('font-size: 19px'));
+  // Akai Slides Studio format: right-aligned RTL top-down, ~25px, rounded inner border
+  assert.ok(html.includes('.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }'));
+  assert.ok(html.includes('border-radius: 22px'));
+  assert.ok(html.includes('justify-content: flex-start'));
+  assert.ok(html.includes('text-wrap: pretty'));
+  assert.ok(html.includes('(IS_INSTAGRAM ? 22.5 : 21.5)'));
   assert.ok(html.includes('lineWidthOverflow'));
-  assert.ok(html.includes('text-wrap: balance'));
 });
 
 import { HOOK_STYLES, PINNED_TITLE_RULES, seriesForLesson, ensureDistinctCatchyTitle, buildDescriptionWithPromiseFirstLine } from './generate_and_post.mjs';
@@ -347,20 +353,22 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
   assert.equal(seriesForLesson(67, [], 0), null);
 });
 
-test('slide text design: yellow main/sub titles, mint-sky rules/keywords (Akai reference)', () => {
+test('slide text design: == yellow headings, @@/~~ mint (Akai Slides Studio format)', () => {
   const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
   assert.match(html, /\.hl-pistachio \{[^}]*#f7ed7c/); assert.ok(!html.includes('#b7e4c7')); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
   assert.match(html, /\.hl-yellow \{[^}]*#f7ed7c/);
   
-  assert.ok(html.includes("h.replace(/@@(.+?)@@/g, '<span class=\"hl-pistachio\">$1</span>')"));
+  assert.ok(html.includes("'<span class=\"hl-mint\">$1</span>'"));
+  assert.match(html, /\.hl-mint \{[^}]*#a9e8e2/);
   assert.match(html, /hl-blue/);
   assert.doesNotMatch(html, /hl-cyan|hl-pink|#fecdd3/);
   for (const slot of [0, 1, 2]) {
     const tpl = innerSlidesTemplate(slot);
-    assert.match(tpl, /الأصفر @@\.\.\.@@ للعنوان الرئيسي/);
-    assert.match(tpl, /الأصفر ==\.\.\.== للعناوين الفرعية/);
-    assert.match(tpl, /السماوي النعناعي ~~\.\.\.~~ للقواعد والكلمات/);
-    assert.match(tpl, /# @@\[عنوان/);
+    assert.match(tpl, /السماوي النعناعي @@\.\.\.@@ للكلمات والعبارات الإسبانية/);
+    assert.match(tpl, /الأصفر ==\.\.\.== لعناوين الأقسام/);
+    assert.match(tpl, /السماوي النعناعي ~~\.\.\.~~ لعنوان الدرس/);
+    assert.match(tpl, /# ~~الدرس \[الترتيبي\]/);
+    assert.match(tpl, /• @@\[/);
   }
   assert.match(buildCoverSlide('لو أوقفك شرطي في إسبانيا'), /## @@تعلم اللغة الإسبانية/);
 });
@@ -508,7 +516,7 @@ test('visual QA gate rejects crowded, overlong, and unbalanced slides', () => {
   crowded[1] = Array.from({ length: 13 }, (_, i) => `سطر ${i + 1}`).join('\n');
   assert.throws(() => validateVisualQa(crowded, { slot: 0, theme: 'dots-gray' }), /crowded/);
   const long = qaSlides(0);
-  long[1] = 'كلمة '.repeat(30).trim();
+  long[1] = 'كلمة '.repeat(40).trim();
   assert.throws(() => validateVisualQa(long, { slot: 0, theme: 'dots-gray' }), /overlong line/);
   const unbalanced = qaSlides(0);
   unbalanced[1] = 'عنوان @@غير مغلق';
