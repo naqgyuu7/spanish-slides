@@ -119,11 +119,14 @@ test('TikTok backgrounds rotate all light backgrounds', () => {
 
 import { stripImageMarkers, enforceImagePolicy, enforceSpainVocabulary, scoreWordImage } from './generate_and_post.mjs';
 
-test('image markers stripped from grammar and sentences, kept only in explicit words slot', () => {
+test('TikTok: image markers stripped from every slot incl. words; Instagram words keeps them', () => {
   const slides = ['درس\n[[IMG:coffee]]\nنص'];
   assert.equal(stripImageMarkers(slides, 0)[0].includes('[[IMG'), false);
   assert.equal(stripImageMarkers(slides, 1)[0].includes('[[IMG'), false);
-  assert.equal(stripImageMarkers(slides, 2)[0].includes('[[IMG:coffee]]'), true);
+  assert.equal(stripImageMarkers(slides, 2)[0].includes('[[IMG'), false);
+  // Instagram unchanged: explicit words slot keeps markers.
+  assert.equal(stripImageMarkers(slides, 2, true)[0].includes('[[IMG:coffee]]'), true);
+  assert.equal(stripImageMarkers(slides, 0, true)[0].includes('[[IMG'), false);
   // Deny by default: no/unknown slot never keeps images.
   assert.equal(stripImageMarkers(slides)[0].includes('[[IMG'), false);
   assert.equal(stripImageMarkers(slides, undefined)[0].includes('[[IMG'), false);
@@ -136,13 +139,13 @@ test('regression Lesson 67: grammar lesson with IMG markers leaves with zero ima
     'Este coche = هذه السيارة\n[[IMG:car]]\n[[IMGURL:https://x.test/dollar.jpg]]',
     'Esto = هذا\n[[IMG:box]]\n¿Qué es esto?',
   ];
-  for (const slot of [0, 1]) {
+  for (const slot of [0, 1, 2]) {
     const out = enforceImagePolicy(grammarSlides, slot);
     assert.equal(out.some(slide => slide.includes('[[IMG')), false);
     assert.match(out[0], /Este libro/);
   }
-  // Words slot keeps markers for relevance-checked resolution.
-  assert.equal(enforceImagePolicy(grammarSlides, 2)[0].includes('[[IMG:book]]'), true);
+  // Instagram words slot keeps markers for relevance-checked resolution.
+  assert.equal(enforceImagePolicy(grammarSlides, 2, true)[0].includes('[[IMG:book]]'), true);
 });
 
 test('Spain vocabulary enforced deterministically', () => {
@@ -167,7 +170,8 @@ test('each draft type has its own explanation format', () => {
   assert.ok(grammar.includes('القاعدة ببساطة'));
   assert.ok(sentences.includes('محادثة قصيرة') && sentences.includes('تُقال عندما'));
   assert.ok(!sentences.includes('==🔑 أولاً: القاعدة ببساطة:=='));
-  assert.ok(words.includes('مراجعة الكلمات') && words.includes('[[IMG:'));
+  assert.ok(words.includes('مراجعة الكلمات') && !words.includes('[[IMG:english'));
+  assert.ok(words.includes('ممنوع نهائياً أي صورة'));
   assert.ok(!words.includes('==🔑 أولاً: القاعدة ببساطة:=='));
   assert.ok(sentences.includes('ممنوع أي صورة'));
 });
@@ -459,6 +463,10 @@ test('visual QA gate rejects a promo slide / price CTA', () => {
   assert.throws(() => validateVisualQa(withPrice, { slot: 0, theme: 'dots-gray' }), /price\/purchase CTA/);
 });
 
+test('small ad text mentions the book with Arabic pronunciation (Akai 2026-12-20)', () => {
+  assert.equal(BIO_BOOK_LINE, '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو');
+});
+
 test('visual QA gate requires small ad text exactly once, on voting slide', () => {
   const missing = qaSlides(0);
   missing[missing.length - 1] = missing[missing.length - 1].replace(BIO_BOOK_LINE, '');
@@ -470,14 +478,15 @@ test('visual QA gate requires small ad text exactly once, on voting slide', () =
   assert.throws(() => validateVisualQa(notVotingLast, { slot: 0, theme: 'dots-gray' }), /not the voting slide/);
 });
 
-test('visual QA gate allows images only in words slot', () => {
+test('visual QA gate rejects images in every TikTok slot incl. words', () => {
   const img = '[[IMGURL:https://example.com/house.jpg]]';
   const grammar = qaSlides(0); grammar[1] += '\n' + img;
-  assert.throws(() => validateVisualQa(grammar, { slot: 0, theme: 'dots-gray' }), /outside words slot/);
+  assert.throws(() => validateVisualQa(grammar, { slot: 0, theme: 'dots-gray' }), /no images allowed/);
   const sentences = qaSlides(1); sentences[1] += '\n' + img;
-  assert.throws(() => validateVisualQa(sentences, { slot: 1, theme: 'dots-gray' }), /outside words slot/);
+  assert.throws(() => validateVisualQa(sentences, { slot: 1, theme: 'dots-gray' }), /no images allowed/);
   const words = qaSlides(2); words[1] += '\n' + img;
-  assert.equal(validateVisualQa(words, { slot: 2, theme: 'cream-dashed' }).ok, true);
+  assert.throws(() => validateVisualQa(words, { slot: 2, theme: 'cream-dashed' }), /no images allowed/);
+  assert.equal(validateVisualQa(qaSlides(2), { slot: 2, theme: 'cream-dashed' }).ok, true);
 });
 
 test('visual QA gate rejects crowded, overlong, and unbalanced slides', () => {

@@ -205,7 +205,8 @@ function buildCoverSlide(coverHook) {
 
 // نص خفيف لتوجيه المشاهدين للكتاب في البايو (قرار Akai 2026-12-15):
 // سطر واحد بلا غلاف ولا سعر ولا دعوة شراء.
-const BIO_BOOK_LINE = '📚 الكتاب الكامل «الإسبانية من الصفر إلى الطلاقة» في البايو';
+// Akai 2026-12-20: نص الإعلان يذكر الكتاب المصمم مع النطق بالعربي.
+const BIO_BOOK_LINE = '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو';
 
 // الشريحة 7: التصويت والتفاعل فقط
 // variant: 'legacy' (إنستغرام، كما هو دون تغيير) أو 'tiktok-value'
@@ -404,6 +405,11 @@ function resolveDraftSlotIndex(lessonNumber, now = new Date()) {
   return draftSlotIndex(lessonNumber);
 }
 function draftFormat(slot) {
+  // Akai 2026-12-20: لا صور في شرائح تيك توك إطلاقاً، بما فيها الكلمات.
+  // إنستغرام يبقى كما هو (صور الكلمات فقط).
+  if (!IS_INSTAGRAM && slot === 2) {
+    return 'مسودة كلمات وأهم الجمل: أهم الكلمات والجمل اليومية القصيرة للمبتدئين في موضوع واحد، كل كلمة وجملة بترجمتها ونطقها. ممنوع نهائياً أي صورة أو علامة [[IMG:...]] في هذه المسودة وفي كل مسودات تيك توك.';
+  }
   return DRAFT_FORMATS[slot];
 }
 
@@ -469,24 +475,25 @@ function buildDescriptionWithPromiseFirstLine(description, coverHook) {
     .filter(l => normalizeTitleForCompare(l) !== normalizeTitleForCompare(hook));
   return [hook, ...lines].join('\n');
 }
-// الصور لمسودة الكلمات فقط (Akai): النموذج يضع علامات IMG أحياناً في
-// القواعد والمحادثات رغم التعليمات، فنحذفها حتمياً قبل العرض.
-function stripImageMarkers(slides, slot) {
-  // Deny by default: only an explicit words slot (2) may keep images.
-  // Lesson 67 (2026-12-18) was a grammar topic sent in the words hour,
-  // so slot-by-clock alone kept its images; callers must pass the one
-  // frozen slot for the whole run, never re-derive it from time/number.
-  if (slot === 2) return slides;
+// Akai 2026-12-20: «احدف الصور من الشرائح الخاص ب تكتوك» — لا صور في
+// أي مسودة تيك توك، بما فيها الكلمات. إنستغرام يبقى كما هو: الصور
+// لمسودة الكلمات فقط. النموذج يضع علامات IMG أحياناً رغم التعليمات،
+// فنحذفها حتمياً قبل العرض.
+function stripImageMarkers(slides, slot, isInstagram = IS_INSTAGRAM) {
+  // Deny by default: only Instagram's explicit words slot (2) may keep
+  // images. TikTok never keeps images in any slot.
+  if (isInstagram && slot === 2) return slides;
   return slides.map(slide => String(slide)
     .replace(/\[\[IMG(?:URL)?:[^\]]+\]\]/g, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim());
 }
-// Final gate before rendering: grammar/sentences leave with zero images.
-function enforceImagePolicy(slides, slot) {
-  const cleaned = stripImageMarkers(slides, slot);
-  if (slot !== 2 && cleaned.some(slide => /\[\[IMG(?:URL)?:/.test(String(slide)))) {
-    throw new Error('Image marker survived in a non-words draft; refusing to render');
+// Final gate before rendering: TikTok leaves with zero images in every
+// slot (words included); Instagram grammar/sentences leave with zero.
+function enforceImagePolicy(slides, slot, isInstagram = IS_INSTAGRAM) {
+  const cleaned = stripImageMarkers(slides, slot, isInstagram);
+  if (!(isInstagram && slot === 2) && cleaned.some(slide => /\[\[IMG(?:URL)?:/.test(String(slide)))) {
+    throw new Error('Image marker survived in a no-images draft; refusing to render');
   }
   return cleaned;
 }
@@ -685,18 +692,16 @@ function innerSlidesTemplate(slot, series = null) {
 - عربية فصحى بسيطة فقط، وراجع الاتفاق النحوي (mucho/mucha/muchos/muchas) قبل الإخراج.
 - السطر الذي يبدأ بـ >> يُعرض بخط إسباني كبير؛ استعمله للعبارة أو الكلمة الإسبانية الرئيسية فقط.
 
-هذه مسودة كلمات ببطاقات مفردات، وليست درس قواعد: ممنوع نهائياً عناوين «القاعدة ببساطة» و«أخطاء شائعة» و«متى نستخدمها» وشرح القواعد. كل شريحة كلمة واحدة أو كلمتان كحد أقصى، ولكل كلمة صورة حقيقية بعلامة [[IMG:english-noun]] في سطر مستقل بعد النطق مباشرة (اسم الشيء بالإنجليزية، صورة واحدة لكل كلمة، دون إيموجي).
+هذه مسودة كلمات ببطاقات مفردات، وليست درس قواعد: ممنوع نهائياً عناوين «القاعدة ببساطة» و«أخطاء شائعة» و«متى نستخدمها» وشرح القواعد. كل شريحة كلمة واحدة أو كلمتان كحد أقصى، ${IS_INSTAGRAM ? 'ولكل كلمة صورة حقيقية بعلامة [[IMG:english-noun]] في سطر مستقل بعد النطق مباشرة (اسم الشيء بالإنجليزية، صورة واحدة لكل كلمة، دون إيموجي).' : 'ممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.'}
 الشرائح الداخلية بهذا الشكل بالضبط:
 1) العنصر 1 (الشريحة 2): كلمتان:
 # @@[عنوان موضوع الكلمات بالعربية]:@@
 >> ~~[الكلمة الإسبانية 1 مع أداة التعريف]~~ = [المعنى بالعربية]
 النطق: ([النطق بالتشكيل]).
-[[IMG:english-noun-1]]
-مثال: [جملة إسبانية قصيرة فيها الكلمة] = [ترجمتها].
+${IS_INSTAGRAM ? '[[IMG:english-noun-1]]\n' : ''}مثال: [جملة إسبانية قصيرة فيها الكلمة] = [ترجمتها].
 >> ~~[الكلمة الإسبانية 2 مع أداة التعريف]~~ = [المعنى بالعربية]
 النطق: ([النطق بالتشكيل]).
-[[IMG:english-noun-2]]
-مثال: [جملة إسبانية قصيرة فيها الكلمة] = [ترجمتها].
+${IS_INSTAGRAM ? '[[IMG:english-noun-2]]\n' : ''}مثال: [جملة إسبانية قصيرة فيها الكلمة] = [ترجمتها].
 2) العنصر 2 (الشريحة 3): كلمتان جديدتان بنفس شكل الشريحة السابقة تماماً، دون عنوان #.
 3) العنصر 3 (الشريحة 4): كلمتان جديدتان بنفس الشكل.
 ${IS_INSTAGRAM ? '4) العنصر 4 (الشريحة 5): كلمتان جديدتان بنفس الشكل. المجموع 8 كلمات.' : '4) العنصر 4 (الشريحة 5): كلمتان جديدتان بنفس الشكل.\n5) العنصر 5 (الشريحة 6): كلمتان جديدتان بنفس الشكل. المجموع 10 كلمات بالضبط، لا أقل ولا أكثر.'}
@@ -947,9 +952,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   .slide-body-content { display: flex; flex-direction: column; gap: 20px; width: 100%; flex: 1; justify-content: center; padding: 18px 0; }
   .slide-body-content p { text-wrap: balance; overflow-wrap: break-word; }
-  .slide-voting-mode .slide-body-content { margin: auto 0; gap: 7px; padding: 8px 0; }
-  .slide-voting-mode .slide-body-content p { text-align: center !important; text-wrap: balance; line-height: 1.55; }
-  .slide-voting-mode .slide-line-spacer { height: 0.35em; }
+  /* شريحة التصويت (Akai 2026-12-20: الخطوط غير مرتبة): أحجام موحدة،
+     مسافات متساوية بين كل السطور، محاذاة وسط، وملء متوازن بلا فراغ
+     سفلي — الأسطر الفارغة لا تضيف مسافة إضافية فوق gap الموحد. */
+  .slide-voting-mode .slide-body-content { margin: 0; gap: 13px; padding: 12px 0; justify-content: space-evenly; }
+  .slide-voting-mode .slide-body-content p { text-align: center !important; text-wrap: balance; line-height: 1.45; margin: 0; }
+  .slide-voting-mode .slide-line-title { font-size: 23px; line-height: 1.45; }
+  .slide-voting-mode .slide-line-spacer { display: none; }
+  .slide-voting-mode .bio-book-line { margin-top: 0; }
   .voting-one-line, .conjugation-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   /* الجمل: عبارة واحدة في الشريحة ومساحات سخية (Akai: لا تزاحم الجمل) */
   .slide-sentences-mode { line-height: 1.68; }
@@ -1166,7 +1176,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' : '') + (isSentences ? ' slide-sentences-mode' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? 21 : 22.5);
+    let currentSize = isCover ? 23 : (isVoting ? 22 : 22.5);
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1208,7 +1218,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
         p.style.textAlign = isCover ? 'center' : (hasArabic(clean) ? 'right' : 'left');
-        if (clean.includes('الكتاب الكامل') && clean.includes('في البايو')) {
+        if (clean.includes('مع النطق بالعربي') && clean.includes('في البايو')) {
           p.className = 'bio-book-line';
           p.style.textAlign = 'center';
         } else if (isVoting) {
@@ -1427,15 +1437,15 @@ function validateVisualQa(slides, { slot, theme } = {}) {
     if (/\$\s?\d|\d+\s?\$|اشترِ الآن|اشتري الآن|شراء الآن|الرابط في البايو 🔗/.test(slide)) {
       failures.push(`slide ${n}: price/purchase CTA present (promo)`);
     }
-    if (slot !== 2 && /\[\[IMG(?:URL)?:/.test(slide)) {
-      failures.push(`slide ${n}: image marker outside words slot`);
+    if (/\[\[IMG(?:URL)?:/.test(slide)) {
+      failures.push(`slide ${n}: image marker in TikTok draft (no images allowed, words included)`);
     }
     const lines = slide.split('\n').filter(l => l.trim());
     if (!lines.length) failures.push(`slide ${n}: empty slide`);
     if (lines.length > 12) failures.push(`slide ${n}: crowded (${lines.length} lines > 12)`);
     for (const line of lines) {
       const tr = line.trim();
-      if (/^\[\[IMGURL:/.test(tr) || tr === BIO_BOOK_LINE) continue;
+      if (tr === BIO_BOOK_LINE) continue;
       if (tr.length > 95) failures.push(`slide ${n}: overlong line (${tr.length} chars) risks clipping`);
       if (/^#{1,2}\s/.test(tr) && tr.replace(/@@|==|~~/g, '').length > 80) {
         failures.push(`slide ${n}: title too long for one line`);
@@ -1503,13 +1513,13 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
       files.push(filename);
     }
     if (!IS_INSTAGRAM) {
-      if (qaOptions.slot !== 2 && renderedImages > 0) {
-        throw new Error(`Visual QA gate failed; draft NOT sent: ${renderedImages} rendered image(s) outside words slot`);
+      if (renderedImages > 0) {
+        throw new Error(`Visual QA gate failed; draft NOT sent: ${renderedImages} rendered image(s) in TikTok draft (no images allowed)`);
       }
       if (renderedBioLines !== 1) {
         throw new Error(`Visual QA gate failed; draft NOT sent: small ad text rendered ${renderedBioLines} times, must be exactly once`);
       }
-      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, images words-only, flag on cover).`);
+      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, flag on cover).`);
     }
     return files;
   } finally {
@@ -1740,7 +1750,7 @@ async function main() {
     const hit = banned.find(w => all.includes(w));
     if (hit) throw new Error('Banned hype word found before sending: ' + hit);
   }
-  lesson.slides = draftSlot === 2
+  lesson.slides = (IS_INSTAGRAM && draftSlot === 2)
     ? await resolveWordImages(enforceImagePolicy(lesson.slides, draftSlot))
     : enforceImagePolicy(lesson.slides, draftSlot);
   assertNoLeakedMarkers([lesson.title, lesson.description, ...lesson.slides]);
