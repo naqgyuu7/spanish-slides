@@ -190,10 +190,21 @@ function loadBookCoverDataUri(baseName) {
 }
 
 // الشريحة 1: الغلاف النصي المعتمد
-function buildCoverSlide(coverHook) {
+function buildCoverSlide(coverHook, slot) {
   const cleanHook = cleanSlideText(
     String(coverHook || '').replace(/@@|==|~~|\+\+|^\s*#+\s*/g, '').replace(/\n+/g, ' ').trim()
   );
+  // Akai 2026-12-20 sentences/conversations slot (2nd daily): cover
+  // @@محادثات إسبانية للمبتدئين 🇪🇸@@ yellow/pistachio + mint swipe line.
+  if (!IS_INSTAGRAM && slot === 1) {
+    return [
+      '## @@محادثات إسبانية للمبتدئين 🇪🇸@@',
+      '',
+      `# ${cleanHook}`,
+      '',
+      '~~اسحب لليسار لقراءة المحادثات~~',
+    ].join('\n');
+  }
   return [
     '## @@تعلم اللغة الإسبانية 🇪🇸@@',
     '',
@@ -249,7 +260,7 @@ function votingTopic(raw, fallback) {
   return t || fallback;
 }
 
-function buildVotingSlide(lesson, variant = 'legacy', lessonNumber) {
+function buildVotingSlide(lesson, variant = 'legacy', lessonNumber, slot) {
   const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
   const opt1 = shortVotingTopic(lesson.nextOption1, 'التحيات والتعارف');
   const opt2 = shortVotingTopic(lesson.nextOption2, 'الأرقام من 1 إلى 20');
@@ -279,6 +290,22 @@ function buildVotingSlide(lesson, variant = 'legacy', lessonNumber) {
   const optB = votingTopic(lesson.nextOption2, 'الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها');
   const nextNumber = Number.isFinite(Number(lessonNumber)) && Number(lessonNumber) > 0
     ? Number(lessonNumber) + 1 : null;
+  // Sentences slot: his voting text adapted to conversations topic.
+  if (slot === 1) {
+    return [
+      '# ==ما هي المحادثات القادمة التي تريدها؟==',
+      '',
+      `إذا أردت محادثات (${votingTopic(lesson.nextOption1, 'في الفندق والمطار: من الوصول حتى استلام الغرفة')})، اكتب ~~(Sí)~~`,
+      '',
+      `وإذا أردت محادثات (${votingTopic(lesson.nextOption2, 'بين الأصدقاء والعمل: كيف تتحدث بشكل طبيعي يومياً')})، اكتب ~~(No)~~`,
+      '',
+      'شاركنا اختيارك في التعليقات.',
+      '',
+      'توقّف عن التشتّت بين الدروس المتفرقة.',
+      VOTING_BOOK_TEXT,
+      VOTING_CTA_LINE,
+    ].join('\n');
+  }
   return [
     `# ==ما هو الدرس ${arabicOrdinal(nextNumber)} الذي تريده من الصفر؟==`,
     '',
@@ -663,6 +690,15 @@ function splitCrowdedSlides(slides, { maxLines = GRAMMAR_MAX_LINES, maxSlides = 
 }
 
 
+// Akai 2026-12-20: الترجمة/النطق ملونتان في كل الخانات — الترجمة سماوي
+// ~~الترجمة:~~ والنطق بيستاج @@النطق:@@، بما فيها الأمثلة
+// المرقمة والمحادثة. حتمي هنا حتى لو نسي النموذج التظليل.
+function colorizeLabels(slides) {
+  return slides.map(slide => String(slide)
+    .replace(/^الترجمة:/gm, '~~الترجمة:~~')
+    .replace(/^النطق:/gm, '@@النطق:@@'));
+}
+
 function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumber) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
@@ -671,14 +707,14 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumbe
   }
   // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
   // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
-  return [coverSlide, ...innerSlides, buildVotingSlide(parsed, 'tiktok-value', lessonNumber)];
+  return [coverSlide, ...colorizeLabels(innerSlides), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
 }
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
 // والجمل عبارات ومحادثة جاهزة، والكلمات بطاقات مفردات بصور ومراجعة.
 // الجمل عبارة واحدة في الشريحة (Akai: لا تزاحم الجمل) فتحتاج 7 شرائح
 // داخلية؛ القواعد والكلمات تبقى 5 كما هي.
-function innerSlideCount(slot) { return IS_INSTAGRAM ? 7 : (slot === 0 ? 5 : (slot === 2 ? 6 : 7)); }
+function innerSlideCount(slot) { return IS_INSTAGRAM ? 7 : (slot === 2 ? 6 : 5); } // TikTok: grammar 5, sentences 5 (4 conversations + ready phrases), words 6
 
 // Akai 2026-12-20: TikTok slides replicate HIS Slides Studio format exactly
 // (screenshots + Lesson 5 text): right-aligned RTL, # ~~الدرس...~~ mint
@@ -689,30 +725,33 @@ function innerSlideCount(slot) { return IS_INSTAGRAM ? 7 : (slot === 0 ? 5 : (sl
 // No images, no share line. Instagram templates below are unchanged.
 function tiktokInnerTemplate(slot) {
   const common = `قواعد صارمة لبنية الشرائح الداخلية بصيغة Akai بالضبط:
-- التظليل إلزامي: الأصفر @@...@@ للكلمات والعبارات الإسبانية داخل الشرائح، والأصفر ==...== لعناوين الأقسام (أولاً، ثانياً...)، والسماوي النعناعي ~~...~~ لعنوان الدرس وشريحة التصويت، وعنوان الغلاف @@...@@ سماوي نعناعي. لا ألوان أخرى نهائياً، وممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.
+- التظليل إلزامي: البيستاج الليموني الفاتح @@...@@ للكلمات والعبارات الإسبانية وعنوان الغلاف و@@النطق:@@ و@@A1 إلى C1@@، والأصفر ==...== لعناوين الأقسام (أولاً، ثانياً...)، والسماوي ~~...~~ لعنوان الدرس و~~الترجمة:~~ وشريحة التصويت. لا ألوان أخرى نهائياً، وممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.
 - النص العربي يبدأ من اليمين دائماً، مرتب من الأعلى إلى الأسفل، ولا تزاحم الجمل: شرائح الشرح 7 أسطر قصيرة كحد أقصى وكل سطر 45 حرفاً كحد أقصى.
 - كل كلمة أو أداة في سطر نقطة بهذا الشكل بالضبط: «• @@[الإسبانية]@@ — [المعنى بالعربية] ([النطق بالتشكيل])».
-- الأمثلة الكاملة مرقمة: سطر «1. [الجملة الإسبانية]» ثم سطر «الترجمة: [...]» ثم سطر «النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
-- المحادثة: كل دور ثلاثة أسطر «[الاسم]: [الجملة الإسبانية]» ثم «الترجمة: [...]» ثم «النطق: ([...]).» وسطر فارغ بين كل دور والذي يليه.
+- الأمثلة الكاملة مرقمة: سطر «1. [الجملة الإسبانية]» ثم سطر «~~الترجمة:~~ [...]» ثم سطر «@@النطق:@@ ([...]).» وسطر فارغ بين كل مثال والذي يليه.
+- المحادثة: كل دور ثلاثة أسطر «[الاسم]: [الجملة الإسبانية]» ثم «~~الترجمة:~~ [...]» ثم «@@النطق:@@ ([...]).» وسطر فارغ بين كل دور والذي يليه. عنوانا «الترجمة:» و«النطق:» ملونان دائماً في كل الشرائح والخانات.
 - ${CONJUGATION_RULES}
 - إسبانية إسبانيا فقط: zumo لا jugo، coche لا carro، patata لا papa، móvil لا celular، ordenador لا computadora، ونطق z وce وci ثاءً. عربية فصحى بسيطة، وراجع الاتفاق النحوي قبل الإخراج. ممنوع "Nivel A1" و"Nivel A2".
-- الشريحة الداخلية الأولى تبدأ بعنوان الدرس: # ~~الدرس [العدد الترتيبي بالعربية]: [موضوع الدرس]~~ ثم سطر أو سطرا مقدمة قصيرة، ثم عنوان القسم الأول.
+- الشريحة الداخلية الأولى تبدأ بعنوان الدرس: # ~~الدرس [العدد الترتيبي بالعربية]: [موضوع الدرس]~~ ثم سطر أو سطرا مقدمة قصيرة، ثم عنوان القسم الأول. (مسودة المحادثات تستثنى: عنوانها # ~~محادثات وجمل يومية بالإسبانية (للمبتدئين)~~ بلا مقدمة.)
 `;
   if (slot === 1) return common + `
-هذه مسودة جمل ومحادثات جاهزة، وليست درس قواعد: ممنوع عناوين «القاعدة ببساطة» و«أخطاء شائعة». عبارة جاهزة واحدة فقط في كل شريحة عبارات، ودوران فقط كحد أقصى في كل شريحة محادثة.
-الشرائح الداخلية الـ 7:
-1) # ~~الدرس [الترتيبي]: [عنوان الموقف]~~ ثم مقدمة قصيرة، ثم ==أولاً: عبارة جاهزة للموقف== ومثال مرقم واحد «1. [عبارة إسبانية]» و«الترجمة: [...]» و«النطق: ([...]).» ثم سطر «تُقال عندما: [سطر قصير].»
-2) ==ثانياً: عبارة أخرى تحتاجها== ومثال مرقم واحد بنفس الشكل مع تُقال عندما.
-3) ==ثالثاً: عبارة أخرى تحتاجها== ومثال مرقم واحد بنفس الشكل.
-4) ==رابعاً: جرّب بنفسك== ومثال مرقم واحد جديد بنفس الشكل.
-5) ==خامساً: محادثة قصيرة== دوران فقط، كل دور: الاسم: الجملة الإسبانية / الترجمة / النطق.
-6) ==سادساً: تكملة المحادثة== دوران أخيران بنفس الشكل.
-7) ==سابعاً: احفظ هذه العبارات== نقاط «• @@[العبارة الإسبانية]@@ — [معناها] ([النطق])» لعبارات الدرس الأربع، ثم سطر: اكتب في التعليقات عبارة ستستعملها اليوم.
+هذه مسودة محادثات وجمل (الدرس الثاني في اليوم، بعد القواعد)، بصيغة Akai حرفياً: 4 محادثات قصيرة ثم جمل جاهزة، وليست درس قواعد: ممنوع عناوين «القاعدة ببساطة» و«أخطاء شائعة» وممنوع «تُقال عندما».
+كل دور في المحادثة ثلاثة أسطر بالضبط وبهذا الشكل حرفياً:
+• [الجملة الإسبانية]
+~~الترجمة:~~ [الترجمة العربية].
+@@النطق:@@ ([النطق بالتشكيل]).
+وسطر فارغ بين كل دور والذي يليه. التظليل: == أصفر، @@ بيستاج، ~~ سماوي، # عنوان بالوسط، ## غلاف كبير.
+الشرائح الداخلية الـ 5 بالضبط (المجموع 7 مع الغلاف والتصويت):
+1) # ~~محادثات وجمل يومية بالإسبانية (للمبتدئين)~~ ثم ==1. محادثة [الموقف الأول]== ثم 4 أدوار بالشكل أعلاه.
+2) ==2. محادثة [الموقف الثاني]== ثم 4 أدوار بنفس الشكل.
+3) ==3. محادثة [الموقف الثالث]== ثم 4 أدوار بنفس الشكل.
+4) ==4. محادثة [الموقف الرابع]== ثم 4 أدوار بنفس الشكل.
+5) ==جمل جاهزة ستحتاجها في أي محادثة== ثم 5 جمل مرقمة، كل جملة ثلاثة أسطر: «1. [الجملة الإسبانية]» ثم «~~الترجمة:~~ [...]» ثم «@@النطق:@@ ([...]).» وسطر فارغ بين كل جملة والتي تليها.
 `;
   if (slot === 2) return common + `
 هذه مسودة كلمات، وليست درس قواعد: ممنوع عناوين «القاعدة ببساطة» و«أخطاء شائعة». 10 كلمات بالضبط، كلمتان في كل شريحة.
 الشرائح الداخلية الـ 6:
-1) # ~~الدرس [الترتيبي]: [موضوع الكلمات]~~ ثم مقدمة قصيرة، ثم ==أولاً: كلمات تحتاجها== ونقطتا كلمتين «• @@[الكلمة مع أداة التعريف]@@ — [المعنى] ([النطق])» وبعد كل كلمة مثال مرقم قصير «1. [جملة فيها الكلمة]» و«الترجمة: [...]» و«النطق: ([...]).»
+1) # ~~الدرس [الترتيبي]: [موضوع الكلمات]~~ ثم مقدمة قصيرة، ثم ==أولاً: كلمات تحتاجها== ونقطتا كلمتين «• @@[الكلمة مع أداة التعريف]@@ — [المعنى] ([النطق])» وبعد كل كلمة مثال مرقم قصير «1. [جملة فيها الكلمة]» و«~~الترجمة:~~ [...]» و«@@النطق:@@ ([...]).»
 2) ==ثانياً: كلمات جديدة== كلمتان جديدتان بنفس الشكل تماماً.
 3) ==ثالثاً: كلمات جديدة== كلمتان جديدتان بنفس الشكل.
 4) ==رابعاً: كلمات جديدة== كلمتان جديدتان بنفس الشكل.
@@ -724,8 +763,8 @@ function tiktokInnerTemplate(slot) {
 1) # ~~الدرس [الترتيبي]: [موضوع الدرس]~~ ثم مقدمة قصيرة (سطر أو سطران)، ثم ==أولاً: [عنوان القسم]== و4 نقاط «• @@[الإسبانية]@@ — [المعنى] ([النطق])» وتحت كل نقطة سطر «مثال: [جملة إسبانية قصيرة] = [معناها] ([النطق])».
 2) ==ثانياً: [عنوان القسم]== سطر توجيه قصير ثم 4 نقاط بنفس الشكل، وتحت كل نقطة سطر «مثال: [...]»، وإن لزم سطر «ملاحظة بسيطة: [...]» بدل مثال أخير.
 3) ==ثالثاً: [عنوان القسم]== سطر توجيه قصير ثم مجموعات نقاط قصيرة «• @@[الإسبانية]@@ — [المعنى] ([النطق])» (5 نقاط كحد أقصى).
-4) ==رابعاً: كوّن 4 جمل كاملة الآن== سطر توجيه قصير ثم 4 أمثلة مرقمة: «1. [الجملة الإسبانية]» و«الترجمة: [...]» و«النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
-5) ==خامساً: اقرأ هذه المحادثة القصيرة للتطبيق== سطر توجيه قصير ثم محادثة من 6 أدوار في شريحة واحدة: الاسم: الجملة الإسبانية / الترجمة / النطق، وسطر فارغ بين كل دور والذي يليه.
+4) ==رابعاً: كوّن 4 جمل كاملة الآن== سطر توجيه قصير ثم 4 أمثلة مرقمة: «1. [الجملة الإسبانية]» و«~~الترجمة:~~ [...]» و«@@النطق:@@ ([...]).» وسطر فارغ بين كل مثال والذي يليه.
+5) ==خامساً: اقرأ هذه المحادثة القصيرة للتطبيق== سطر توجيه قصير ثم محادثة من 6 أدوار في شريحة واحدة: الاسم: الجملة الإسبانية / ~~الترجمة:~~ / @@النطق:@@، وسطر فارغ بين كل دور والذي يليه.
 `;
 }
 function innerSlidesTemplate(slot, series = null) {
@@ -953,7 +992,7 @@ ${innerSlidesTemplate(draftSlot, series)}`;
         validateConjugationSlides(innerSlides, assignedTopic);
 
         parsed.coverHook = cleanSlideText(parsed.coverHook || parsed.title || parsed.topic).replace(/\n+/g, ' ');
-        const coverSlide = buildCoverSlide(parsed.coverHook);
+        const coverSlide = buildCoverSlide(parsed.coverHook, draftSlot);
         parsed.catchyTitle = ensureDistinctCatchyTitle(parsed.catchyTitle || parsed.title, parsed.coverHook, lessonNumber);
         parsed.title = parsed.catchyTitle;
         parsed.description = buildDescriptionWithPromiseFirstLine(parsed.description || '', parsed.coverHook);
@@ -984,7 +1023,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   ${THEMES_CSS}
 
   .hl-yellow {
-    background: linear-gradient(180deg, transparent 16%, #f7ed7c 16%, #f7ed7c 86%, transparent 86%);
+    background: linear-gradient(180deg, transparent 16%, #ffe873 16%, #ffe873 86%, transparent 86%);
     padding: 0 5px;
     margin: 0 2px;
     border-radius: 3px;
@@ -997,7 +1036,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   /* تصميم نص الشرائح (مرجع Akai): أصفر للعناوين الرئيسية والفرعية، سماوي نعناعي للقواعد والكلمات المهمة وسطر السحب */
   .hl-pistachio {
-    background: linear-gradient(180deg, transparent 8%, #f7ed7c 8%, #f7ed7c 92%, transparent 92%);
+    /* @@ بيستاج (Akai legend): pistachio pale lime-yellow (#eef78f, sampled from Akai cover screenshot), distinct
+       from == yellow and ~~ mint */
+    background: linear-gradient(180deg, transparent 8%, #eef78f 8%, #eef78f 92%, transparent 92%);
     padding: 0 10px;
     margin: 0 2px;
     border-radius: 3px;
@@ -1005,8 +1046,8 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     box-decoration-break: clone;
   }
   .is-dark-theme .hl-pistachio {
-    background: linear-gradient(180deg, transparent 8%, rgba(250,204,21,.34) 8%, rgba(250,204,21,.34) 92%, transparent 92%);
-    color: #fef08a;
+    background: linear-gradient(180deg, transparent 8%, rgba(163,230,53,.32) 8%, rgba(163,230,53,.32) 92%, transparent 92%);
+    color: #d9f99d;
   }
   .hl-blue {
     background: linear-gradient(180deg, transparent 12%, #a9e8e2 12%, #a9e8e2 90%, transparent 90%);
@@ -1035,7 +1076,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-his-mode .slide-body-content { justify-content: flex-start; gap: 8px; padding: 14px 6px 0; margin: 0; }
   .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.55; }
   .slide-his-mode .slide-line-spacer { height: 0.22em; }
-  .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: right; white-space: normal; overflow-wrap: break-word; word-break: normal; }
+  .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: center; white-space: normal; overflow-wrap: break-word; word-break: normal; } /* # = عنوان بالوسط */
   .slide-his-mode .slide-line-cover { width: 100%; max-width: 100%; }
   .slide-his-mode.slide-cover-mode .slide-body-content { justify-content: center; align-items: center; text-align: center; gap: 30px; padding-top: 0; }
   .slide-his-mode.slide-cover-mode .slide-line-title { text-align: center; }
@@ -1050,6 +1091,12 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-his-mode.slide-sentences-mode.slide-dense .slide-body-content { gap: 2px; }
   .slide-his-mode .slide-body-content p { width: 100%; align-self: stretch; }
   .slide-his-mode .slide-footer { padding: 8px 6px 0; font-size: 13px; }
+  /* Sentences/conversations (Akai settings): أزرق مذكرة, Cairo 22px,
+     line spacing 1.95. Spanish bullets LTR left, الترجمة mint right,
+     النطق pistachio/yellow right (inline markers carry the colors). */
+  .slide-his-mode.slide-conv-mode .slide-body-content { gap: 2px; padding-top: 8px; }
+  .slide-his-mode.slide-conv-mode .slide-body-content p { line-height: 1.95; }
+  .slide-his-mode.slide-conv-mode .slide-line-spacer { height: 0.35em; }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
 
   .slide-canvas-inner {
@@ -1280,7 +1327,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   function formatInline(raw){
     let h = escapeHtml(raw);
-    h = h.replace(/@@(.+?)@@/g, IS_INSTAGRAM ? '<span class="hl-pistachio">$1</span>' : (window.__isCoverSlide ? '<span class="hl-mint">$1</span>' : '<span class="hl-yellow">$1</span>'));
+    h = h.replace(/@@(.+?)@@/g, IS_INSTAGRAM ? '<span class="hl-yellow">$1</span>' : '<span class="hl-pistachio">$1</span>'); // @@ بيستاج pistachio everywhere on TikTok: Spanish, النطق, A1-C1, covers
     h = h.replace(/==(.+?)==/g, '<span class="hl-yellow">$1</span>');
     h = h.replace(/~~(.+?)~~/g, '<span class="hl-blue">$1</span>');
     h = h.replace(/\\+\\+(.+?)\\+\\+/g, '<span class="hl-blue">$1</span>');
@@ -1297,13 +1344,15 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const lines = rawText.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
     window.__isCoverSlide = isCover;
+    window.__isConvCover = isCover && rawText.includes('محادثات إسبانية للمبتدئين');
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
     const el = document.createElement('div');
     const isDense = !IS_INSTAGRAM && lines.filter(l => l.trim()).length > 14;
+    const isConv = !IS_INSTAGRAM && !isCover && !isVoting && rawText.includes('~~الترجمة:~~');
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
-    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (IS_INSTAGRAM ? '' : ' slide-his-mode') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '') + (isDense ? ' slide-dense' : '');
+    el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (IS_INSTAGRAM ? '' : ' slide-his-mode') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '') + (isConv ? ' slide-conv-mode' : '') + (isDense ? ' slide-dense' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : 23));
+    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : (isConv ? 22 : 23))); // conv: Cairo 22px
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1421,7 +1470,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     while ((contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7';
+      el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7'; if (isConv) el.querySelectorAll('.slide-body-content p').forEach(t => t.style.lineHeight = currentSize <= 18 ? '1.6' : '1.95');
       applyHeadingSizes(currentSize);
       el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     }
@@ -1577,7 +1626,7 @@ function validateVisualQa(slides, { slot, theme } = {}) {
   }
   const cover = list[0] || '';
   if (!cover.includes('🇪🇸')) failures.push('cover slide has no Spain flag 🇪🇸');
-  if (!cover.includes('تعلم اللغة الإسبانية')) failures.push('cover slide missing «تعلم اللغة الإسبانية» title');
+  if (!cover.includes('تعلم اللغة الإسبانية') && !cover.includes('محادثات إسبانية للمبتدئين')) failures.push('cover slide missing approved cover title');
   if (!/^##\s/m.test(cover)) failures.push('cover title line (##) missing');
   const last = list[list.length - 1] || '';
   if (!last.includes('شاركنا اختيارك في التعليقات')) failures.push('last slide is not the voting slide');
@@ -1965,6 +2014,7 @@ export {
   HASHTAGS,
   assertNoLeakedMarkers,
   buildCoverSlide,
+  colorizeLabels,
   assembleLessonSlides,
   buildRenderHtml,
   buildVotingSlide,
