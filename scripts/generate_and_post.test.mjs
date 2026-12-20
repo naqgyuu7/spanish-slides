@@ -175,7 +175,7 @@ test('each draft type has its own explanation format', () => {
   const grammar = innerSlidesTemplate(0);
   const sentences = innerSlidesTemplate(1);
   const words = innerSlidesTemplate(2);
-  assert.ok(grammar.includes('القاعدة ببساطة'));
+  assert.ok(grammar.includes('الشرائح الداخلية الـ 5') && grammar.includes('مثال:') && grammar.includes('خامساً: اقرأ هذه المحادثة') && !grammar.includes('سادساً'));
   assert.ok(sentences.includes('محادثة قصيرة') && sentences.includes('تُقال عندما'));
   assert.ok(!sentences.includes('==🔑 أولاً: القاعدة ببساطة:=='));
   assert.ok(words.includes('مراجعة الكلمات') && !words.includes('[[IMG:english'));
@@ -187,7 +187,7 @@ test('each draft type has its own explanation format', () => {
 test('sentences draft is uncrowded: one phrase per slide, dialogue split', () => {
   const sentences = innerSlidesTemplate(1);
   assert.equal(innerSlideCount(1), 7);
-  assert.equal(innerSlideCount(0), 7);
+  assert.equal(innerSlideCount(0), 5);
   assert.equal(innerSlideCount(2), 6);
   assert.ok(sentences.includes('عبارة جاهزة واحدة فقط في كل شريحة'));
   assert.ok(sentences.includes('دوران فقط كحد أقصى في كل شريحة محادثة'));
@@ -308,12 +308,18 @@ test('grammar slides are uncrowded: 7 inner slides, max 7 short lines', () => {
 test('render has safe side margins and per-line width overflow check', () => {
   const html = buildRenderHtml(['شريحة قواعد طويلة للاختبار'], 'lined-blue', 'Cairo', {});
   // Akai Slides Studio format: right-aligned RTL top-down, ~25px, rounded inner border
-  assert.ok(html.includes('.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }'));
+  assert.ok(html.includes('.slide-canvas-inner.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }'));
   assert.ok(html.includes('border-radius: 22px'));
   assert.ok(html.includes('justify-content: flex-start'));
   assert.ok(html.includes('text-wrap: pretty'));
-  assert.ok(html.includes('(IS_INSTAGRAM ? 22.5 : 21.5)'));
+  assert.ok(html.includes('(IS_INSTAGRAM ? 22.5 : 23)'));
   assert.ok(html.includes('lineWidthOverflow'));
+  // Dialogue auto-fit: cap is the body box itself (a smaller cap shrank
+  // 6-turn dialogue to the 13px floor), his-mode beats sentences-mode
+  // gap, and unreadable <15px fails the rendered QA gate.
+  assert.ok(html.includes('const contentHeight = () => {'));
+  assert.ok(html.includes('.slide-his-mode.slide-sentences-mode.slide-dense .slide-body-content { gap: 2px; }'));
+  assert.ok(html.includes('font shrank below readable 15px'));
 });
 
 import { HOOK_STYLES, PINNED_TITLE_RULES, seriesForLesson, ensureDistinctCatchyTitle, buildDescriptionWithPromiseFirstLine } from './generate_and_post.mjs';
@@ -353,7 +359,7 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
   assert.equal(seriesForLesson(67, [], 0), null);
 });
 
-test('slide text design: == yellow headings, @@/~~ mint (Akai Slides Studio format)', () => {
+test('slide text design: ==/inner @@ yellow, cover @@/~~ mint (Akai Slides Studio format)', () => {
   const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
   assert.match(html, /\.hl-pistachio \{[^}]*#f7ed7c/); assert.ok(!html.includes('#b7e4c7')); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
   assert.match(html, /\.hl-yellow \{[^}]*#f7ed7c/);
@@ -364,7 +370,7 @@ test('slide text design: == yellow headings, @@/~~ mint (Akai Slides Studio form
   assert.doesNotMatch(html, /hl-cyan|hl-pink|#fecdd3/);
   for (const slot of [0, 1, 2]) {
     const tpl = innerSlidesTemplate(slot);
-    assert.match(tpl, /السماوي النعناعي @@\.\.\.@@ للكلمات والعبارات الإسبانية/);
+    assert.match(tpl, /الأصفر @@\.\.\.@@ للكلمات والعبارات الإسبانية داخل الشرائح/);
     assert.match(tpl, /الأصفر ==\.\.\.== لعناوين الأقسام/);
     assert.match(tpl, /السماوي النعناعي ~~\.\.\.~~ لعنوان الدرس/);
     assert.match(tpl, /# ~~الدرس \[الترتيبي\]/);

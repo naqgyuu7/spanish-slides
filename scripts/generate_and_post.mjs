@@ -678,7 +678,7 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumbe
 // والجمل عبارات ومحادثة جاهزة، والكلمات بطاقات مفردات بصور ومراجعة.
 // الجمل عبارة واحدة في الشريحة (Akai: لا تزاحم الجمل) فتحتاج 7 شرائح
 // داخلية؛ القواعد والكلمات تبقى 5 كما هي.
-function innerSlideCount(slot) { return slot === 2 ? (IS_INSTAGRAM ? 5 : 6) : 7; }
+function innerSlideCount(slot) { return IS_INSTAGRAM ? 7 : (slot === 0 ? 5 : (slot === 2 ? 6 : 7)); }
 
 // Akai 2026-12-20: TikTok slides replicate HIS Slides Studio format exactly
 // (screenshots + Lesson 5 text): right-aligned RTL, # ~~الدرس...~~ mint
@@ -689,7 +689,7 @@ function innerSlideCount(slot) { return slot === 2 ? (IS_INSTAGRAM ? 5 : 6) : 7;
 // No images, no share line. Instagram templates below are unchanged.
 function tiktokInnerTemplate(slot) {
   const common = `قواعد صارمة لبنية الشرائح الداخلية بصيغة Akai بالضبط:
-- التظليل إلزامي: السماوي النعناعي @@...@@ للكلمات والعبارات الإسبانية، والأصفر ==...== لعناوين الأقسام (أولاً، ثانياً...)، والسماوي النعناعي ~~...~~ لعنوان الدرس. لا ألوان أخرى نهائياً، وممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.
+- التظليل إلزامي: الأصفر @@...@@ للكلمات والعبارات الإسبانية داخل الشرائح، والأصفر ==...== لعناوين الأقسام (أولاً، ثانياً...)، والسماوي النعناعي ~~...~~ لعنوان الدرس وشريحة التصويت، وعنوان الغلاف @@...@@ سماوي نعناعي. لا ألوان أخرى نهائياً، وممنوع نهائياً أي صورة أو علامة [[IMG:...]] في كل شرائح تيك توك بما فيها الكلمات.
 - النص العربي يبدأ من اليمين دائماً، مرتب من الأعلى إلى الأسفل، ولا تزاحم الجمل: شرائح الشرح 7 أسطر قصيرة كحد أقصى وكل سطر 45 حرفاً كحد أقصى.
 - كل كلمة أو أداة في سطر نقطة بهذا الشكل بالضبط: «• @@[الإسبانية]@@ — [المعنى بالعربية] ([النطق بالتشكيل])».
 - الأمثلة الكاملة مرقمة: سطر «1. [الجملة الإسبانية]» ثم سطر «الترجمة: [...]» ثم سطر «النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
@@ -720,14 +720,12 @@ function tiktokInnerTemplate(slot) {
 6) ==سادساً: مراجعة الكلمات== نقاط الكلمات العشر «• @@[الكلمة]@@ — [معناها] ([النطق])» ثم سطر: كم كلمة حفظت؟ اكتب الرقم في التعليقات.
 `;
   return common + `
-الشرائح الداخلية الـ 7، قسم واحد في كل شريحة:
-1) # ~~الدرس [الترتيبي]: [موضوع الدرس]~~ ثم مقدمة قصيرة (سطر أو سطران)، ثم ==أولاً: القاعدة ببساطة== ونقاط الكلمات أو الأدوات «• @@[الإسبانية]@@ — [المعنى] ([النطق])» (4 نقاط كحد أقصى).
-2) ==ثانياً: كلمات إضافية ستحتاجها يومياً== سطر توجيه قصير ثم نقاط، وإن لزم سطر «ملاحظة بسيطة: [...]».
-3) ==ثالثاً: كلمات قصيرة تساعدك على تكوين الجملة== سطر توجيه قصير ثم نقاط.
+الشرائح الداخلية الـ 5 بالضبط، قسم واحد في كل شريحة (المجموع 7 مع الغلاف والتصويت):
+1) # ~~الدرس [الترتيبي]: [موضوع الدرس]~~ ثم مقدمة قصيرة (سطر أو سطران)، ثم ==أولاً: [عنوان القسم]== و4 نقاط «• @@[الإسبانية]@@ — [المعنى] ([النطق])» وتحت كل نقطة سطر «مثال: [جملة إسبانية قصيرة] = [معناها] ([النطق])».
+2) ==ثانياً: [عنوان القسم]== سطر توجيه قصير ثم 4 نقاط بنفس الشكل، وتحت كل نقطة سطر «مثال: [...]»، وإن لزم سطر «ملاحظة بسيطة: [...]» بدل مثال أخير.
+3) ==ثالثاً: [عنوان القسم]== سطر توجيه قصير ثم مجموعات نقاط قصيرة «• @@[الإسبانية]@@ — [المعنى] ([النطق])» (5 نقاط كحد أقصى).
 4) ==رابعاً: كوّن 4 جمل كاملة الآن== سطر توجيه قصير ثم 4 أمثلة مرقمة: «1. [الجملة الإسبانية]» و«الترجمة: [...]» و«النطق: ([...]).» وسطر فارغ بين كل مثال والذي يليه.
-5) ==خامساً: اقرأ هذه المحادثة القصيرة للتطبيق== سطر توجيه قصير ثم محادثة من 3 أدوار: الاسم: الجملة الإسبانية / الترجمة / النطق، وسطر فارغ بين كل دور والذي يليه.
-6) ==سادساً: تكملة المحادثة== 3 أدوار أخيرة بنفس الشكل تماماً.
-7) ==سابعاً: احفظ الفرق== نقاط مراجعة سريعة «• @@[الأداة]@@ — [معناها باختصار] ([النطق])» ثم سطر: اكتب في التعليقات جملة تستعمل فيها إحداها اليوم.
+5) ==خامساً: اقرأ هذه المحادثة القصيرة للتطبيق== سطر توجيه قصير ثم محادثة من 6 أدوار في شريحة واحدة: الاسم: الجملة الإسبانية / الترجمة / النطق، وسطر فارغ بين كل دور والذي يليه.
 `;
 }
 function innerSlidesTemplate(slot, series = null) {
@@ -1032,19 +1030,25 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   /* Akai Slides Studio format (TikTok): 4:5, right-aligned RTL top-down,
      ~25px, rounded inner border, footer @handle right + n / total left. */
-  .slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }
+  .slide-canvas-inner.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }
   .slide-his-mode::after { content: ''; position: absolute; inset: 10px; border: 1.5px solid rgba(100,116,139,.38); border-radius: 22px; pointer-events: none; }
   .slide-his-mode .slide-body-content { justify-content: flex-start; gap: 8px; padding: 14px 6px 0; margin: 0; }
-  .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.52; }
+  .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.55; }
   .slide-his-mode .slide-line-spacer { height: 0.22em; }
   .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: right; white-space: normal; overflow-wrap: break-word; word-break: normal; }
   .slide-his-mode .slide-line-cover { width: 100%; max-width: 100%; }
   .slide-his-mode.slide-cover-mode .slide-body-content { justify-content: center; align-items: center; text-align: center; gap: 30px; padding-top: 0; }
   .slide-his-mode.slide-cover-mode .slide-line-title { text-align: center; }
   .slide-his-mode .slide-line-example { font-weight: 800; margin-top: 4px; }
-  .slide-his-mode.slide-dense .slide-body-content { gap: 3px; padding-top: 8px; }
-  .slide-his-mode.slide-dense .slide-body-content p { line-height: 1.38; }
-  .slide-his-mode.slide-dense .slide-line-spacer { height: 0.1em; }
+  .slide-his-mode.slide-dense .slide-body-content { gap: 2px; padding-top: 8px; }
+  .slide-his-mode.slide-dense .slide-body-content p { line-height: 1.45; }
+  .slide-his-mode.slide-dense .slide-line-spacer { height: 0.05em; }
+  /* Dialogue slides also match sentences-mode (gap 17px, margin auto):
+     his-mode wins so a 6-turn dialogue fills the slide at a readable
+     size instead of shrinking to the floor (Akai 2026-12-20). */
+  .slide-his-mode.slide-sentences-mode .slide-body-content { margin: 0; gap: 8px; }
+  .slide-his-mode.slide-sentences-mode.slide-dense .slide-body-content { gap: 2px; }
+  .slide-his-mode .slide-body-content p { width: 100%; align-self: stretch; }
   .slide-his-mode .slide-footer { padding: 8px 6px 0; font-size: 13px; }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
 
@@ -1276,7 +1280,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   function formatInline(raw){
     let h = escapeHtml(raw);
-    h = h.replace(/@@(.+?)@@/g, IS_INSTAGRAM ? '<span class="hl-pistachio">$1</span>' : '<span class="hl-mint">$1</span>');
+    h = h.replace(/@@(.+?)@@/g, IS_INSTAGRAM ? '<span class="hl-pistachio">$1</span>' : (window.__isCoverSlide ? '<span class="hl-mint">$1</span>' : '<span class="hl-yellow">$1</span>'));
     h = h.replace(/==(.+?)==/g, '<span class="hl-yellow">$1</span>');
     h = h.replace(/~~(.+?)~~/g, '<span class="hl-blue">$1</span>');
     h = h.replace(/\\+\\+(.+?)\\+\\+/g, '<span class="hl-blue">$1</span>');
@@ -1292,13 +1296,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const rawText = String(SLIDES[idx] || '').replace(/\\\\r\\\\n|\\\\n/g, '\\n').replace(/\\r\\n?/g, '\\n');
     const lines = rawText.split('\\n');
     const isCover = lines.some(l => l.trim().startsWith('## '));
+    window.__isCoverSlide = isCover;
     const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
     const el = document.createElement('div');
     const isDense = !IS_INSTAGRAM && lines.filter(l => l.trim()).length > 14;
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (IS_INSTAGRAM ? '' : ' slide-his-mode') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '') + (isDense ? ' slide-dense' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : 21.5));
+    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : 23));
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1397,10 +1402,23 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     el.querySelectorAll('.bio-book-line').forEach(t => { let ts = 15; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 10) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
 
-    const maxAllowedH = 675 - 52 - footer.offsetHeight - 6;
+    // Measure real content height against the fixed available box.
+    // scrollHeight/clientHeight grow with overflowing content (and
+    // never drop below the box), which shrank dense dialogue slides
+    // to the 13px floor with a huge empty bottom (Akai 2026-12-20).
+    const elStyle = getComputedStyle(el);
+    const maxAllowedH = el.clientHeight - parseFloat(elStyle.paddingTop) - parseFloat(elStyle.paddingBottom) - footer.offsetHeight;
+    const contentHeight = () => {
+      const bs = getComputedStyle(body);
+      const kids = [...body.children];
+      const gap = parseFloat(bs.rowGap) || 0;
+      return parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom)
+        + kids.reduce((a, k) => a + k.getBoundingClientRect().height, 0)
+        + gap * Math.max(0, kids.length - 1);
+    };
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
     const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.conjugation-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
-    while ((body.scrollHeight > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
+    while ((contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
       el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7';
@@ -1410,7 +1428,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));
     window.__slideOverflow = {
       idx,
-      heightOverflow: Math.max(0, body.scrollHeight - maxAllowedH),
+      heightOverflow: Math.max(0, Math.round(contentHeight() - maxAllowedH)),
       widthOverflow: lineWidthOverflow,
     };
 
@@ -1448,6 +1466,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       }
       const imgs = [...el.querySelectorAll('img')];
       if (imgs.some(im => !im.naturalWidth)) failures.push('broken image rendered');
+      if (!IS_INSTAGRAM && currentSize < 15) failures.push('font shrank below readable 15px: ' + currentSize + 'px');
       if (idx === 0 && !IS_INSTAGRAM && !(el.textContent || '').includes('🇪🇸')) {
         failures.push('cover flag 🇪🇸 not rendered');
       }
@@ -1459,7 +1478,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       };
     }
 
-    if (IS_INSTAGRAM && !isCover && !isVoting && !isSentences && body.scrollHeight < maxAllowedH * 0.78) {
+    if (IS_INSTAGRAM && !isCover && !isVoting && !isSentences && contentHeight() < maxAllowedH * 0.78) {
       body.style.margin = 'auto 0';
       body.style.gap = '8px';
     }
@@ -1871,7 +1890,7 @@ async function main() {
 
   const history = loadHistory();
   const lessonId = `${IS_INSTAGRAM ? 'Lesson_IG_' : 'Lesson_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
-  const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
+  const theme = IS_INSTAGRAM ? APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length] : 'easynotes'; // Akai exact: أزرق مذكرة
   const fontFamily = FONT_FAMILY;
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
   const draftSlot = resolveDraftSlotIndex(history.nextNumber);
