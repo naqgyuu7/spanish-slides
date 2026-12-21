@@ -1,6 +1,6 @@
 {
-  "nextNumber": 37,
-  "themeIndex": 3,
+  "nextNumber": 38,
+  "themeIndex": 4,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -37,7 +37,8 @@
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون عند الطبيب في السفر: التعبير عن البرد والألم",
     "طلب الفاتورة وتقسيم الحساب في المطعم عند السفر",
     "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة",
-    "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر"
+    "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر",
+    "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2"
   ],
   "usedWords": [
     "Essential",
@@ -237,6 +238,10 @@
     "I need a local SIM card, please.",
     "How much is the data plan?",
     "Is it unlimited data?",
-    "Can you help me activate it?"
+    "Can you help me activate it?",
+    "Do you have a table for four?",
+    "How long is the wait?",
+    "Can we sit outside, please?",
+    "Could we see the menu?"
   ]
 }
