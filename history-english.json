@@ -1,6 +1,6 @@
 {
-  "nextNumber": 35,
-  "themeIndex": 1,
+  "nextNumber": 36,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -35,7 +35,8 @@
     "اختبار فضول لمحادثة قصيرة داخل التاكسي أو أوبر لتحديد المستوى بين A1 وA2",
     "خطأ شائع في المكالمات الهاتفية: قول Who are you بدلاً من الصيغ المهذبة والطبيعية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون عند الطبيب في السفر: التعبير عن البرد والألم",
-    "طلب الفاتورة وتقسيم الحساب في المطعم عند السفر"
+    "طلب الفاتورة وتقسيم الحساب في المطعم عند السفر",
+    "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة"
   ],
   "usedWords": [
     "Essential",
@@ -227,6 +228,10 @@
     "Could we have the bill, please?",
     "Can we pay separately?",
     "Is service included?",
-    "We will split the bill."
+    "We will split the bill.",
+    "I can't find my passport.",
+    "I can't find my boarding pass.",
+    "I can't find my hotel key.",
+    "I can't find my phone charger."
   ]
 }
