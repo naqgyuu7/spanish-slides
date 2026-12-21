@@ -1,6 +1,6 @@
 {
-  "nextNumber": 36,
-  "themeIndex": 2,
+  "nextNumber": 37,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -36,7 +36,8 @@
     "خطأ شائع في المكالمات الهاتفية: قول Who are you بدلاً من الصيغ المهذبة والطبيعية",
     "الفرق بين عبارتين متشابهتين يخلط بينهما المبتدئون عند الطبيب في السفر: التعبير عن البرد والألم",
     "طلب الفاتورة وتقسيم الحساب في المطعم عند السفر",
-    "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة"
+    "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة",
+    "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر"
   ],
   "usedWords": [
     "Essential",
@@ -232,6 +233,10 @@
     "I can't find my passport.",
     "I can't find my boarding pass.",
     "I can't find my hotel key.",
-    "I can't find my phone charger."
+    "I can't find my phone charger.",
+    "I need a local SIM card, please.",
+    "How much is the data plan?",
+    "Is it unlimited data?",
+    "Can you help me activate it?"
   ]
 }
