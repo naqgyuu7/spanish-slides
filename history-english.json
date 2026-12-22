@@ -1,6 +1,6 @@
 {
-  "nextNumber": 38,
-  "themeIndex": 4,
+  "nextNumber": 39,
+  "themeIndex": 0,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -38,7 +38,8 @@
     "طلب الفاتورة وتقسيم الحساب في المطعم عند السفر",
     "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة",
     "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر",
-    "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2"
+    "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2",
+    "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية"
   ],
   "usedWords": [
     "Essential",
@@ -242,6 +243,10 @@
     "Do you have a table for four?",
     "How long is the wait?",
     "Can we sit outside, please?",
-    "Could we see the menu?"
+    "Could we see the menu?",
+    "Sorry I'm late.",
+    "I was stuck in traffic.",
+    "Thank you for waiting.",
+    "Did I miss anything?"
   ]
 }
