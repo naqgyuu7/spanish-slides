@@ -1,6 +1,6 @@
 {
-  "nextNumber": 41,
-  "themeIndex": 2,
+  "nextNumber": 42,
+  "themeIndex": 3,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -41,7 +41,8 @@
     "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2",
     "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية",
     "الفرق بين عبارات حجز واستئذان الأجهزة في النادي الرياضي",
-    "محادثة يومية عند صرافة العملات في السفر: السؤال عن سعر الصرف والعمولة وطلب الفكة واستلام الإيصال"
+    "محادثة يومية عند صرافة العملات في السفر: السؤال عن سعر الصرف والعمولة وطلب الفكة واستلام الإيصال",
+    "استخدام عبارة I'm looking for في أربعة مواقف داخل المول والمحلات عند البحث عن هدية أو لون آخر أو سعر أرخص أو المخرج"
   ],
   "usedWords": [
     "Essential",
@@ -257,6 +258,10 @@
     "What's the exchange rate today?",
     "Is there any commission fee?",
     "Can I have smaller bills?",
-    "Here's your cash and receipt."
+    "Here's your cash and receipt.",
+    "I'm looking for a gift.",
+    "I'm looking for another color.",
+    "I'm looking for something cheaper.",
+    "I'm looking for the exit."
   ]
 }
