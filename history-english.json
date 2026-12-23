@@ -1,6 +1,6 @@
 {
-  "nextNumber": 40,
-  "themeIndex": 1,
+  "nextNumber": 41,
+  "themeIndex": 2,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -40,7 +40,8 @@
     "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر",
     "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2",
     "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية",
-    "الفرق بين عبارات حجز واستئذان الأجهزة في النادي الرياضي"
+    "الفرق بين عبارات حجز واستئذان الأجهزة في النادي الرياضي",
+    "محادثة يومية عند صرافة العملات في السفر: السؤال عن سعر الصرف والعمولة وطلب الفكة واستلام الإيصال"
   ],
   "usedWords": [
     "Essential",
@@ -252,6 +253,10 @@
     "Is this machine free?",
     "Are you using this?",
     "How many sets do you have left?",
-    "Can we share this machine?"
+    "Can we share this machine?",
+    "What's the exchange rate today?",
+    "Is there any commission fee?",
+    "Can I have smaller bills?",
+    "Here's your cash and receipt."
   ]
 }
