@@ -1,6 +1,6 @@
 {
-  "nextNumber": 39,
-  "themeIndex": 0,
+  "nextNumber": 40,
+  "themeIndex": 1,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -39,7 +39,8 @@
     "عبارة I can't find في أربعة مواقف مختلفة للبحث عن الأغراض الضائعة",
     "عبارات شراء وتفعيل شريحة الاتصالات والنت أثناء السفر",
     "اختبار فضول لمحادثة الوصول إلى مطعم مزدحم وطلب طاولة لتحديد المستوى بين A1 وA2",
-    "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية"
+    "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية",
+    "الفرق بين عبارات حجز واستئذان الأجهزة في النادي الرياضي"
   ],
   "usedWords": [
     "Essential",
@@ -247,6 +248,10 @@
     "Sorry I'm late.",
     "I was stuck in traffic.",
     "Thank you for waiting.",
-    "Did I miss anything?"
+    "Did I miss anything?",
+    "Is this machine free?",
+    "Are you using this?",
+    "How many sets do you have left?",
+    "Can we share this machine?"
   ]
 }
