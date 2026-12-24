@@ -1,6 +1,6 @@
 {
-  "nextNumber": 42,
-  "themeIndex": 3,
+  "nextNumber": 43,
+  "themeIndex": 4,
   "usedTopics": [
     "بدائل ذكية للكلمات الشائعة",
     "كلمات المشاعر والوصف المتقدمة",
@@ -42,7 +42,8 @@
     "خطأ شائع عند التأخر عن العمل أو الاجتماع: قول Sorry for late بدلاً من الصيغ الإنجليزية الصحيحة والطبيعية",
     "الفرق بين عبارات حجز واستئذان الأجهزة في النادي الرياضي",
     "محادثة يومية عند صرافة العملات في السفر: السؤال عن سعر الصرف والعمولة وطلب الفكة واستلام الإيصال",
-    "استخدام عبارة I'm looking for في أربعة مواقف داخل المول والمحلات عند البحث عن هدية أو لون آخر أو سعر أرخص أو المخرج"
+    "استخدام عبارة I'm looking for في أربعة مواقف داخل المول والمحلات عند البحث عن هدية أو لون آخر أو سعر أرخص أو المخرج",
+    "عبارات تحتاجها قبل دخول الصيدلية في السفر لشراء الدواء بأمان"
   ],
   "usedWords": [
     "Essential",
@@ -262,6 +263,10 @@
     "I'm looking for a gift.",
     "I'm looking for another color.",
     "I'm looking for something cheaper.",
-    "I'm looking for the exit."
+    "I'm looking for the exit.",
+    "Do you have something for a fever?",
+    "Do I need a prescription?",
+    "How often should I take it?",
+    "Does it make you sleepy?"
   ]
 }
