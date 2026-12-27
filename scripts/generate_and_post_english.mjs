@@ -29,11 +29,9 @@ const HASHTAGS = IS_INSTAGRAM
 
 // TikTok: light/colored themes only — no black/dark slides (Akai, 2026-12-15).
 // Instagram keeps the full rotation including dark themes.
-const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm'];
+const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed'];
 const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
-const APPROVED_THEMES = IS_INSTAGRAM
-  ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
-  : LIGHT_THEMES;
+const APPROVED_THEMES = LIGHT_THEMES; // Akai 2026-12-27: 6 light backgrounds everywhere
 
 const FORMAT_STYLES = [
   'موقف حقيقي: عبارات تحتاجها قبل أن تصل إلى مكان محدد، مثل المطار أو الفندق أو المطعم. العنوان يبدأ بالموقف والنتيجة، لا بعدد الكلمات.',
@@ -47,6 +45,7 @@ const FORMAT_STYLES = [
 const THEMES_CSS = `
   .theme-easynotes { background-color:#e6ecf6; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#0f1f38; }
   .theme-paper-warm { background-color:#eceae5; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
+  .theme-cream-dashed { background-color:#fdf9ef; background-image:radial-gradient(rgba(196,170,128,.48) 1.2px,transparent 1.2px),linear-gradient(to right,rgba(214,191,152,.25) 1px,transparent 1px),linear-gradient(to bottom,rgba(214,191,152,.25) 1px,transparent 1px); background-size:10px 10px,40px 40px,40px 40px; color:#261d12; }
   .theme-dots-gray { background-color:#ffffff; background-image:radial-gradient(rgba(148,163,184,.35) 3px,transparent 3px); background-size:36px 36px; background-position:0 0,18px 18px; color:#0f172a; }
   .theme-lined-blue { background-color:#ffffff; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(147,197,253,.55) 33px,rgba(147,197,253,.55) 34.5px); color:#0f172a; }
   .theme-lined-cream { background-color:#fffaf0; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(217,188,145,.45) 33px,rgba(217,188,145,.45) 34.5px); color:#23190f; }
@@ -122,29 +121,25 @@ function buildClosingSlide(lesson) {
     (lesson.challenge || 'أي عبارة ستستعملها أولاً؟').trim()
   );
   const opt1 = fixArabicConjunctionSpacing(
-    (lesson.nextOption1 || 'عبارات المطار والفندق').trim()
+    (lesson.nextOption1 || 'محادثات يومية جاهزة').trim()
   );
   const opt2 = fixArabicConjunctionSpacing(
-    (lesson.nextOption2 || 'عبارات المطعم والتسوق').trim()
+    (lesson.nextOption2 || 'قواعد وأزمنة مبسّطة').trim()
   );
 
   if (!IS_INSTAGRAM) {
-    // TikTok final slide (Akai 2026-12-20): no promo slide; longer
-    // voting + English book-series text like the Spanish final slide.
+    // Akai 2026-12-27: strong vote Yes=conversations, No=grammar/tenses; catchy short book text.
     return [
-      '# ==ما هو الدرس القادم الذي تريده؟==',
+      '# ==ما الدرس التالي ؟==',
       '',
-      'اكتبوا في التعليقات الدرس القادم الذي تبون شرحه 👇',
+      `>> ~~(Yes)~~ محادثات: ${opt1}`,
+      'جمل جاهزة تستعملها كل يوم، وتتحدث بها بثقة في مواقف حقيقية',
+      `>> ~~(No)~~ قواعد وأزمنة: ${opt2}`,
+      'افهم القاعدة خطوة بخطوة، بأمثلة سهلة وتمارين قصيرة تثبّت الدرس',
+      '==صوّت الآن في التعليقات 👇==',
       '',
-      `إذا أردت درساً عن (${opt1})، اكتب ~~(Yes)~~`,
-      `وإذا أردت درساً عن (${opt2})، اكتب ~~(No)~~`,
-      '',
-      'شاركنا اختيارك في التعليقات.',
-      '',
-      'توقّف عن التشتّت بين الدروس المتفرقة.',
-      '==سلسلة كتب تعلّم الإنجليزية== تجمع لك جميع المستويات من A1 إلى C2 في سلسلة واحدة، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.',
-      '',
-      'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~',
+      '==سلسلة كتب تعلّم الإنجليزية==\nمن ==A1 إلى C2==: قواعد وحوارات وتمارين ونطق بالعربية.',
+      '~~الرابط في البايو — ابدأ اليوم 👇~~',
     ].join('\n');
   }
   return [
@@ -155,9 +150,9 @@ function buildClosingSlide(lesson) {
     'اكتب إجابتك في التعليقات 👇',
     'واحفظ المنشور حتى تراجعه قبل موقفك القادم 📌',
     '',
-    'الدرس القادم تختاره أنت:',
-    `لو أردت (${opt1})، اكتب ~~(Yes)~~ ❤️`,
-    `ولو أردت (${opt2})، اكتب ~~(No)~~ ⏳`,
+    `>> ~~(Yes)~~ محادثات: ${opt1}`,
+    `>> ~~(No)~~ قواعد وأزمنة: ${opt2}`,
+    '==صوّت الآن في التعليقات 👇==',
     '',
     '📌 اسحب للشريحة الأخيرة 👈',
   ].join('\n');
@@ -258,8 +253,8 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
   "coverHook": "نفس فكرة العنوان بصياغة قصيرة جداً للغلاف، سطران كحد أقصى، بدون رموز == أو ~~ أو #",
   "description": "سؤال قصير للتعليقات يشجع المتابع على الإجابة من تجربته، سطران كحد أقصى، بدون هاشتاغات",
   "challenge": "سؤال تطبيقي واحد قصير يطلب من المتابع اختيار أو كتابة عبارة من الدرس",
-  "nextOption1": "موقف درس قادم أول للمبتدئين، قصير ومحدد",
-  "nextOption2": "موقف درس قادم ثانٍ للمبتدئين، قصير ومحدد",
+  "nextOption1": "موضوع المحادثات القادم في الطابور (خيار Yes)، قصير ومحدد حتى 6 كلمات",
+  "nextOption2": "موضوع القواعد والأزمنة القادم في الطابور (خيار No)، قصير ومحدد حتى 6 كلمات",
   "words": [
     {
       "phrase": "عبارة إنجليزية كاملة قصيرة تُقال في الموقف",
@@ -316,7 +311,6 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
       if (Array.isArray(parsed.words) && parsed.words.length >= 4) {
         const fourPhrases = parsed.words.slice(0, 4);
         const slides = [
-          buildCoverSlide(parsed.coverHook || parsed.title || parsed.topic),
           ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
           buildClosingSlide(parsed),
           ...(IS_INSTAGRAM ? [buildInstagramBooksSlide()] : []),
@@ -354,20 +348,20 @@ function buildRenderHtml(slides, theme, promoConfig) {
   .hl-cyan { background: linear-gradient(180deg, transparent 18%, #c2f2e4 18%, #c2f2e4 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .is-dark-theme .hl-cyan { background: linear-gradient(180deg, transparent 18%, rgba(45,212,191,.30) 18%, rgba(45,212,191,.30) 86%, transparent 86%); color: #99f6e4; }
   .ltr-run { direction: ltr; unicode-bidi: isolate; display: inline; padding: 0 2px; }
-  .slide-canvas-inner { width: 540px; height: 675px; padding: 30px 28px 20px 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 21px; line-height: 1.72; font-weight: 700; word-wrap: break-word; }
-  .slide-body-content { display: flex; flex-direction: column; gap: 6px; margin: auto 0; }
+  .slide-canvas-inner { width: 540px; height: 675px; padding: 30px 28px 20px 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; font-size: 25px; line-height: 1.65; font-weight: 700; word-wrap: break-word; }
+  .slide-body-content { display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-evenly; width: 100%; }
   .slide-cover-mode .slide-body-content { align-items: center; text-align: center; gap: 20px; }
   .slide-line-title { text-align: center; font-weight: 800; line-height: 1.55; margin-bottom: 4px; }
   .slide-line-cover { text-align: center; font-weight: 800; line-height: 1.45; margin-bottom: 6px; }
   .slide-line-spacer { height: 0.45em; }
   .promo-body { align-items:center; text-align:center; gap:10px; }
-  .promo-headline { font-size:21px; font-weight:800; line-height:1.48; }
+  .promo-headline { font-size:24px; font-weight:800; line-height:1.48; }
   .promo-image { width:250px; height:300px; object-fit:contain; border-radius:14px; box-shadow:0 14px 30px rgba(15,23,42,.28); }
-  .promo-desc { font-size:18.5px; line-height:1.52; font-weight:700; }
-  .promo-subline { font-size:16px; line-height:1.48; opacity:.86; font-weight:700; }
-  .promo-cta-pill { display:inline-block; padding:9px 18px; border-radius:999px; background:#0f1f38; color:#fff; font-size:17px; font-weight:800; }
+  .promo-desc { font-size:20px; line-height:1.52; font-weight:700; }
+  .promo-subline { font-size:18px; line-height:1.48; opacity:.86; font-weight:700; }
+  .promo-cta-pill { display:inline-block; padding:9px 18px; border-radius:999px; background:#0f1f38; color:#fff; font-size:19px; font-weight:800; }
   .is-dark-theme .promo-cta-pill { background:#f6ec7e; color:#0f1f38; }
-  .slide-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: auto; opacity: 0.65; font-size: 14px; font-weight: 700; }
+  .slide-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; margin-top: auto; opacity: 0.65; font-size: 16px; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -404,7 +398,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
     const isWordSlide = idx >= 1 && idx <= SLIDES.length - 2;
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '');
-    let currentSize = 21;
+    let currentSize = 25; // Akai 2026-12-27 enlarge + smart fill
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
@@ -460,7 +454,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
       } else if (isTitle) {
         p.className = 'slide-line-title';
-        p.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.15))) + 'px';
+        p.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.35))) + 'px';
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
@@ -479,12 +473,19 @@ function buildRenderHtml(slides, theme, promoConfig) {
     mount.appendChild(el);
 
     const maxAllowedH = 675 - 50 - footer.offsetHeight - 8;
-    while (body.scrollHeight > maxAllowedH && currentSize > 13) {
+    const contentH = () => [...body.children].reduce((a,k)=>a+k.getBoundingClientRect().height,0) + 6*Math.max(0,body.children.length-1);
+    while (contentH() < maxAllowedH * 0.92 && currentSize < 30) {
+      const prev = currentSize; currentSize += 0.5; el.style.fontSize = currentSize + 'px';
+      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.35))) + 'px');
+      if (contentH() > maxAllowedH) { currentSize = prev; el.style.fontSize = currentSize + 'px';
+        el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.35))) + 'px'); break; }
+    }
+    while (body.scrollHeight > maxAllowedH && currentSize > 22) /* لا كتابة صغيرة: body floor 22px */ {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 16 ? '1.6' : '1.72';
+      el.style.lineHeight = currentSize <= 23 ? '1.6' : '1.72';
       el.querySelectorAll('.slide-line-cover').forEach(t => t.style.fontSize = Math.round(currentSize * 1.9) + 'px');
-      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.15))) + 'px');
+      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.35))) + 'px');
     }
   };
 </script>

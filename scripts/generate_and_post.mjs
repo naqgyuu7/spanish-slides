@@ -51,9 +51,9 @@ const CAIRO_FONT_FACE_CSS = [600, 700, 800].map(weight => {
 // Instagram keeps the full rotation including dark themes.
 const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed'];
 const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
-const APPROVED_THEMES = IS_INSTAGRAM
-  ? ['easynotes', 'dark-grid', 'lined-cream', 'dark-dots', 'dots-gray', 'dark-check', 'lined-blue', 'dark', 'paper-warm']
-  : LIGHT_THEMES;
+// Akai 2026-12-27: restore his 6 light backgrounds rotation on TikTok AND
+// Instagram (white dotted + sky lined included); no dark slides.
+const APPROVED_THEMES = LIGHT_THEMES;
 
 // قوالب هوك على نهج المنشورات المثبتة الناجحة (Akai 2026-12-19):
 // المثبتة 155K/233.6K/146K بدأت بوعد أو موقف، والحديثة 676/527/308
@@ -74,9 +74,9 @@ const PINNED_TITLE_RULES = `قاعدة العناوين المثبتة النا�
 - title هو نفس catchyTitle حرفياً.`;
 
 const THEMES_CSS = `
-  .theme-easynotes { background-color:#e9eff7; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#182232; }
-  .theme-paper-warm { background-color:#eeece7; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
-  .theme-dots-gray { background-color:#fdfdfd; background-image:radial-gradient(rgba(148,163,184,.45) 2.5px,transparent 2.5px); background-size:36px 36px; background-position:18px 18px; color:#182232; }
+  .theme-easynotes { background-color:#e6ecf6; background-image:radial-gradient(rgba(30,58,138,.045) 1px,transparent 0),radial-gradient(rgba(15,23,42,.035) 1px,transparent 0),linear-gradient(180deg,rgba(255,255,255,.35) 0%,rgba(226,234,248,.2) 100%); background-size:16px 16px,24px 24px,100% 100%; background-position:0 0,8px 8px,0 0; color:#182232; }
+  .theme-paper-warm { background-color:#eceae5; background-image:radial-gradient(rgba(87,83,78,.055) 1px,transparent 0),radial-gradient(rgba(120,113,108,.04) 1px,transparent 0); background-size:14px 14px,22px 22px; background-position:0 0,7px 7px; color:#1c1917; }
+  .theme-dots-gray { background-color:#ffffff; background-image:radial-gradient(rgba(148,163,184,.35) 3px,transparent 3px); background-size:36px 36px; background-position:0 0,18px 18px; color:#182232; }
   .theme-cream-dashed { background-color:#fdf9ef; background-image:radial-gradient(rgba(196,170,128,.48) 1.2px,transparent 1.2px),linear-gradient(to right,rgba(214,191,152,.25) 1px,transparent 1px),linear-gradient(to bottom,rgba(214,191,152,.25) 1px,transparent 1px); background-size:10px 10px,40px 40px,40px 40px; color:#261d12; }
   .theme-lined-blue { background-color:#ffffff; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(147,197,253,.55) 33px,rgba(147,197,253,.55) 34.5px); color:#182232; }
   .theme-lined-cream { background-color:#fffaf0; background-image:repeating-linear-gradient(to bottom,transparent,transparent 33px,rgba(217,188,145,.45) 33px,rgba(217,188,145,.45) 34.5px); color:#23190f; }
@@ -239,8 +239,8 @@ function buildCoverSlide(coverHook, slot) {
 const BIO_BOOK_LINE = '📚 كتاب «الإسبانية من الصفر إلى الطلاقة» مع النطق بالعربي في البايو';
 // Akai 2026-12-20: شريحة التصويت الأخيرة بنصه حرفياً، بلا سطر مشاركة
 // وبلا سطر الإعلان الصغير القديم (النص أدناه هو الإعلان الوحيد، مرة واحدة).
-const VOTING_BOOK_TEXT = '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.';
-const VOTING_CTA_LINE = 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~';
+const VOTING_BOOK_TEXT = '==كتاب الإسبانية من الصفر إلى الطلاقة==\n50 درسًا من ==A1 إلى C1==: قواعد وحوارات وتمارين ونطق بالعربية.';
+const VOTING_CTA_LINE = '~~الرابط في البايو — ابدأ اليوم 👇~~';
 
 // العدد الترتيبي العربي لعنوان «ما هو الدرس ... الذي تريده من الصفر؟»
 function arabicOrdinal(n) {
@@ -280,61 +280,35 @@ function votingTopic(raw, fallback) {
 }
 
 function buildVotingSlide(lesson, variant = 'legacy', lessonNumber, slot) {
-  const category = cleanSlideText(lesson.nextCategory || 'الدرس').replace(/\n+/g, ' ');
-  const opt1 = shortVotingTopic(lesson.nextOption1, 'التحيات والتعارف');
-  const opt2 = shortVotingTopic(lesson.nextOption2, 'الأرقام من 1 إلى 20');
-  // كل خيار سطران قصيران متوازنان: الموضوع، ثم اكتب Sí/No مظللة
-  const optionLines = [
-    `لو أردت أن نتعلم: ${opt1}`,
-    'اكتب ~~(Sí)~~ ❤️',
-    '',
-    `ولو أردت أن نتعلم: ${opt2}`,
-    'اكتب ~~(No)~~ ⏳',
+  // Akai 2026-12-27: strong clear vote — Sí = daily ready conversations,
+  // No = simplified grammar & tenses. Big Sí/No, comment CTA, catchy short book text.
+  // Dynamic per Akai 2026-12-27 «على حسب الدرس التالي»: Sí = next
+  // conversation topic in queue, No = next grammar/tenses topic.
+  const convTopic = shortVotingTopic(lesson.nextOption1, 'محادثات يومية جاهزة');
+  const gramTopic = shortVotingTopic(lesson.nextOption2, 'قواعد وأزمنة مبسّطة');
+  const voteLines = [
+    `>> ~~(Sí)~~ محادثات: ${convTopic}`,
+    'جمل جاهزة تستعملها كل يوم، وتتحدث بها بثقة في مواقف حقيقية',
+    `>> ~~(No)~~ قواعد وأزمنة: ${gramTopic}`,
+    'افهم القاعدة خطوة بخطوة، بأمثلة سهلة وتمارين قصيرة تثبّت الدرس',
+    '==صوّت الآن في التعليقات 👇==',
   ];
   if (variant === 'legacy') {
+    // Instagram light: same vote, no book text (books slide follows), save line.
     return [
-      `# @@💬 ما ${category} القادم الذي تفضله؟@@`,
+      '# ==ما الدرس التالي ؟==',
       '',
-      ...optionLines,
-      '',
-      'مستني كومنتاتكم تحت! 👇',
+      ...voteLines,
       '',
       '📌 احفظ الدرس للرجوع إليه لاحقاً',
       'واسحب للشريحة الأخيرة 👈',
     ].join('\n');
   }
-  // Akai 2026-12-20: بنيته حرفياً — حذف «وشاركه مع صديق» نهائياً،
-  // ولا سطر إعلان صغير مكرر؛ نص الكتاب أدناه هو الوحيد.
-  const optA = votingTopic(lesson.nextOption1, 'كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر');
-  const optB = votingTopic(lesson.nextOption2, 'الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها');
-  const nextNumber = Number.isFinite(Number(lessonNumber)) && Number(lessonNumber) > 0
-    ? Number(lessonNumber) + 1 : null;
-  // Sentences slot: his voting text adapted to conversations topic.
-  if (slot === 1) {
-    return [
-      '# ==ما هي المحادثات القادمة التي تريدها؟==',
-      '',
-      `إذا أردت محادثات (${votingTopic(lesson.nextOption1, 'في الفندق والمطار: من الوصول حتى استلام الغرفة')})، اكتب ~~(Sí)~~`,
-      '',
-      `وإذا أردت محادثات (${votingTopic(lesson.nextOption2, 'بين الأصدقاء والعمل: كيف تتحدث بشكل طبيعي يومياً')})، اكتب ~~(No)~~`,
-      '',
-      'شاركنا اختيارك في التعليقات.',
-      '',
-      'توقّف عن التشتّت بين الدروس المتفرقة.',
-      VOTING_BOOK_TEXT,
-      VOTING_CTA_LINE,
-    ].join('\n');
-  }
   return [
-    `# ==ما هو الدرس ${arabicOrdinal(nextNumber)} الذي تريده من الصفر؟==`,
+    '# ==ما الدرس التالي ؟==',
     '',
-    `إذا أردت درساً عن (${optA})، اكتب ~~(Sí)~~`,
+    ...voteLines,
     '',
-    `وإذا أردت درساً عن (${optB})، اكتب ~~(No)~~`,
-    '',
-    'شاركنا اختيارك في التعليقات.',
-    '',
-    'توقّف عن التشتّت بين الدروس المتفرقة.',
     VOTING_BOOK_TEXT,
     VOTING_CTA_LINE,
   ].join('\n');
@@ -345,7 +319,7 @@ function buildVotingSlide(lesson, variant = 'legacy', lessonNumber, slot) {
 // نصيًا بنفس تصميم الشرائح، بلا صورة غلاف وبلا سعر وبلا دعوة شراء.
 function buildInstagramBooksSlide() {
   return [
-    '# @@📚 الإسبانية من الصفر إلى الطلاقة@@',
+    '# ==📚 الإسبانية من الصفر إلى الطلاقة==',
     '',
     'كتابي الكامل لتعلم الإسبانية خطوة بخطوة، من أول حرف حتى الطلاقة، للمراجعة في أي وقت.',
     '',
@@ -547,12 +521,9 @@ function ensureDistinctCatchyTitle(catchyTitle, coverHook, lessonNumber = 1) {
   return CATCHY_TITLE_FALLBACKS[Math.abs(lessonNumber) % CATCHY_TITLE_FALLBACKS.length];
 }
 function buildDescriptionWithPromiseFirstLine(description, coverHook) {
-  const hook = cleanSlideText(coverHook || '').replace(/\n+/g, ' ').trim();
-  const body = cleanSlideText(description || '');
-  if (!hook) return body;
-  const lines = body.split('\n').map(l => l.trim()).filter(Boolean)
-    .filter(l => normalizeTitleForCompare(l) !== normalizeTitleForCompare(hook));
-  return [hook, ...lines].join('\n');
+  // Akai 2026-12-27: ONE sentence above hashtags; hook in catchy title field.
+  const hook = cleanSlideText(coverHook || description || '').replace(/\n+/g, ' ').trim();
+  return hook.split(/(?<=[.!؟?])\s+/)[0].trim();
 }
 // Akai 2026-12-20: «احدف الصور من الشرائح الخاص ب تكتوك» — لا صور في
 // أي مسودة تيك توك، بما فيها الكلمات. إنستغرام يبقى كما هو: الصور
@@ -722,11 +693,11 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumbe
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
   if (IS_INSTAGRAM) {
-    return [coverSlide, ...innerSlides, buildVotingSlide(parsed), buildInstagramBooksSlide()];
+    return [...innerSlides, buildVotingSlide(parsed), buildInstagramBooksSlide()];
   }
   // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
   // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
-  return [coverSlide, ...colorizeLabels(innerSlides), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
+  return [...colorizeLabels(innerSlides), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
 }
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
@@ -947,8 +918,8 @@ ${audienceInstruction}
   "coverHook": "هوك الغلاف: وعد أو موقف حقيقي في سطرين إلى 3 أسطر قصيرة، لا اسم الدرس أبداً (بدون رموز @@ أو == أو ~~ أو #)",
   "description": "السطر الأول وعد أو موقف حقيقي، ثم سطر يشجع على الحفظ والتعليق (بدون هاشتاغات)",
   "nextCategory": "نوع الدرس القادم (مثل: الدرس أو درس القواعد أو درس المحادثة)",
-  "nextOption1": "موضوع درس قادم أول وصفي للمبتدئين تماماً A1 وغير موجود في القائمة السابقة، بصيغة مثال: كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر (حتى 12 كلمة)",
-  "nextOption2": "موضوع درس قادم ثانٍ وصفي للمبتدئين تماماً A1 وغير موجود في القائمة السابقة، بصيغة مثال: الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها (حتى 12 كلمة)",
+  "nextOption1": "موضوع المحادثات القادم في الطابور (خيار Sí): موقف يومي قصير محدد للمبتدئين A1، مثال: في الفندق والمطار (حتى 6 كلمات)",
+  "nextOption2": "موضوع القواعد والأزمنة القادم في الطابور (خيار No): قاعدة أو زمن قصير محدد للمبتدئين A1، مثال: تصريف فعل tener في الحاضر (حتى 6 كلمات)",
   "slides": [
 ${innerSlideList}
   ]
@@ -1042,9 +1013,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   ${THEMES_CSS}
 
   .hl-yellow {
-    /* == أصفر (Akai legend): pale yellow #f2ea84 sampled from Akai heading screenshots (~240,232,120),
-       not orange #ffe873; distinct from @@ pistachio lime #eef78f and ~~ mint #a9e8e2 */
-    background: linear-gradient(180deg, transparent 16%, #f2ea84 16%, #f2ea84 86%, transparent 86%);
+    /* == أصفر (Akai legend): pale yellow #f3eb7a sampled from Akai heading screenshots (~240,232,120),
+       not orange #ffe873; distinct from @@ pistachio lime #f5fe93 and ~~ mint #b4f1ea */
+    background: linear-gradient(180deg, transparent 16%, #f3eb7a 16%, #f3eb7a 86%, transparent 86%);
     padding: 0 5px;
     margin: 0 2px;
     border-radius: 3px;
@@ -1057,9 +1028,9 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   }
   /* تصميم نص الشرائح (مرجع Akai): أصفر للعناوين الرئيسية والفرعية، سماوي نعناعي للقواعد والكلمات المهمة وسطر السحب */
   .hl-pistachio {
-    /* @@ بيستاج (Akai legend): pistachio pale lime-yellow (#eef78f, sampled from Akai cover screenshot), distinct
+    /* @@ بيستاج (Akai legend): pistachio pale lime-yellow (#f5fe93, sampled from Akai cover screenshot), distinct
        from == yellow and ~~ mint */
-    background: linear-gradient(180deg, transparent 8%, #eef78f 8%, #eef78f 92%, transparent 92%);
+    background: linear-gradient(180deg, transparent 8%, #f5fe93 8%, #f5fe93 92%, transparent 92%);
     padding: 0 10px;
     margin: 0 2px;
     border-radius: 3px;
@@ -1071,7 +1042,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     color: #d9f99d;
   }
   .hl-blue {
-    background: linear-gradient(180deg, transparent 12%, #a9e8e2 12%, #a9e8e2 90%, transparent 90%);
+    background: linear-gradient(180deg, transparent 12%, #b4f1ea 12%, #b4f1ea 90%, transparent 90%);
     padding: 0 5px;
     margin: 0 2px;
     border-radius: 3px;
@@ -1083,18 +1054,18 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     color: #bfdbfe;
   }
   .hl-mint {
-    background: linear-gradient(180deg, transparent 12%, #a9e8e2 12%, #a9e8e2 90%, transparent 90%);
+    background: linear-gradient(180deg, transparent 12%, #b4f1ea 12%, #b4f1ea 90%, transparent 90%);
     padding: 0 5px;
     margin: 0 2px;
     border-radius: 3px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  /* Akai Slides Studio format (TikTok): 4:5, right-aligned RTL top-down,
-     ~25px, rounded inner border, footer @handle right + n / total left. */
+  /* Akai Slides Studio original (2026-12-27 «احدف الاطار... هده هي الاصل»):
+     4:5, NO frame/border, background edge-to-edge, right-aligned RTL,
+     footer @handle bottom-right + n / total bottom-left. */
   .slide-canvas-inner.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }
-  .slide-his-mode::after { content: ''; position: absolute; inset: 10px; border: 1.5px solid rgba(100,116,139,.38); border-radius: 22px; pointer-events: none; }
-  .slide-his-mode .slide-body-content { justify-content: flex-start; gap: 8px; padding: 14px 6px 0; margin: 0; }
+  .slide-his-mode .slide-body-content { flex: 1; justify-content: space-evenly; gap: 8px; padding: 14px 6px 0; margin: 0; } /* Akai 2026-12-27 smart fill: no empty bottom */
   .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.55; }
   .slide-his-mode .slide-line-spacer { height: 0.22em; }
   .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: center; white-space: normal; overflow-wrap: break-word; word-break: normal; } /* # = عنوان بالوسط */
@@ -1111,7 +1082,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-his-mode.slide-sentences-mode .slide-body-content { margin: 0; gap: 8px; }
   .slide-his-mode.slide-sentences-mode.slide-dense .slide-body-content { gap: 2px; }
   .slide-his-mode .slide-body-content p { width: 100%; align-self: stretch; }
-  .slide-his-mode .slide-footer { padding: 8px 6px 0; font-size: 13px; }
+  .slide-his-mode .slide-footer { padding: 8px 6px 0; font-size: 16px; } /* Akai 2026-12-27 لا كتابة صغيرة: footer min 16px */
   /* Sentences/conversations (Akai settings): أزرق مذكرة, Cairo 22px,
      line spacing 1.95. Spanish bullets LTR left, الترجمة mint right,
      النطق pistachio/yellow right (inline markers carry the colors). */
@@ -1141,15 +1112,15 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
      سفلي — الأسطر الفارغة لا تضيف مسافة إضافية فوق gap الموحد. */
   .slide-voting-mode .slide-body-content { margin: 0; gap: 13px; padding: 12px 0; justify-content: space-evenly; }
   .slide-voting-mode .slide-body-content p { text-align: center !important; text-wrap: balance; line-height: 1.45; margin: 0; }
-  .slide-voting-mode .slide-line-title { font-size: 23px; line-height: 1.45; }
+  .slide-voting-mode .slide-line-title { font-size: 28px; line-height: 1.45; }
   .slide-voting-mode .slide-line-spacer { display: none; }
   .slide-voting-mode .bio-book-line { margin-top: 0; }
   /* Akai 2026-12-20: شريحة التصويت في تيك توك مثل صورته حرفياً —
      نص عربي يبدأ من اليمين (RTL)، لا في الوسط؛ التظليل inline،
      وشريط العنوان الأصفر بعرض الشريحة والنص يبدأ من اليمين. */
   .slide-voting-rtl { padding: 34px 36px 24px 36px; }
-  .slide-voting-rtl .slide-body-content { justify-content: space-between; align-items: stretch; gap: 18px; padding: 10px 0 16px; }
-  .slide-voting-rtl .slide-body-content p { text-align: right !important; text-wrap: pretty; line-height: 1.6; }
+  .slide-voting-rtl .slide-body-content { justify-content: space-between; align-items: stretch; gap: 6px; padding: 6px 0 8px; } /* tight gaps so big font fits: لا كتابة صغيرة */
+  .slide-voting-rtl .slide-body-content p { text-align: right !important; text-wrap: pretty; line-height: 1.42; }
   .slide-voting-rtl .slide-line-title { width: 100%; align-self: stretch; text-align: right !important; }
   .slide-voting-rtl .slide-line-title .hl-yellow { display: block; text-align: right; padding: 2px 10px; white-space: nowrap; }
   .voting-wrap-line, .voting-book-text { width: 100%; align-self: center; }
@@ -1174,13 +1145,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     padding-top: 8px;
     margin-top: auto;
     opacity: 0.65;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 700;
     flex-shrink: 0;
   }
 
   /* الشريحة 8: بطاقة إعلان الكتب المستقلة بمقاسات صارمة تمنع التمدد أو القص */
-  .bio-book-line { font-size: 15px; font-weight: 700; opacity: .88; line-height: 1.45; margin-top: 6px; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
+  .bio-book-line { font-size: 18px; font-weight: 700; opacity: .88; line-height: 1.45; margin-top: 6px; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
   .promo-body {
     width: 100%;
     margin: auto 0;
@@ -1309,11 +1280,11 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
 
   .promo-desc { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 19px; line-height: 1.5; font-weight: 700; }
   .promo-desc p { white-space: nowrap; }
-  .promo-subline { font-size: 17px; white-space: nowrap; line-height: 1.48; opacity: 0.86; font-weight: 700; max-width: 96%; }
+  .promo-subline { font-size: 18px; white-space: nowrap; line-height: 1.48; opacity: 0.86; font-weight: 700; max-width: 96%; }
   .promo-cta-pill {
     display: inline-block;
     margin-top: 2px;
-    background: #a9e8e2;
+    background: #b4f1ea;
     color: #182232;
     font-size: 19px;
     font-weight: 800;
@@ -1366,14 +1337,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     const isCover = lines.some(l => l.trim().startsWith('## '));
     window.__isCoverSlide = isCover;
     window.__isConvCover = isCover && rawText.includes('محادثات إسبانية للمبتدئين');
-    const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('شاركنا اختيارك في التعليقات');
+    const isVoting = IS_INSTAGRAM ? idx === SLIDES.length - 2 : rawText.includes('صوّت الآن في التعليقات');
     const el = document.createElement('div');
     const isDense = !IS_INSTAGRAM && lines.filter(l => l.trim()).length > 14;
     const isConv = !IS_INSTAGRAM && !isCover && !isVoting && rawText.includes('~~الترجمة:~~');
     const isSentences = !isCover && !isVoting && (rawText.includes('تُقال عندما') || rawText.includes('محادثة قصيرة') || rawText.includes('تكملة المحادثة') || rawText.includes('احفظ هذه العبارات'));
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (IS_INSTAGRAM ? '' : ' slide-his-mode') + (isCover ? ' slide-cover-mode' : '') + (isVoting ? ' slide-voting-mode' + (IS_INSTAGRAM ? '' : ' slide-voting-rtl') : '') + (isSentences ? ' slide-sentences-mode' : '') + (isConv ? ' slide-conv-mode' : '') + (isDense ? ' slide-dense' : '');
 
-    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 22 : 24) : (IS_INSTAGRAM ? 22.5 : (isConv ? 22 : 23))); // conv: Cairo 22px
+    let currentSize = isCover ? 23 : (isVoting ? (IS_INSTAGRAM ? 25 : 27) : (IS_INSTAGRAM ? 26 : (isConv ? 25 : 27))); // Akai 2026-12-27: enlarge font, smart fill, no large gaps
     el.style.fontSize = currentSize + 'px';
     el.style.lineHeight = '1.7';
 
@@ -1415,7 +1386,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       } else {
         p.dir = hasArabic(clean) ? 'rtl' : 'ltr';
         p.style.textAlign = isCover ? 'center' : (hasArabic(clean) ? 'right' : 'left');
-        if (clean.includes('كتاب تعلّم الإسبانية من الصفر للطلاقة')) {
+        if (clean.includes('كتاب الإسبانية من الصفر إلى الطلاقة')) {
           p.className = 'voting-book-text';
           p.style.textAlign = (isVoting && !IS_INSTAGRAM) ? 'right' : 'center';
         } else if (isVoting && !IS_INSTAGRAM) {
@@ -1448,12 +1419,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         // auto-fit: أكبر خط يبقي «تعلم اللغة الإسبانية 🇪🇸» في سطر واحد داخل عرض الشريط
         let coverSz = Math.round(sz * (IS_INSTAGRAM ? 1.72 : 1.38));
         t.style.fontSize = coverSz + 'px';
-        while (t.scrollWidth > t.clientWidth && coverSz > 18) {
+        while (t.scrollWidth > t.clientWidth && coverSz > 28) {
           coverSz -= 0.5;
           t.style.fontSize = coverSz + 'px';
         }
       });
-      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.2 : 1.08)) + 'px');
+      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.2 : 1.35)) + 'px');
+      el.querySelectorAll('.slide-line-heading').forEach(t => t.style.fontSize = Math.round(sz * 1.22) + 'px');
       el.querySelectorAll('.slide-line-big').forEach(t => t.style.fontSize = Math.round(sz * 1.28) + 'px');
     }
     // انتظر الصور قبل حساب الارتفاع، واحذف أي صورة مكسورة حتى لا
@@ -1464,13 +1436,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       if (!im.naturalWidth) (im.parentElement || im).remove();
     });
     applyHeadingSizes(currentSize);
-    el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 13) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
-    if (!IS_INSTAGRAM) el.querySelectorAll('.slide-line-heading').forEach(t => { let ts = currentSize; while (t.getBoundingClientRect().height > ts * 1.9 && ts > 15) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
-    if (!IS_INSTAGRAM && !isCover) el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 1.9 && ts > 15) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 28) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    if (!IS_INSTAGRAM) el.querySelectorAll('.slide-line-heading').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 2.6 && ts > 26) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    if (!IS_INSTAGRAM && !isCover) el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 2.6 && ts > 28) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     // شريحة التصويت: كل سطر في سطر واحد (خيارا Sí/No والحفظ والمشاركة
     // وسطر الكتاب الصغير) بتصغير تلقائي بدل الالتفاف الملخبط
-    el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
-    el.querySelectorAll('.bio-book-line').forEach(t => { let ts = 15; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 10) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+    el.querySelectorAll('.bio-book-line').forEach(t => { let ts = 18; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 18) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
 
     // Measure real content height against the fixed available box.
     // scrollHeight/clientHeight grow with overflowing content (and
@@ -1488,13 +1460,30 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
     };
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
     const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.conjugation-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
-    while ((contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 13) {
+    while ((contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 22) /* لا كتابة صغيرة: body floor 22px, overflow fails QA -> split content */ {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
-      el.style.lineHeight = currentSize <= 17 ? '1.55' : '1.7'; if (isConv) el.querySelectorAll('.slide-body-content p').forEach(t => t.style.lineHeight = currentSize <= 18 ? '1.6' : '1.95');
+      el.style.lineHeight = currentSize <= 23 ? '1.55' : '1.7'; if (isConv) el.querySelectorAll('.slide-body-content p').forEach(t => t.style.lineHeight = currentSize <= 23 ? '1.6' : '1.95');
       applyHeadingSizes(currentSize);
-      el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 14) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+      el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     }
+    // Smart fill (Akai 2026-12-27 «فراغات كتيرة يمكنك تكبير الخط»):
+    // grow font until slide is ~92% full (max 30px), revert if overflow.
+    while (!isCover && contentHeight() < maxAllowedH * 0.92 && currentSize < 30) {
+      const prevSize = currentSize;
+      currentSize = Math.round((currentSize + 0.5) * 10) / 10;
+      el.style.fontSize = currentSize + 'px';
+      applyHeadingSizes(currentSize);
+      el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+      if (contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) {
+        currentSize = prevSize;
+        el.style.fontSize = currentSize + 'px';
+        applyHeadingSizes(currentSize);
+        el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
+        break;
+      }
+    }
+    window.__slideFill = { idx, fontSize: currentSize, fillRatio: Math.round(contentHeight() / maxAllowedH * 100) / 100 };
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));
     window.__slideOverflow = {
       idx,
@@ -1534,9 +1523,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
           if (getComputedStyle(t).textAlign !== 'right') failures.push('voting line not right-aligned (RTL): ' + (t.textContent || '').trim().slice(0, 40));
         }
       }
+      const lastP = ps.filter(t => t.getBoundingClientRect().height > 0).pop();
+      if (!isCover && lastP) { const emptyBottom = elRect.bottom - lastP.getBoundingClientRect().bottom; if (emptyBottom > elRect.height * 0.22) failures.push('empty bottom too large (smart fill): ' + Math.round(emptyBottom) + 'px'); }
       const imgs = [...el.querySelectorAll('img')];
       if (imgs.some(im => !im.naturalWidth)) failures.push('broken image rendered');
-      if (!IS_INSTAGRAM && currentSize < 15) failures.push('font shrank below readable 15px: ' + currentSize + 'px');
+      if (currentSize < 22) failures.push('small writing: body font ' + currentSize + 'px < 22px minimum (لا كتابة صغيرة)');
+      for (const t of ps) { const fs = parseFloat(getComputedStyle(t).fontSize) || 0; const minFs = t.classList.contains('slide-line-title') || t.classList.contains('slide-line-cover') ? 28 : (t.classList.contains('slide-line-heading') ? 26 : 22); if (fs && fs < minFs) failures.push('small writing: ' + fs + 'px < ' + minFs + 'px minimum: ' + (t.textContent || '').trim().slice(0, 40)); }
+      const footerFs = parseFloat(getComputedStyle(footer).fontSize) || 0; if (footerFs && footerFs < 16) failures.push('small writing: footer ' + footerFs + 'px < 16px minimum');
       if (idx === 0 && !IS_INSTAGRAM && !(el.textContent || '').includes('🇪🇸')) {
         failures.push('cover flag 🇪🇸 not rendered');
       }
@@ -1645,13 +1638,12 @@ function validateVisualQa(slides, { slot, theme } = {}) {
   if (theme !== undefined && !LIGHT_THEMES.includes(theme)) {
     failures.push(`background "${theme}" is not an approved light background (${LIGHT_THEMES.join(', ')})`);
   }
-  const cover = list[0] || '';
-  if (!cover.includes('🇪🇸')) failures.push('cover slide has no Spain flag 🇪🇸');
-  if (!cover.includes('تعلم اللغة الإسبانية') && !cover.includes('محادثات إسبانية للمبتدئين')) failures.push('cover slide missing approved cover title');
-  if (!/^##\s/m.test(cover)) failures.push('cover title line (##) missing');
+  if (/^##\s/m.test(list[0] || '')) failures.push('first/cover slide present (removed 2026-12-27)');
   const last = list[list.length - 1] || '';
-  if (!last.includes('شاركنا اختيارك في التعليقات')) failures.push('last slide is not the voting slide');
+  if (!last.startsWith('# ==ما الدرس التالي ؟==')) failures.push('last slide top title is not «ما الدرس التالي ؟» (no lesson number)');
+  if (!last.includes('صوّت الآن في التعليقات')) failures.push('last slide is not the voting slide');
   if (!last.includes('(Sí)') || !last.includes('(No)')) failures.push('voting slide missing Sí/No options');
+  if (last.includes('@@')) failures.push('last slide has pistachio @@ highlight (Akai 2026-12-27: yellow+sky only on last slide)');
   if (/وشاركه مع صديق|مستني كومنتاتكم/.test(last)) failures.push('voting slide still has deleted share/comment line');
   const bookCount = list.join('\n').split(VOTING_BOOK_TEXT).length - 1;
   if (bookCount !== 1) failures.push(`voting book text appears ${bookCount} times, must be exactly once`);
@@ -1960,7 +1952,7 @@ async function main() {
 
   const history = loadHistory();
   const lessonId = `${IS_INSTAGRAM ? 'Lesson_IG_' : 'Lesson_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
-  const theme = IS_INSTAGRAM ? APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length] : 'easynotes'; // Akai exact: أزرق مذكرة
+  const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length]; // Akai 2026-12-27: rotate his 6 light backgrounds, never hardcode one
   const fontFamily = FONT_FAMILY;
   const hookStyle = HOOK_STYLES[history.nextNumber % HOOK_STYLES.length];
   const draftSlot = resolveDraftSlotIndex(history.nextNumber);

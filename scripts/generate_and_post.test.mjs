@@ -32,12 +32,12 @@ test('slot order is grammar, conversations, words', () => {
 test('grammar and conversation drafts end in Akai voting slide, no share line', () => {
   for (const n of [0, 1]) {
     const slides = assembleLessonSlides(lesson, 'cover', inner, n, 4);
-    assert.equal(slides.length, 7);
+    assert.equal(slides.length, 6); // no cover slide 2026-12-27
     assert.ok(!slides.includes('__PROMO_SLIDE__'));
     const last = slides[slides.length - 1];
     assert.match(last, /\(Sí\)/);
     assert.match(last, /\(No\)/);
-    assert.ok(last.startsWith(n === 1 ? '# ==ما هي المحادثات القادمة التي تريدها؟==' : '# ==ما هو الدرس الخامس الذي تريده من الصفر؟=='));
+    assert.ok(last.startsWith('# ==ما الدرس التالي ؟==')); // Akai 2026-12-27 no lesson number
     assert.ok(last.includes(VOTING_BOOK_TEXT));
     assert.equal(last.split(VOTING_BOOK_TEXT).length - 1, 1);
     assert.ok(!last.includes(BIO_BOOK_LINE));
@@ -49,11 +49,11 @@ test('grammar and conversation drafts end in Akai voting slide, no share line', 
 
 test('words draft has NO promo slide and no share line, book text once', () => {
   const slides = assembleLessonSlides(lesson, 'cover', inner, 2, 73);
-  assert.equal(slides.length, 7);
+  assert.equal(slides.length, 6); // no cover slide 2026-12-27
   assert.ok(!slides.includes('__PROMO_SLIDE__'));
   const last = slides[slides.length - 1];
   assert.match(last, /\(Sí\)/);
-  assert.ok(last.startsWith('# ==ما هو الدرس الرابع والسبعون الذي تريده من الصفر؟=='));
+  assert.ok(last.startsWith('# ==ما الدرس التالي ؟=='));
   assert.ok(!last.includes('احفظ الدرس'));
   assert.ok(!last.includes('وشاركه مع صديق'));
   assert.equal(last.split(VOTING_BOOK_TEXT).length - 1, 1);
@@ -207,13 +207,14 @@ test('الترجمة mint and النطق pistachio colored in every slot', () =>
   assert.deepEqual(colorizeLabels(['~~الترجمة:~~ x\n@@النطق:@@ y']), ['~~الترجمة:~~ x\n@@النطق:@@ y']);
   for (const slot of [0, 1, 2]) {
     const slides = assemble2({ nextOption1: 'أ', nextOption2: 'ب' }, buildCoverSlide('هوك', slot), ['الترجمة: x\nالنطق: y'], slot, 5);
-    assert.ok(slides[1].includes('~~الترجمة:~~') && slides[1].includes('@@النطق:@@'), `slot ${slot}`);
+    assert.ok(slides[0].includes('~~الترجمة:~~') && slides[0].includes('@@النطق:@@'), `slot ${slot}`);
   }
   assert.match(buildCoverSlide('هوك', 1), /## @@محادثات إسبانية للمبتدئين 🇪🇸@@/);
   assert.match(buildCoverSlide('هوك', 1), /~~اسحب لليسار لقراءة المحادثات~~/);
   const voting = assemble2({ nextOption1: 'في الفندق والمطار', nextOption2: 'بين الأصدقاء والعمل' }, buildCoverSlide('هوك', 1), ['x'], 1, 5).at(-1);
-  assert.ok(voting.includes('# ==ما هي المحادثات القادمة التي تريدها؟=='));
-  assert.ok(voting.includes('إذا أردت محادثات (في الفندق والمطار)، اكتب ~~(Sí)~~'));
+  assert.ok(voting.includes('# ==ما الدرس التالي ؟=='));
+  assert.ok(voting.includes('>> ~~(Sí)~~ محادثات: في الفندق والمطار'));
+  assert.ok(voting.includes('>> ~~(No)~~ قواعد وأزمنة: بين الأصدقاء والعمل'));
 });
 
 import fs from 'node:fs';
@@ -325,19 +326,21 @@ test('grammar slides are uncrowded: 7 inner slides, max 7 short lines', () => {
 
 test('render has safe side margins and per-line width overflow check', () => {
   const html = buildRenderHtml(['شريحة قواعد طويلة للاختبار'], 'lined-blue', 'Cairo', {});
-  // Akai Slides Studio format: right-aligned RTL top-down, ~25px, rounded inner border
+  // Akai original 2026-12-27: NO frame/border, background edge-to-edge
   assert.ok(html.includes('.slide-canvas-inner.slide-his-mode { position: relative; padding: 32px 30px 20px 30px; }'));
-  assert.ok(html.includes('border-radius: 22px'));
-  assert.ok(html.includes('justify-content: flex-start'));
+  assert.ok(!html.includes('.slide-his-mode::after'));
+  assert.ok(!html.includes('border-radius: 22px'));
+  assert.ok(html.includes('justify-content: space-evenly'));
   assert.ok(html.includes('text-wrap: pretty'));
-  assert.ok(html.includes('(isConv ? 22 : 23)')); // conv Cairo 22px, grammar 23px
+  assert.ok(html.includes('(isConv ? 25 : 27)')); // Akai 2026-12-27 enlarged font + smart fill
+  assert.ok(html.includes('__slideFill'));
   assert.ok(html.includes('lineWidthOverflow'));
   // Dialogue auto-fit: cap is the body box itself (a smaller cap shrank
   // 6-turn dialogue to the 13px floor), his-mode beats sentences-mode
   // gap, and unreadable <15px fails the rendered QA gate.
   assert.ok(html.includes('const contentHeight = () => {'));
   assert.ok(html.includes('.slide-his-mode.slide-sentences-mode.slide-dense .slide-body-content { gap: 2px; }'));
-  assert.ok(html.includes('font shrank below readable 15px'));
+  assert.ok(html.includes('small writing: body font'));
 });
 
 import { HOOK_STYLES, PINNED_TITLE_RULES, seriesForLesson, ensureDistinctCatchyTitle, buildDescriptionWithPromiseFirstLine } from './generate_and_post.mjs';
@@ -379,11 +382,11 @@ test('regression: pronunciation series is grammar slot and strips images', () =>
 
 test('slide text design: == yellow, @@ pistachio, ~~ mint (Akai legend بيستاج)', () => {
   const html = buildRenderHtml(['# @@العنوان الرئيسي@@\n\n==عنوان فرعي:==\n\nكلمة ~~Ser~~ مهمة'], 'easynotes', 'Cairo', {});
-  assert.match(html, /\.hl-pistachio \{[^}]*#eef78f/); assert.ok(!/\.hl-pistachio \{[^}]*#f2ea84/.test(html)); assert.match(html, /\.hl-blue \{[^}]*#a9e8e2/);
-  assert.match(html, /\.hl-yellow \{[^}]*#f2ea84/);
+  assert.match(html, /\.hl-pistachio \{[^}]*#f5fe93/); assert.ok(!/\.hl-pistachio \{[^}]*#f3eb7a/.test(html)); assert.match(html, /\.hl-blue \{[^}]*#b4f1ea/);
+  assert.match(html, /\.hl-yellow \{[^}]*#f3eb7a/);
   
   assert.ok(html.includes("'<span class=\"hl-pistachio\">$1</span>'"));
-  assert.match(html, /\.hl-mint \{[^}]*#a9e8e2/);
+  assert.match(html, /\.hl-mint \{[^}]*#b4f1ea/);
   assert.match(html, /hl-blue/);
   assert.doesNotMatch(html, /hl-cyan|hl-pink|#fecdd3/);
   for (const slot of [0, 1, 2]) {
@@ -416,7 +419,7 @@ test('cover title includes Spain flag emoji', () => { assert.match(fs.readFileSy
 test('cover title stays on one line: nowrap, wide bar, auto-fit font', () => {
   const html = buildRenderHtml([buildCoverSlide('الدرس الثاني من الصفر: الأرقام من 1 إلى 10 بالإسبانية وطريقة نطقها')], 'cream-dashed', 'Cairo', {});
   assert.match(html, /\.slide-line-cover \{[^}]*white-space: nowrap;[^}]*width: calc\(100% \+ 88px\)/);
-  assert.match(html, /while \(t\.scrollWidth > t\.clientWidth && coverSz > 18\)/);
+  assert.match(html, /while \(t\.scrollWidth > t\.clientWidth && coverSz > 28\)/);
 });
 
 import { buildVotingSlide } from './generate_and_post.mjs';
@@ -427,15 +430,14 @@ test('voting slide: Akai exact structure, example topics, no share line', () => 
     nextOption2: 'الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها',
   }, 'tiktok-value', 4);
   assert.equal(slide, [
-    '# ==ما هو الدرس الخامس الذي تريده من الصفر؟==',
+    '# ==ما الدرس التالي ؟==',
     '',
-    'إذا أردت درساً عن (كيف تسأل: أين، متى، كم، وماذا بالإسبانية من الصفر)، اكتب ~~(Sí)~~',
+    '>> ~~(Sí)~~ محادثات: كيف تسأل',
+    'جمل جاهزة تستعملها كل يوم، وتتحدث بها بثقة في مواقف حقيقية',
+    '>> ~~(No)~~ قواعد وأزمنة: الأشهر والفصول الأربعة',
+    'افهم القاعدة خطوة بخطوة، بأمثلة سهلة وتمارين قصيرة تثبّت الدرس',
+    '==صوّت الآن في التعليقات 👇==',
     '',
-    'وإذا أردت درساً عن (الأشهر والفصول الأربعة بالإسبانية وطريقة نطقها)، اكتب ~~(No)~~',
-    '',
-    'شاركنا اختيارك في التعليقات.',
-    '',
-    'توقّف عن التشتّت بين الدروس المتفرقة.',
     VOTING_BOOK_TEXT,
     VOTING_CTA_LINE,
   ].join('\n'));
@@ -502,10 +504,9 @@ test('visual QA gate rejects dark backgrounds', () => {
   }
 });
 
-test('visual QA gate rejects cover without Spain flag', () => {
-  const slides = qaSlides(0);
-  slides[0] = slides[0].replace(' 🇪🇸', '');
-  assert.throws(() => validateVisualQa(slides, { slot: 0, theme: 'dots-gray' }), /no Spain flag/);
+test('visual QA gate rejects first/cover slide (removed 2026-12-27)', () => {
+  const slides = [buildCoverSlide('هوك'), ...qaSlides(0)];
+  assert.throws(() => validateVisualQa(slides, { slot: 0, theme: 'dots-gray' }), /first\/cover slide present/);
 });
 
 test('visual QA gate rejects a promo slide / price CTA', () => {
@@ -516,9 +517,9 @@ test('visual QA gate rejects a promo slide / price CTA', () => {
   assert.throws(() => validateVisualQa(withPrice, { slot: 0, theme: 'dots-gray' }), /price\/purchase CTA/);
 });
 
-test('voting book text is Akai exact wording (2026-12-20)', () => {
-  assert.equal(VOTING_BOOK_TEXT, '==كتاب تعلّم الإسبانية من الصفر للطلاقة== يجمع لك جميع المستويات من @@A1 إلى C1@@ في دليل واحد، مع النطق بالعربية لتقرأ وتتحدث من أول يوم.');
-  assert.equal(VOTING_CTA_LINE, 'ابدأ رحلتك اليوم — ~~الرابط موجود في البايو~~');
+test('voting book text catchy short (Akai 2026-12-27)', () => {
+  assert.equal(VOTING_BOOK_TEXT, '==كتاب الإسبانية من الصفر إلى الطلاقة==\n50 درسًا من ==A1 إلى C1==: قواعد وحوارات وتمارين ونطق بالعربية.');
+  assert.equal(VOTING_CTA_LINE, '~~الرابط في البايو — ابدأ اليوم 👇~~');
 });
 
 test('visual QA gate requires voting book text exactly once, on voting slide', () => {
@@ -570,4 +571,16 @@ test('rendered visual QA is wired into the render HTML and send path', () => {
   assert.match(html, /clipped line outside slide/);
   assert.match(html, /lines stuck\/overlapping/);
   assert.match(html, /cover flag/);
+});
+
+test('last slide yellow+sky only, no pistachio; no small writing floors (Akai 2026-12-27)', () => {
+  const last = buildVotingSlide({ nextOption1: 'في الفندق والمطار', nextOption2: 'تصريف فعل tener في الحاضر' }, 'tiktok-value', 7, 0);
+  assert.ok(!last.includes('@@'), 'pistachio @@ on last slide');
+  assert.ok(last.includes('==A1 إلى C1=='));
+  assert.ok(!buildInstagramBooksSlide().includes('@@'));
+  const html = buildRenderHtml(['# ==عنوان==', 'نص'], 'dots-gray', 'Cairo', {});
+  assert.match(html, /currentSize > 22/);
+  assert.match(html, /small writing/);
+  assert.match(html, /slide-footer \{[^}]*font-size: 16px/);
+  assert.doesNotMatch(html, /ts > 1[034]|currentSize > 13|font-size: 1[34]px/);
 });
