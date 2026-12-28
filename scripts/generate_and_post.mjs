@@ -744,6 +744,46 @@ function mergeSparseSlides(slides) {
   return out;
 }
 
+// Run113 (2026-12-28): slide 6 overflowed by h=150px at the 22px
+// no-small-writing floor and the whole draft aborted. A crowded slide
+// is not a bad lesson — split it into two balanced slides instead.
+// Units stay intact: a numbered example / dialogue turn keeps its
+// الترجمة/النطق lines, a heading never ends the first half. Voting
+// and conjugation slides (all pronouns in ONE slide, Akai) never
+// split; those still fail closed if they truly overflow.
+function splitOverflowingSlide(slide) {
+  const text = String(slide);
+  if (text.includes('ما الدرس التالي') || text.includes('صوّت الآن')) return null;
+  if (pronounGroupsInSlide(text) >= 6) return null;
+  const units = [];
+  let blankBefore = false;
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) { blankBefore = true; continue; }
+    if (/^(~~|@@)?(الترجمة|النطق):/.test(line) && units.length) {
+      units[units.length - 1].lines.push(line);
+    } else {
+      units.push({ lines: [line], blankBefore });
+    }
+    blankBefore = false;
+  }
+  const total = units.reduce((a, u) => a + u.lines.length, 0);
+  if (units.length < 2 || total < 4) return null;
+  const isHeading = u => u.lines.length === 1 && (/^#{1,2}\s/.test(u.lines[0]) || /^==.+==$/.test(u.lines[0]));
+  let best = null;
+  let firstLines = 0;
+  for (let i = 0; i < units.length - 1; i++) {
+    firstLines += units[i].lines.length;
+    const restLines = total - firstLines;
+    if (firstLines < 2 || restLines < 2 || isHeading(units[i])) continue;
+    const score = Math.abs(firstLines - restLines);
+    if (!best || score < best.score) best = { at: i + 1, score };
+  }
+  if (!best) return null;
+  const render = part => part.map((u, i) => (i > 0 && u.blankBefore ? '\n' : '') + u.lines.join('\n')).join('\n');
+  return [render(units.slice(0, best.at)), render(units.slice(best.at))];
+}
+
 function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumber) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
@@ -1755,8 +1795,26 @@ function validateVisualQa(slides, { slot, theme } = {}) {
 }
 
 async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir, qaOptions = {}) {
+  // Run113: split crowded slides instead of aborting the draft.
+  // Pre-split anything over the textual crowded cap (validateVisualQa
+  // would abort it), then measured height overflow during rendering
+  // splits that slide and re-renders (below). TikTok only.
+  let renderSlides = slides.map(s => String(s));
+  if (!IS_INSTAGRAM) {
+    for (let guard = 0; guard < 8; guard++) {
+      const idx = renderSlides.findIndex((s, i) => {
+        if (i === renderSlides.length - 1) return false; // voting slide
+        const lines = s.split('\n').filter(l => l.trim());
+        const cap = (lines.some(l => /^\s*\d+\.\s/.test(l)) || lines.filter(l => l.includes('الترجمة:')).length >= 3) ? 22 : 12;
+        return lines.length > cap && splitOverflowingSlide(s);
+      });
+      if (idx < 0) break;
+      renderSlides.splice(idx, 1, ...splitOverflowingSlide(renderSlides[idx]));
+      console.log(`Split crowded slide ${idx + 1} before rendering (now ${renderSlides.length} slides).`);
+    }
+  }
   // Fail closed BEFORE rendering/pushing/sending (TikTok only; Instagram unchanged).
-  if (!IS_INSTAGRAM) validateVisualQa(slides, { slot: qaOptions.slot, theme });
+  if (!IS_INSTAGRAM) validateVisualQa(renderSlides, { slot: qaOptions.slot, theme });
   fs.mkdirSync(outDir, { recursive: true });
   const { chromium } = await import('playwright');
   const browser = await chromium.launch();
@@ -1770,7 +1828,8 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slides-render-'));
   const tmpHtml = path.join(tmpDir, 'slides.html');
   try {
-    fs.writeFileSync(tmpHtml, buildRenderHtml(slides, theme, fontFamily, promoConfig), 'utf8');
+   for (let splitAttempt = 0; splitAttempt <= 6; splitAttempt++) {
+    fs.writeFileSync(tmpHtml, buildRenderHtml(renderSlides, theme, fontFamily, promoConfig), 'utf8');
     await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: 'networkidle' });
     const cairoLoaded = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -1782,10 +1841,17 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
     const files = [];
     let renderedImages = 0;
     let renderedBioLines = 0;
-    for (let i = 0; i < slides.length; i++) {
+    let overflowSplit = null;
+    for (let i = 0; i < renderSlides.length; i++) {
       await page.evaluate(async idx => await window.renderSlide(idx), i);
       const overflow = await page.evaluate(() => window.__slideOverflow || null);
       if (overflow && (overflow.heightOverflow > 4 || overflow.widthOverflow > 4)) {
+        // Run113 slide 6 h=150: split the crowded slide and re-render
+        // instead of aborting the whole draft. Width-only overflow
+        // (one unbreakable line) and voting/conjugation still abort.
+        const parts = (!IS_INSTAGRAM && overflow.heightOverflow > 4 && i < renderSlides.length - 1)
+          ? splitOverflowingSlide(renderSlides[i]) : null;
+        if (parts && splitAttempt < 6) { overflowSplit = { i, parts, overflow }; break; }
         throw new Error(`Slide ${i + 1} still overflows after shrinking (h=${overflow.heightOverflow}px w=${overflow.widthOverflow}px); aborting so no clipped lesson is sent`);
       }
       // Rendered visual QA: any failure throws here, before gitPush and
@@ -1803,6 +1869,12 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
       await page.screenshot({ path: path.join(outDir, filename), type: 'jpeg', quality: 96 });
       files.push(filename);
     }
+    if (overflowSplit) {
+      console.log(`Slide ${overflowSplit.i + 1} overflowed h=${overflowSplit.overflow.heightOverflow}px; split into two and re-rendering (now ${renderSlides.length + 1} slides).`);
+      renderSlides.splice(overflowSplit.i, 1, ...overflowSplit.parts);
+      if (!IS_INSTAGRAM) validateVisualQa(renderSlides, { slot: qaOptions.slot, theme });
+      continue;
+    }
     if (!IS_INSTAGRAM) {
       if (renderedImages > 0) {
         throw new Error(`Visual QA gate failed; draft NOT sent: ${renderedImages} rendered image(s) in TikTok draft (no images allowed)`);
@@ -1810,9 +1882,11 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
       if (renderedBioLines !== 1) {
         throw new Error(`Visual QA gate failed; draft NOT sent: voting book text rendered ${renderedBioLines} times, must be exactly once`);
       }
-      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, no cover slide).`);
+      console.log(`Visual QA gate passed: ${renderSlides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, no cover slide).`);
     }
     return files;
+   }
+   throw new Error('Visual QA gate failed; draft NOT sent: slides still overflow after splitting');
   } finally {
     await browser.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -2117,6 +2191,7 @@ export {
   innerSlidesTemplate,
   innerSlideCount,
   splitCrowdedSlides,
+  splitOverflowingSlide,
   mergeSparseSlides,
   wrapLongSlideLine,
   CONJUGATION_PRONOUNS,

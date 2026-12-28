@@ -648,3 +648,37 @@ test('near-empty slide merges into neighbour (run111 heading-only slide 2)', () 
   ], 0, 91);
   assert.ok(assembled.slice(0, -1).every(s => lines(s) > 2));
 });
+
+import { splitOverflowingSlide } from './generate_and_post.mjs';
+
+test('crowded slide splits instead of aborting (run113 slide 6 h=150)', () => {
+  const lines = s => s.split('\n').filter(l => l.trim()).length;
+  // 6-turn dialogue (heading + 18 lines): the shape that overflowed.
+  const turn = n => `أحمد: ¿Dónde está la estación número ${n} de la ciudad?\n~~الترجمة:~~ أين توجد المحطة رقم ${n} في المدينة؟\n@@النطق:@@ (دُونْدِي إِسْتَا لَا إِسْتَاثْيُون نُومِيرُو ${n}).`;
+  const dialogue = ['==محادثة في المحطة==', ...[1, 2, 3, 4, 5, 6].map(turn)].join('\n\n');
+  const parts = splitOverflowingSlide(dialogue);
+  assert.equal(parts.length, 2);
+  // Balanced, heading only on first half, no turn torn apart.
+  assert.ok(Math.abs(lines(parts[0]) - lines(parts[1])) <= 3, parts.map(lines).join(','));
+  assert.ok(parts[0].startsWith('==محادثة في المحطة=='));
+  assert.ok(!parts[1].includes('==محادثة'));
+  for (const p of parts) {
+    assert.equal((p.match(/الترجمة:/g) || []).length, (p.match(/النطق:/g) || []).length, p);
+    assert.ok(lines(p) <= 12, p);
+  }
+  assert.equal([1, 2, 3, 4, 5, 6].every(n => parts.join('\n').includes(`número ${n}`)), true);
+  // Numbered examples keep example+translation+pronunciation together.
+  const examples = ['==أمثلة==', ...[1, 2, 3, 4].map(n => `${n}. Quiero un billete para mañana por la mañana.\n~~الترجمة:~~ أريد تذكرة لغد في الصباح.\n@@النطق:@@ (كْيِيرُو أُون بِيِّيتِي).`)].join('\n\n');
+  const exParts = splitOverflowingSlide(examples);
+  assert.equal(exParts.length, 2);
+  for (const p of exParts) assert.equal((p.match(/^\d+\./gm) || []).length, (p.match(/الترجمة:/g) || []).length, p);
+  // Voting and conjugation slides never split (fail closed instead).
+  assert.equal(splitOverflowingSlide(buildVotingSlide(lesson, 'tiktok-value', 91, 0)), null);
+  assert.equal(splitOverflowingSlide(conjSlide), null);
+  // Tiny slide: nothing sensible to split.
+  assert.equal(splitOverflowingSlide('سطر واحد\nسطر ثانٍ'), null);
+  // Renderer wires measured overflow to the splitter + re-render.
+  const src = fs.readFileSync(new URL('./generate_and_post.mjs', import.meta.url), 'utf8');
+  assert.match(src, /overflow\.heightOverflow > 4[\s\S]{0,300}splitOverflowingSlide\(renderSlides\[i\]\)/);
+  assert.match(src, /split into two and re-rendering/);
+});
