@@ -689,6 +689,20 @@ function colorizeLabels(slides) {
     .replace(/^النطق:/gm, '@@النطق:@@'));
 }
 
+// Run108 (2026-12-28): slide-1 inner title wrapped at 28px floor.
+// Shorten # titles deterministically to fit one line (visible <=44).
+function fitSlideTitles(slides) {
+  return slides.map(slide => String(slide).split('\n').map(line => {
+    const m = line.match(/^(#{1,2}\s+)(~~|==|@@)?(.+?)(~~|==|@@)?\s*$/);
+    if (!m || line.includes('ما الدرس التالي')) return line;
+    let text = m[3].replace(/@@|==|~~/g, '').trim();
+    if (text.length <= 44) return line;
+    text = shortenCoverHook(text, 44);
+    const mark = m[2] || '~~';
+    return `${m[1]}${mark}${text}${mark}`;
+  }).join('\n'));
+}
+
 function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumber) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
@@ -697,7 +711,7 @@ function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumbe
   }
   // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
   // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
-  return [...colorizeLabels(innerSlides), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
+  return [...fitSlideTitles(colorizeLabels(innerSlides)), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
 }
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
@@ -1530,9 +1544,6 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       if (currentSize < 22) failures.push('small writing: body font ' + currentSize + 'px < 22px minimum (لا كتابة صغيرة)');
       for (const t of ps) { const fs = parseFloat(getComputedStyle(t).fontSize) || 0; const minFs = t.classList.contains('slide-line-title') || t.classList.contains('slide-line-cover') ? 28 : (t.classList.contains('slide-line-heading') ? 26 : 22); if (fs && fs < minFs) failures.push('small writing: ' + fs + 'px < ' + minFs + 'px minimum: ' + (t.textContent || '').trim().slice(0, 40)); }
       const footerFs = parseFloat(getComputedStyle(footer).fontSize) || 0; if (footerFs && footerFs < 16) failures.push('small writing: footer ' + footerFs + 'px < 16px minimum');
-      if (idx === 0 && !IS_INSTAGRAM && !(el.textContent || '').includes('🇪🇸')) {
-        failures.push('cover flag 🇪🇸 not rendered');
-      }
       window.__slideQa = {
         idx,
         failures,
@@ -1738,7 +1749,7 @@ async function renderSlidesToJpg(slides, theme, fontFamily, promoConfig, outDir,
       if (renderedBioLines !== 1) {
         throw new Error(`Visual QA gate failed; draft NOT sent: voting book text rendered ${renderedBioLines} times, must be exactly once`);
       }
-      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, flag on cover).`);
+      console.log(`Visual QA gate passed: ${slides.length} slides checked (titles one line, no clipping/overflow, light background, no promo slide, ad text once, zero images, no cover slide).`);
     }
     return files;
   } finally {
@@ -2028,6 +2039,7 @@ export {
   assertNoLeakedMarkers,
   buildCoverSlide,
   shortenCoverHook,
+  fitSlideTitles,
   colorizeLabels,
   assembleLessonSlides,
   buildRenderHtml,

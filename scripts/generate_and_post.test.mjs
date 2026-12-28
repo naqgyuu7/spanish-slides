@@ -570,7 +570,7 @@ test('rendered visual QA is wired into the render HTML and send path', () => {
   assert.match(html, /one-line title\/line wrapped/);
   assert.match(html, /clipped line outside slide/);
   assert.match(html, /lines stuck\/overlapping/);
-  assert.match(html, /cover flag/);
+  assert.doesNotMatch(html, /cover flag/); // cover removed 2026-12-27
 });
 
 test('last slide yellow+sky only, no pistachio; no small writing floors (Akai 2026-12-27)', () => {
@@ -583,4 +583,11 @@ test('last slide yellow+sky only, no pistachio; no small writing floors (Akai 20
   assert.match(html, /small writing/);
   assert.match(html, /slide-footer \{[^}]*font-size: 16px/);
   assert.doesNotMatch(html, /ts > 1[034]|currentSize > 13|font-size: 1[34]px/);
+});
+
+test('long inner title shortened to fit one line; no cover flag QA (run108)', async () => {
+  const { fitSlideTitles } = await import('./generate_and_post.mjs');
+  const out = fitSlideTitles(['# ~~الدرس الخامس والسبعون: الفرق بين حرفي الجر في الإسبانية واستعمالهما الصحيح~~\nمحتوى']);
+  const title = out[0].split('\n')[0].replace(/[#~]/g,'').trim();
+  assert.ok(title.length <= 44, title);
 });
