@@ -1,7 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
-import { chromium } from 'playwright';
 import {
   publishCarouselToInstagram,
   validateInstagramConfig,
@@ -32,6 +31,19 @@ const HASHTAGS = IS_INSTAGRAM
 const LIGHT_THEMES = ['easynotes', 'lined-cream', 'dots-gray', 'lined-blue', 'paper-warm', 'cream-dashed'];
 const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
 const APPROVED_THEMES = LIGHT_THEMES; // Akai 2026-12-27: 6 light backgrounds everywhere
+
+// Akai 2026-12-28: English TikTok = ONE reading-text slide like his example.
+// Hook titles rotate through varied ready styles; hook lives in title field only.
+const READING_HOOK_STYLES = [
+  'لو بتفهم إنجليزي بس بتتوقف عند القراءة… ابدأ بهذا النص',
+  'اقرأ 6 سطور إنجليزية فقط… واختبر نفسك قبل ما تنظر للترجمة',
+  'أبسط نص إنجليزي تقرأه اليوم وتفهمه من أول مرة',
+  'خدعة بسيطة لتحسين قراءتك في الإنجليزية في دقيقة واحدة',
+  'تقدر تقرأ هذا النص الإنجليزي بدون ما تترجم كلمة بكلمة؟',
+  'نص إنجليزي قصير للمبتدئين: اقرأ، خمّن، ثم قارن بالترجمة',
+  'إذا قرأت هذا النص بسهولة فمستواك A2 على الأقل',
+  'تحدي قراءة سريع: 6 جمل إنجليزية من حياتك اليومية',
+];
 
 const FORMAT_STYLES = [
   'موقف حقيقي: عبارات تحتاجها قبل أن تصل إلى مكان محدد، مثل المطار أو الفندق أو المطعم. العنوان يبدأ بالموقف والنتيجة، لا بعدد الكلمات.',
@@ -114,6 +126,40 @@ function buildPhraseSlide(item, idx) {
     `الترجمة: ${exampleAr}`,
     `نطق الجملة: (${examplePron}).`,
   ].join('\n');
+}
+
+function highlightVocab(sentence, vocab) {
+  const en = String(sentence || '').trim();
+  const word = String(vocab || '').trim();
+  if (!word) return en;
+  const idx = en.toLowerCase().indexOf(word.toLowerCase());
+  if (idx < 0) return en;
+  return `${en.slice(0, idx)}==${en.slice(idx, idx + word.length)}==${en.slice(idx + word.length)}`;
+}
+
+// Akai 2026-12-28 exact reading format: ==title==, ~~English Text:~~,
+// 6 sentences with highlighted vocab, ~~الترجمة العربية:~~, ONE dense slide.
+function buildReadingSlide(lesson) {
+  const titleEn = String(lesson.readingTitleEn || lesson.topic || '').trim();
+  const titleAr = fixArabicConjunctionSpacing(String(lesson.readingTitleAr || '').trim());
+  const sentences = (lesson.sentences || []).slice(0, 6);
+  return [
+    `==${titleEn} — ${titleAr}==`,
+    '',
+    '~~English Text:~~',
+    ...sentences.map(x => highlightVocab(x.en, x.vocab)),
+    '',
+    '~~الترجمة العربية:~~',
+    ...sentences.map(x => fixArabicConjunctionSpacing(String(x.ar || '').trim())),
+  ].join('\n');
+}
+
+function isValidReadingLesson(parsed) {
+  const sentences = parsed?.sentences;
+  return Array.isArray(sentences) && sentences.length >= 6 && sentences.slice(0, 6).every(x =>
+    String(x.en || '').trim() && String(x.ar || '').trim() &&
+    String(x.vocab || '').trim() &&
+    String(x.en).toLowerCase().includes(String(x.vocab).trim().toLowerCase()));
 }
 
 function buildClosingSlide(lesson) {
@@ -275,6 +321,28 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
 - تأكد من دقة النطق العربي بالتشكيل.
 - لا تكرر كلمة «كلمات» في العنوان، ولا تجعل الدرس قائمة مفردات عامة.`;
 
+  const readingPrompt = `أنت معلم لغة إنجليزية لحساب تيك توك عربي (${WATERMARK})، الجمهور خليجي/سعودي خصوصاً.
+اصنع نص قراءة إنجليزياً قصيراً جداً للمبتدئين A1-A2 في موضوع يومي واحد جديد (الصباح، السوق، السفر، المدرسة، العمل، الحديقة، المطبخ، الطقس...).
+عنوان الهوك جاهز الأسلوب: «${hookStyle}» — اكتب title بنفس الأسلوب والفكرة بصياغة طبيعية مختلفة قليلاً، أقل من 80 حرفاً، بدون هاشتاغات.
+تجنّب تكرار هذه المواضيع: ${usedTopics.length ? usedTopics.slice(-40).join('، ') : 'لا يوجد بعد.'}
+أعد JSON فقط:
+{
+  "topic": "موضوع النص بالعربية باختصار",
+  "title": "عنوان هوك جاهز متنوع كما في الأسلوب أعلاه",
+  "description": "جملة واحدة فقط فوق الهاشتاغات تدعو لقراءة النص قبل الترجمة، بدون هاشتاغات",
+  "readingTitleEn": "A Simple Morning",
+  "readingTitleAr": "صباح بسيط",
+  "sentences": [
+    {"en": "Today is a nice and sunny day.", "vocab": "sunny", "ar": "اليوم يوم جميل ومشمس."}
+  ]
+}
+قواعد صارمة:
+- sentences = 6 جمل إنجليزية بالضبط، قصيرة وسهلة، قصة/وصف مترابط واحد.
+- كل جملة فيها vocab كلمة واحدة مهمة موجودة حرفياً داخل en لتظليلها.
+- ar ترجمة عربية فصيحة سهلة لكل جملة بنفس الترتيب.
+- لا رموز == أو ~~ أو # داخل الحقول؛ التنسيق يضاف تلقائياً.
+- لا أخطاء قواعد أو إملاء.`;
+
   const candidates = await getAvailableGeminiModels();
   console.log('Available Gemini models:', candidates.slice(0, 8));
   if (!candidates.length) {
@@ -292,7 +360,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
           headers: { 'Content-Type': 'application/json' },
           signal: AbortSignal.timeout(45000),
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts: [{ text: IS_INSTAGRAM ? prompt : readingPrompt }] }],
             generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
           }),
         }
@@ -308,7 +376,17 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
       const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const cleanJson = rawText.replace(/^\u0060{3}(?:json)?\s*|\s*\u0060{3}$/g, '').trim();
       const parsed = JSON.parse(cleanJson);
-      if (Array.isArray(parsed.words) && parsed.words.length >= 4) {
+      if (!IS_INSTAGRAM && isValidReadingLesson(parsed)) {
+        const sentences = parsed.sentences.slice(0, 6);
+        console.log(`English reading lesson generated successfully with ${modelName} (1 slide)`);
+        return {
+          ...parsed,
+          sentences,
+          words: sentences.map(x => ({ phrase: x.vocab })),
+          slides: [buildReadingSlide({ ...parsed, sentences })],
+        };
+      }
+      if (IS_INSTAGRAM && Array.isArray(parsed.words) && parsed.words.length >= 4) {
         const fourPhrases = parsed.words.slice(0, 4);
         const slides = [
           ...fourPhrases.map((w, idx) => buildPhraseSlide(w, idx)),
@@ -322,7 +400,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
           slides,
         };
       }
-      lastError = `${modelName} returned fewer than 4 phrases`;
+      lastError = `${modelName} returned invalid ${IS_INSTAGRAM ? 'phrases' : 'reading lesson'}`;
     } catch (err) {
       lastError = `${modelName} request/parse error: ${err.message}`;
       console.warn(`Skipping ${lastError}`);
@@ -399,9 +477,12 @@ function buildRenderHtml(slides, theme, promoConfig) {
     const el = document.createElement('div');
     el.className = 'slide-canvas-inner theme-' + THEME + (IS_DARK ? ' is-dark-theme' : '') + (isCover ? ' slide-cover-mode' : '');
     let currentSize = 25; // Akai 2026-12-27 enlarge + smart fill
+    const isReading = text.includes('English Text:');
+    if (isReading) { currentSize = 23; el.style.fontSize = '23px'; el.style.lineHeight = '1.5'; }
 
     const body = document.createElement('div');
     body.className = 'slide-body-content';
+    if (text.includes('English Text:')) body.style.gap = '2px';
 
     if (text === '__PROMO_SLIDE__') {
       body.className += ' promo-body';
@@ -480,7 +561,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
       if (contentH() > maxAllowedH) { currentSize = prev; el.style.fontSize = currentSize + 'px';
         el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(currentSize * (isCover ? 1.28 : (isWordSlide ? 1.45 : 1.35))) + 'px'); break; }
     }
-    while (body.scrollHeight > maxAllowedH && currentSize > 22) /* لا كتابة صغيرة: body floor 22px */ {
+    while (contentH() > maxAllowedH && currentSize > 20) /* لا كتابة صغيرة: body floor 22px */ {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
       el.style.lineHeight = currentSize <= 23 ? '1.6' : '1.72';
@@ -495,6 +576,7 @@ function buildRenderHtml(slides, theme, promoConfig) {
 
 async function renderSlidesToJpg(slides, theme, promoConfig, outDir) {
   fs.mkdirSync(outDir, { recursive: true });
+  const { chromium } = await import('playwright');
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: { width: 540, height: 675 },
@@ -621,7 +703,9 @@ async function main() {
   const history = loadHistory();
   const lessonId = `${IS_INSTAGRAM ? 'Lesson_EN_IG_' : 'Lesson_EN_'}${String(history.nextNumber).padStart(2, '0')}_${Date.now()}`;
   const theme = APPROVED_THEMES[history.themeIndex % APPROVED_THEMES.length];
-  const hookStyle = FORMAT_STYLES[history.nextNumber % FORMAT_STYLES.length];
+  const hookStyle = IS_INSTAGRAM
+    ? FORMAT_STYLES[history.nextNumber % FORMAT_STYLES.length]
+    : READING_HOOK_STYLES[history.nextNumber % READING_HOOK_STYLES.length];
 
   console.log(`Generating ${lessonId} with theme: ${theme}`);
   const lesson = await generateEnglishLessonWithGemini(history.usedTopics, history.usedWords, hookStyle);
@@ -664,7 +748,13 @@ async function main() {
   gitPush([HISTORY_PATH], `Mark ${lessonId} as sent`);
 }
 
-main().catch(err => {
-  console.error(err);
-  process.exit(1);
-});
+export { buildReadingSlide, highlightVocab, isValidReadingLesson, READING_HOOK_STYLES, buildRenderHtml, renderSlidesToJpg, HASHTAGS, APPROVED_THEMES };
+
+const isDirectRun = process.argv[1] &&
+  import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isDirectRun) {
+  main().catch(err => {
+    console.error(err);
+    process.exit(1);
+  });
+}
