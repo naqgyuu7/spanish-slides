@@ -7,6 +7,9 @@ import {
   READING_HOOK_STYLES,
   HASHTAGS,
   APPROVED_THEMES,
+  FONT_FAMILY,
+  CAIRO_FONT_FACE_CSS,
+  buildRenderHtml,
 } from './generate_and_post_english.mjs';
 
 const lesson = {
@@ -40,4 +43,16 @@ test('reading hooks varied and hashtags keep fyp set', () => {
   assert.equal(new Set(READING_HOOK_STYLES).size, READING_HOOK_STYLES.length);
   assert.equal(HASHTAGS, '#learnenglish #englishlearning #speakenglish #تعلم_الانجليزية #fyp');
   assert.equal(APPROVED_THEMES.length, 6);
+});
+
+test('English slides use embedded Cairo like Spanish, no Google Fonts', () => {
+  assert.equal(FONT_FAMILY, 'Cairo');
+  const html = buildRenderHtml([buildReadingSlide(lesson)], 'dots-gray', {});
+  assert.ok(!html.includes('fonts.googleapis.com'));
+  assert.match(html, /@font-face \{ font-family: 'Cairo'/);
+  assert.match(html, /font-family: 'Cairo', 'Tajawal', 'Noto Color Emoji'/);
+  for (const weight of [600, 700, 800]) {
+    assert.ok(CAIRO_FONT_FACE_CSS.includes(`font-weight: ${weight}`), `weight ${weight}`);
+  }
+  assert.ok(CAIRO_FONT_FACE_CSS.includes('data:font/woff2;base64,'));
 });

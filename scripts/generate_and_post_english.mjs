@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import {
   publishCarouselToInstagram,
@@ -22,6 +23,22 @@ const OUTPUT_ROOT = IS_INSTAGRAM ? 'slides-instagram-english' : 'slides';
 // English TikTok uses @1omniscient13; Instagram publishing targets the
 // connected @mr.spanish1229 account, so its watermark must match that account.
 const WATERMARK = IS_INSTAGRAM ? '@mr.spanish1229' : '@1omniscient13';
+// خط Cairo دائماً مثل الإسباني (Akai 2026-12-28: «الخط غريب» ثم وافق على Cairo)
+// — مضمّن من assets/fonts حتى لا يعتمد الرسم على الشبكة أو Google Fonts.
+const FONT_FAMILY = 'Cairo';
+const FONT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'fonts');
+const CAIRO_FONT_FACE_CSS = [600, 700, 800].map(weight => {
+  const file = path.join(FONT_DIR, `cairo-${weight}.woff2`);
+  const b64File = `${file}.b64`;
+  const src = fs.existsSync(b64File)
+    ? `url('data:font/woff2;base64,${fs.readFileSync(b64File, 'utf8').replace(/\s+/g, '')}')`
+    : fs.existsSync(file)
+      ? `url('${pathToFileURL(file).href}')`
+      : '';
+  if (!src) return '';
+  return `@font-face { font-family: 'Cairo'; src: ${src} format('woff2'); font-weight: ${weight}; font-style: normal; font-display: swap; }`;
+}).filter(Boolean).join('\n  ');
+
 const HASHTAGS = IS_INSTAGRAM
   ? '#تعلم_الانجليزية #الانجليزية_للمبتدئين #السعودية #الخليج #الرياض #جدة #الامارات #الكويت #قطر #learnenglish'
   : '#learnenglish #englishlearning #speakenglish #تعلم_الانجليزية #fyp';
@@ -416,10 +433,10 @@ function buildRenderHtml(slides, theme, promoConfig) {
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
 <style>
+  ${CAIRO_FONT_FACE_CSS}
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Cairo', 'Tajawal', sans-serif; }
+  body { font-family: 'Cairo', 'Tajawal', 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   ${THEMES_CSS}
   .hl-yellow { background: linear-gradient(180deg, transparent 18%, #f6ec7e 18%, #f6ec7e 86%, transparent 86%); padding: 0 5px; margin: 0 2px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .is-dark-theme .hl-yellow { background: linear-gradient(180deg, transparent 18%, rgba(250,204,21,.34) 18%, rgba(250,204,21,.34) 86%, transparent 86%); color: #fef08a; }
@@ -583,8 +600,13 @@ async function renderSlidesToJpg(slides, theme, promoConfig, outDir) {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
-  await page.setContent(buildRenderHtml(slides, theme, promoConfig), { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
+  await page.setContent(buildRenderHtml(slides, theme, promoConfig), { waitUntil: 'load' });
+  const cairoLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 22px "Cairo"`).catch(() => [])));
+    return document.fonts.check('700 22px "Cairo"');
+  });
+  if (!cairoLoaded) throw new Error('Visual QA gate failed; draft NOT sent: Cairo font did not load');
 
   const files = [];
   for (let i = 0; i < slides.length; i++) {
@@ -748,7 +770,7 @@ async function main() {
   gitPush([HISTORY_PATH], `Mark ${lessonId} as sent`);
 }
 
-export { buildReadingSlide, highlightVocab, isValidReadingLesson, READING_HOOK_STYLES, buildRenderHtml, renderSlidesToJpg, HASHTAGS, APPROVED_THEMES };
+export { FONT_FAMILY, CAIRO_FONT_FACE_CSS, buildReadingSlide, highlightVocab, isValidReadingLesson, READING_HOOK_STYLES, buildRenderHtml, renderSlidesToJpg, HASHTAGS, APPROVED_THEMES };
 
 const isDirectRun = process.argv[1] &&
   import.meta.url === new URL(`file://${process.argv[1]}`).href;
