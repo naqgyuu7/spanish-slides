@@ -707,15 +707,52 @@ function fitSlideTitles(slides) {
   }).join('\n'));
 }
 
+// Run111 (2026-12-28): slide 2 was a lone section heading (model put
+// the heading on its own slide, content on the next; splitCrowdedSlides
+// can emit the same shape when a heading block precedes a full block).
+// One line grown to the 40px cap still ends ~108px from the top of the
+// 675px canvas => empty bottom 567px, and space-between cannot
+// distribute a single child. No font size fixes a 1-line slide, so
+// merge near-empty inner slides (<=2 lines) into a neighbour instead:
+// heading joins the content it introduces (next slide) when that stays
+// within the 12-line crowded cap, else the previous slide, else pull
+// leading blocks from the next slide until both sides are real slides.
+function mergeSparseSlides(slides) {
+  const lineCount = s => String(s).split('\n').filter(l => l.trim()).length;
+  const out = slides.map(s => String(s)).filter(s => lineCount(s) > 0);
+  for (let i = 0; i < out.length; i++) {
+    if (lineCount(out[i]) > 2 || out.length < 2) continue;
+    const next = out[i + 1], prev = out[i - 1];
+    if (next !== undefined && lineCount(out[i]) + lineCount(next) <= 12) {
+      out[i + 1] = out[i].trim() + '\n' + next.trim();
+      out.splice(i, 1); i--;
+    } else if (prev !== undefined && lineCount(prev) + lineCount(out[i]) <= 12) {
+      out[i - 1] = prev.trim() + '\n\n' + out[i].trim();
+      out.splice(i, 1); i--;
+    } else if (next !== undefined) {
+      // Both neighbours dense: rebalance by moving leading blocks of
+      // the next slide up into the sparse one (block = blank-line group).
+      const blocks = next.split(/\n\s*\n/);
+      while (blocks.length > 1 && lineCount(out[i]) < 5 && lineCount(blocks.slice(1).join('\n\n')) >= 5) {
+        out[i] = out[i].trim() + '\n\n' + blocks.shift().trim();
+      }
+      out[i + 1] = blocks.join('\n\n');
+    }
+    // Lone sparse slide with no neighbour: left as-is, rendered QA
+    // stays fail-closed rather than sending a near-empty slide.
+  }
+  return out;
+}
+
 function assembleLessonSlides(parsed, coverSlide, innerSlides, slot, lessonNumber) {
   // إنستغرام (قرار Akai 2026-12-15): لا صورة في الشريحة الأولى،
   // ويُختم الدرس بشريحة التصويت ثم إعلان خفيف نصي للكتب.
   if (IS_INSTAGRAM) {
-    return [...innerSlides, buildVotingSlide(parsed), buildInstagramBooksSlide()];
+    return [...mergeSparseSlides(innerSlides), buildVotingSlide(parsed), buildInstagramBooksSlide()];
   }
   // تيك توك الإسباني (Akai 2026-12-19): لا شريحة إعلان في أي مسودة،
   // بما فيها الكلمات. الختام شريحة التصويت وبأسفلها سطر الكتاب الصغير.
-  return [...fitSlideTitles(colorizeLabels(innerSlides)), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
+  return [...fitSlideTitles(colorizeLabels(mergeSparseSlides(innerSlides))), buildVotingSlide(parsed, 'tiktok-value', lessonNumber, slot)];
 }
 
 // شكل الشرح يتبع نوع المسودة بقرار Akai (2026-12-17): القواعد شرح،
@@ -2080,6 +2117,7 @@ export {
   innerSlidesTemplate,
   innerSlideCount,
   splitCrowdedSlides,
+  mergeSparseSlides,
   wrapLongSlideLine,
   CONJUGATION_PRONOUNS,
   CONJUGATION_RULES,

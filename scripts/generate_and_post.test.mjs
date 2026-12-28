@@ -20,7 +20,9 @@ const lesson = {
   nextOption1: 'التحيات والتعارف',
   nextOption2: 'الأرقام من 1 إلى 20',
 };
-const inner = ['شريحة 2', 'شريحة 3', 'شريحة 4', 'شريحة 5', 'شريحة 6'];
+// Real inner slides have several lines; 1-line placeholders would now
+// merge as near-empty slides (run111 mergeSparseSlides).
+const inner = [2, 3, 4, 5, 6].map(n => `شريحة ${n}\nسطر شرح ${n}\nمثال ${n}`);
 const banned = ['السحرية', 'الذهبية', 'الخارقة', 'المذهلة', 'بلا منازع'];
 
 test('slot order is grammar, conversations, words', () => {
@@ -611,4 +613,38 @@ test('sparse slide smart fill: grow past 30px + space-between distribution (run1
   // Empty-bottom QA stays fail-closed; no small writing introduced.
   assert.match(html, /empty bottom too large \(smart fill\)/);
   assert.match(html, /currentSize < 22/);
+});
+
+import { mergeSparseSlides } from './generate_and_post.mjs';
+
+test('near-empty slide merges into neighbour (run111 heading-only slide 2)', () => {
+  const lines = s => s.split('\n').filter(l => l.trim()).length;
+  // Heading alone between real slides joins the content it introduces.
+  const out = mergeSparseSlides([
+    '# ~~في السوق~~\nمقدمة قصيرة.\n• @@el precio@@ — الثمن',
+    '==ثانياً: اسأل عن الثمن==',
+    '• @@¿Cuánto cuesta?@@ — كم الثمن؟\n• @@Gracias@@ — شكراً\n• @@De nada@@ — عفواً',
+  ]);
+  assert.equal(out.length, 2);
+  assert.ok(out[1].startsWith('==ثانياً: اسأل عن الثمن=='));
+  assert.ok(out.every(s => lines(s) > 2));
+  // Trailing sparse slide merges into the previous one.
+  const tail = mergeSparseSlides(['سطر\nسطر\nسطر\nسطر', '==مراجعة==\nكم كلمة حفظت؟']);
+  assert.equal(tail.length, 1);
+  assert.ok(tail[0].includes('==مراجعة=='));
+  // Dense neighbours: rebalance blocks instead of exceeding 12 lines.
+  const dense = Array.from({ length: 12 }, (_, i) => 'سطر ' + i).join('\n');
+  const blocks = ['كتلة أولى\nسطر', 'كتلة ثانية\nسطر', 'كتلة ثالثة\nسطر', 'كتلة رابعة\nسطر', 'كتلة خامسة\nسطر', 'كتلة سادسة\nسطر'].join('\n\n');
+  const rebalanced = mergeSparseSlides([dense, '==عنوان وحيد==', blocks]);
+  assert.ok(rebalanced.every(s => lines(s) > 2 && lines(s) <= 12), rebalanced.map(lines).join(','));
+  // Normal slides untouched; empty slides dropped.
+  const normal = mergeSparseSlides(['أ\nب\nج', '', 'د\nهـ\nو']);
+  assert.deepEqual(normal, ['أ\nب\nج', 'د\nهـ\nو']);
+  // Assemble path: heading-only inner slide never reaches rendering.
+  const assembled = assembleLessonSlides(lesson, '', [
+    '# ~~درس~~\nمقدمة.\n• @@hola@@ — مرحباً',
+    '==ثانياً: التطبيق==',
+    '• @@gracias@@ — شكراً\n• @@adiós@@ — وداعاً\n• @@por favor@@ — من فضلك',
+  ], 0, 91);
+  assert.ok(assembled.slice(0, -1).every(s => lines(s) > 2));
 });
