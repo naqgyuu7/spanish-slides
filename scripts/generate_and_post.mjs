@@ -689,15 +689,19 @@ function colorizeLabels(slides) {
     .replace(/^النطق:/gm, '@@النطق:@@'));
 }
 
-// Run108 (2026-12-28): slide-1 inner title wrapped at 28px floor.
-// Shorten # titles deterministically to fit one line (visible <=44).
+// Run108/109 (2026-12-28): inner title wrapped even at 28px floor —
+// measured «الدرس التاسع: في السوق: كم الثمن؟» (33 chars) = 473px at
+// 28px Cairo 800 vs 468px box. Title box widened to 516px in CSS and
+// render-fit shrinks to measured width; here cap visible title at 34
+// chars, dropping a «الدرس <ordinal>:» prefix first so the topic stays.
 function fitSlideTitles(slides) {
   return slides.map(slide => String(slide).split('\n').map(line => {
     const m = line.match(/^(#{1,2}\s+)(~~|==|@@)?(.+?)(~~|==|@@)?\s*$/);
     if (!m || line.includes('ما الدرس التالي')) return line;
     let text = m[3].replace(/@@|==|~~/g, '').trim();
-    if (text.length <= 44) return line;
-    text = shortenCoverHook(text, 44);
+    if (text.length <= 34) return line;
+    text = text.replace(/^الدرس\s+[^:：]{1,24}[:：]\s*/u, '');
+    if (text.length > 34) text = shortenCoverHook(text, 34);
     const mark = m[2] || '~~';
     return `${m[1]}${mark}${text}${mark}`;
   }).join('\n'));
@@ -1082,7 +1086,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-his-mode .slide-body-content { flex: 1; justify-content: space-evenly; gap: 8px; padding: 14px 6px 0; margin: 0; } /* Akai 2026-12-27 smart fill: no empty bottom */
   .slide-his-mode .slide-body-content p { text-wrap: pretty; line-height: 1.55; }
   .slide-his-mode .slide-line-spacer { height: 0.22em; }
-  .slide-his-mode .slide-line-title { width: 100%; max-width: 100%; align-self: stretch; text-align: center; white-space: normal; overflow-wrap: break-word; word-break: normal; } /* # = عنوان بالوسط */
+  .slide-his-mode .slide-body-content p.slide-line-title { width: calc(100% + 48px); max-width: none; margin-inline: -24px; align-self: stretch; text-align: center; white-space: nowrap; overflow-wrap: normal; word-break: keep-all; } /* # عنوان بالوسط سطر واحد: صندوق 516px (12px من الحافة) + قياس وتصغير حتى 28px، run109 */
   .slide-his-mode .slide-line-cover { width: 100%; max-width: 100%; }
   .slide-his-mode.slide-cover-mode .slide-body-content { justify-content: center; align-items: center; text-align: center; gap: 30px; padding-top: 0; }
   .slide-his-mode.slide-cover-mode .slide-line-title { text-align: center; }
@@ -1135,7 +1139,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
   .slide-voting-rtl { padding: 34px 36px 24px 36px; }
   .slide-voting-rtl .slide-body-content { justify-content: space-between; align-items: stretch; gap: 6px; padding: 6px 0 8px; } /* tight gaps so big font fits: لا كتابة صغيرة */
   .slide-voting-rtl .slide-body-content p { text-align: right !important; text-wrap: pretty; line-height: 1.42; }
-  .slide-voting-rtl .slide-line-title { width: 100%; align-self: stretch; text-align: right !important; }
+  .slide-voting-rtl .slide-line-title { width: 100%; margin-inline: 0; align-self: stretch; text-align: right !important; }
   .slide-voting-rtl .slide-line-title .hl-yellow { display: block; text-align: right; padding: 2px 10px; white-space: nowrap; }
   .voting-wrap-line, .voting-book-text { width: 100%; align-self: center; }
   .voting-one-line, .conjugation-one-line { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; width: calc(100% + 88px); max-width: none; align-self: center; flex-shrink: 0; }
@@ -1438,7 +1442,16 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
           t.style.fontSize = coverSz + 'px';
         }
       });
-      el.querySelectorAll('.slide-line-title').forEach(t => t.style.fontSize = Math.round(sz * (isCover ? 1.2 : 1.35)) + 'px');
+      el.querySelectorAll('.slide-line-title').forEach(t => {
+        let ts = Math.round(sz * (isCover ? 1.2 : 1.35));
+        t.style.fontSize = ts + 'px';
+        // Run109: measured one-line fit (nowrap => scrollWidth is the
+        // natural width), floor 28px لا كتابة صغيرة. Runs on every
+        // applyHeadingSizes call so smart-fill grow cannot undo it.
+        if (!isCover && !isVoting) {
+          while (t.scrollWidth > t.clientWidth && ts > 28) { ts -= 0.5; t.style.fontSize = ts + 'px'; }
+        }
+      });
       el.querySelectorAll('.slide-line-heading').forEach(t => t.style.fontSize = Math.round(sz * 1.22) + 'px');
       el.querySelectorAll('.slide-line-big').forEach(t => t.style.fontSize = Math.round(sz * 1.28) + 'px');
     }
@@ -1450,9 +1463,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       if (!im.naturalWidth) (im.parentElement || im).remove();
     });
     applyHeadingSizes(currentSize);
-    el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.scrollWidth > t.clientWidth && ts > 28) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     if (!IS_INSTAGRAM) el.querySelectorAll('.slide-line-heading').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 2.6 && ts > 26) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
-    if (!IS_INSTAGRAM && !isCover) el.querySelectorAll('.slide-line-title').forEach(t => { let ts = parseFloat(t.style.fontSize) || currentSize; while (t.getBoundingClientRect().height > ts * 2.6 && ts > 28) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     // شريحة التصويت: كل سطر في سطر واحد (خيارا Sí/No والحفظ والمشاركة
     // وسطر الكتاب الصغير) بتصغير تلقائي بدل الالتفاف الملخبط
     el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
@@ -1473,7 +1484,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         + gap * Math.max(0, kids.length - 1);
     };
     // عنوان الغلاف أعرض من الجسم عمداً (سطر واحد) لكنه داخل الشريحة، فلا يُحسب تجاوزاً
-    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.voting-one-line):not(.conjugation-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth));
+    const bodyWidthOverflow = () => Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-cover):not(.slide-line-title):not(.voting-one-line):not(.conjugation-one-line):not(.bio-book-line)')].map(t => t.scrollWidth - t.clientWidth)); // title fit separately to 28px floor; body shrink cannot fix it (run109)
     while ((contentHeight() > maxAllowedH || bodyWidthOverflow() > 1) && currentSize > 22) /* لا كتابة صغيرة: body floor 22px, overflow fails QA -> split content */ {
       currentSize = Math.round((currentSize - 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
@@ -1498,7 +1509,7 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       }
     }
     window.__slideFill = { idx, fontSize: currentSize, fillRatio: Math.round(contentHeight() / maxAllowedH * 100) / 100 };
-    const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p')].map(t => t.scrollWidth - t.clientWidth));
+    const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-title)')].map(t => t.scrollWidth - t.clientWidth));
     window.__slideOverflow = {
       idx,
       heightOverflow: Math.max(0, Math.round(contentHeight() - maxAllowedH)),

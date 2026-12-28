@@ -585,9 +585,17 @@ test('last slide yellow+sky only, no pistachio; no small writing floors (Akai 20
   assert.doesNotMatch(html, /ts > 1[034]|currentSize > 13|font-size: 1[34]px/);
 });
 
-test('long inner title shortened to fit one line; no cover flag QA (run108)', async () => {
+test('long inner title shortened to fit one line; no cover flag QA (run108/109)', async () => {
   const { fitSlideTitles } = await import('./generate_and_post.mjs');
   const out = fitSlideTitles(['# ~~الدرس الخامس والسبعون: الفرق بين حرفي الجر في الإسبانية واستعمالهما الصحيح~~\nمحتوى']);
   const title = out[0].split('\n')[0].replace(/[#~]/g,'').trim();
-  assert.ok(title.length <= 44, title);
+  assert.ok(title.length <= 34, title);
+  assert.ok(!title.startsWith('الدرس'), title);
+  // Run109 exact title (33 chars) stays whole; CSS box + measured
+  // render-fit keep it one line at >=28px.
+  const run109 = fitSlideTitles(['# ~~الدرس التاسع: في السوق: كم الثمن؟~~\nمحتوى']);
+  assert.equal(run109[0].split('\n')[0], '# ~~الدرس التاسع: في السوق: كم الثمن؟~~');
+  const html = buildRenderHtml(['# ==عنوان==', 'نص'], 'dots-gray', 'Cairo', {});
+  assert.match(html, /slide-his-mode \.slide-body-content p\.slide-line-title \{[^}]*width: calc\(100% \+ 48px\)[^}]*white-space: nowrap/);
+  assert.match(html, /t\.scrollWidth > t\.clientWidth && ts > 28/);
 });
