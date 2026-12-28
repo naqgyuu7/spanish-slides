@@ -50,7 +50,9 @@ const DARK_THEMES = ['dark-grid', 'dark-dots', 'dark-check', 'dark'];
 const APPROVED_THEMES = LIGHT_THEMES; // Akai 2026-12-27: 6 light backgrounds everywhere
 
 // Akai 2026-12-28: English TikTok = ONE reading-text slide like his example.
-// Hook titles rotate through varied ready styles; hook lives in title field only.
+// Catchy-title field is ALWAYS exactly this; rotating hook goes in the
+// one-sentence description above the hashtags instead.
+const TIKTOK_CATCHY_TITLE = 'Improve Your English 🇬🇧';
 const READING_HOOK_STYLES = [
   'لو بتفهم إنجليزي بس بتتوقف عند القراءة… ابدأ بهذا النص',
   'اقرأ 6 سطور إنجليزية فقط… واختبر نفسك قبل ما تنظر للترجمة',
@@ -61,6 +63,10 @@ const READING_HOOK_STYLES = [
   'إذا قرأت هذا النص بسهولة فمستواك A2 على الأقل',
   'تحدي قراءة سريع: 6 جمل إنجليزية من حياتك اليومية',
 ];
+
+function buildTikTokTitleAndDescription(hook) {
+  return { title: TIKTOK_CATCHY_TITLE, description: String(hook || '').trim() };
+}
 
 const FORMAT_STYLES = [
   'موقف حقيقي: عبارات تحتاجها قبل أن تصل إلى مكان محدد، مثل المطار أو الفندق أو المطعم. العنوان يبدأ بالموقف والنتيجة، لا بعدد الكلمات.',
@@ -340,13 +346,11 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
 
   const readingPrompt = `أنت معلم لغة إنجليزية لحساب تيك توك عربي (${WATERMARK})، الجمهور خليجي/سعودي خصوصاً.
 اصنع نص قراءة إنجليزياً قصيراً جداً للمبتدئين A1-A2 في موضوع يومي واحد جديد (الصباح، السوق، السفر، المدرسة، العمل، الحديقة، المطبخ، الطقس...).
-عنوان الهوك جاهز الأسلوب: «${hookStyle}» — اكتب title بنفس الأسلوب والفكرة بصياغة طبيعية مختلفة قليلاً، أقل من 80 حرفاً، بدون هاشتاغات.
+لا تكتب title ولا description؛ العنوان والوصف يضافان تلقائياً.
 تجنّب تكرار هذه المواضيع: ${usedTopics.length ? usedTopics.slice(-40).join('، ') : 'لا يوجد بعد.'}
 أعد JSON فقط:
 {
   "topic": "موضوع النص بالعربية باختصار",
-  "title": "عنوان هوك جاهز متنوع كما في الأسلوب أعلاه",
-  "description": "جملة واحدة فقط فوق الهاشتاغات تدعو لقراءة النص قبل الترجمة، بدون هاشتاغات",
   "readingTitleEn": "A Simple Morning",
   "readingTitleAr": "صباح بسيط",
   "sentences": [
@@ -398,6 +402,7 @@ ${recentWords.length ? recentWords.join(', ') : 'لا يوجد سابق بعد.'
         console.log(`English reading lesson generated successfully with ${modelName} (1 slide)`);
         return {
           ...parsed,
+          ...buildTikTokTitleAndDescription(hookStyle),
           sentences,
           words: sentences.map(x => ({ phrase: x.vocab })),
           slides: [buildReadingSlide({ ...parsed, sentences })],
@@ -770,7 +775,7 @@ async function main() {
   gitPush([HISTORY_PATH], `Mark ${lessonId} as sent`);
 }
 
-export { FONT_FAMILY, CAIRO_FONT_FACE_CSS, buildReadingSlide, highlightVocab, isValidReadingLesson, READING_HOOK_STYLES, buildRenderHtml, renderSlidesToJpg, HASHTAGS, APPROVED_THEMES };
+export { FONT_FAMILY, CAIRO_FONT_FACE_CSS, buildReadingSlide, highlightVocab, isValidReadingLesson, READING_HOOK_STYLES, buildRenderHtml, renderSlidesToJpg, HASHTAGS, APPROVED_THEMES, TIKTOK_CATCHY_TITLE, buildTikTokTitleAndDescription };
 
 const isDirectRun = process.argv[1] &&
   import.meta.url === new URL(`file://${process.argv[1]}`).href;

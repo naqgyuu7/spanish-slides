@@ -5,6 +5,8 @@ import {
   highlightVocab,
   isValidReadingLesson,
   READING_HOOK_STYLES,
+  TIKTOK_CATCHY_TITLE,
+  buildTikTokTitleAndDescription,
   HASHTAGS,
   APPROVED_THEMES,
   FONT_FAMILY,
@@ -55,4 +57,14 @@ test('English slides use embedded Cairo like Spanish, no Google Fonts', () => {
     assert.ok(CAIRO_FONT_FACE_CSS.includes(`font-weight: ${weight}`), `weight ${weight}`);
   }
   assert.ok(CAIRO_FONT_FACE_CSS.includes('data:font/woff2;base64,'));
+});
+
+test('TikTok catchy title always exact, hook is one-sentence description', () => {
+  assert.equal(TIKTOK_CATCHY_TITLE, 'Improve Your English 🇬🇧');
+  for (const hook of READING_HOOK_STYLES) {
+    const { title, description } = buildTikTokTitleAndDescription(hook);
+    assert.equal(title, 'Improve Your English 🇬🇧');
+    assert.equal(description, hook);
+    assert.ok(!description.includes('\n') && !description.includes('#'));
+  }
 });
