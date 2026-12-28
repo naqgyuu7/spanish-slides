@@ -599,3 +599,16 @@ test('long inner title shortened to fit one line; no cover flag QA (run108/109)'
   assert.match(html, /slide-his-mode \.slide-body-content p\.slide-line-title \{[^}]*width: calc\(100% \+ 48px\)[^}]*white-space: nowrap/);
   assert.match(html, /t\.scrollWidth > t\.clientWidth && ts > 28/);
 });
+
+test('sparse slide smart fill: grow past 30px + space-between distribution (run110)', () => {
+  const html = buildRenderHtml(['# ~~عنوان قصير~~', 'سطر واحد فقط.'], 'dots-gray', 'Cairo', {});
+  // Few lines may grow bigger than the usual 30px cap.
+  assert.match(html, /sparseLineCount <= 4 \? 40 : \(sparseLineCount <= 7 \? 34 : 30\)/);
+  assert.match(html, /currentSize < growCap/);
+  // Still sparse after growing: distribute edge-to-edge instead of
+  // space-evenly leaving a ~200px empty bottom.
+  assert.match(html, /!isCover && !isVoting && contentHeight\(\) < maxAllowedH \* 0\.92\) \{\s*body\.style\.justifyContent = 'space-between';/);
+  // Empty-bottom QA stays fail-closed; no small writing introduced.
+  assert.match(html, /empty bottom too large \(smart fill\)/);
+  assert.match(html, /currentSize < 22/);
+});

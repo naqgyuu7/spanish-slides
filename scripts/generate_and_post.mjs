@@ -1493,8 +1493,13 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
       el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
     }
     // Smart fill (Akai 2026-12-27 «فراغات كتيرة يمكنك تكبير الخط»):
-    // grow font until slide is ~92% full (max 30px), revert if overflow.
-    while (!isCover && contentHeight() < maxAllowedH * 0.92 && currentSize < 30) {
+    // grow font until slide is ~92% full, revert if overflow. Sparse
+    // slides (run110 slide 1: empty bottom 198px) may grow past the
+    // usual 30px cap — cap by line count so few lines fill big
+    // instead of sitting small over a huge empty bottom.
+    const sparseLineCount = body.querySelectorAll('p').length;
+    const growCap = sparseLineCount <= 4 ? 40 : (sparseLineCount <= 7 ? 34 : 30);
+    while (!isCover && contentHeight() < maxAllowedH * 0.92 && currentSize < growCap) {
       const prevSize = currentSize;
       currentSize = Math.round((currentSize + 0.5) * 10) / 10;
       el.style.fontSize = currentSize + 'px';
@@ -1507,6 +1512,14 @@ function buildRenderHtml(slides, theme, fontFamily, promoConfig) {
         el.querySelectorAll('.voting-one-line, .conjugation-one-line').forEach(t => { let ts = currentSize; t.style.fontSize = ts + 'px'; while (t.scrollWidth > t.clientWidth && ts > 22) { ts -= 0.5; t.style.fontSize = ts + 'px'; } });
         break;
       }
+    }
+    // Still sparse after growing (run110): space-evenly splits the
+    // leftover into equal top/middle/bottom gaps, leaving a ~200px
+    // empty bottom on a 2-line slide. Distribute space-between
+    // instead: first line at top, last line at the footer, leftover
+    // spread between lines — the slide fills edge to edge.
+    if (!isCover && !isVoting && contentHeight() < maxAllowedH * 0.92) {
+      body.style.justifyContent = 'space-between';
     }
     window.__slideFill = { idx, fontSize: currentSize, fillRatio: Math.round(contentHeight() / maxAllowedH * 100) / 100 };
     const lineWidthOverflow = Math.max(0, ...[...body.querySelectorAll('p:not(.slide-line-title)')].map(t => t.scrollWidth - t.clientWidth));
